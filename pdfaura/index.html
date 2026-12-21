@@ -153,7 +153,6 @@
   .torch-btn svg { width:22px; height:22px; }
   .torch-btn.on { background:#ffb300; border-color:#ffd54f; color:#1a1a1a; box-shadow:0 0 18px rgba(255,193,7,0.8); }
 
-  /* ===== MANUAL CAPTURE SHUTTER BUTTON ===== */
   .shutter-btn {
     position:absolute;
     bottom:26px;
@@ -179,9 +178,7 @@
     background:linear-gradient(135deg,#1e88e5,#00b4d8);
     border:3px solid #ffffff;
   }
-  .shutter-btn:active {
-    transform:translateX(-50%) scale(0.92);
-  }
+  .shutter-btn:active { transform:translateX(-50%) scale(0.92); }
 
   #processing { background:linear-gradient(180deg,#ffffff 0%,#eef5ff 100%); align-items:center; justify-content:center; }
   .proc-center { display:flex; flex-direction:column; align-items:center; gap:14px; padding:0 28px; }
@@ -465,7 +462,7 @@
     <div class="phone-pages-count" id="phonePagesCount" style="display:none;"></div>
     <div class="phone-modal-actions">
       <button class="phone-cancel-btn" id="phoneCancelBtn">Cancel</button>
-      <button class="phone-create-btn" id="phoneCreateBtn" style="display:none;" disabled>Create PDF now</button>
+      <button class="phone-create-btn" id="phoneCreateBtn" disabled>Create PDF now</button>
     </div>
   </div>
 </div>
@@ -570,9 +567,7 @@ function resetScannerUI(){
       ? 'Align FRONT of ID card inside frame and tap capture'
       : 'Align BACK of ID card inside frame and tap capture';
   } else {
-    statusText.textContent = totalPages > 1
-      ? 'Align document inside frame and tap capture'
-      : 'Align document inside frame and tap capture';
+    statusText.textContent = 'Align document inside frame and tap capture';
   }
 }
 
@@ -835,17 +830,21 @@ function triggerDownload(blob, filename, msg){
 }
 
 /* ============================================================
-   PHONE SCAN — HTTP session
+   PHONE SCAN — HTTP session (robust auto-download + button)
    ============================================================ */
 let currentSession = null;
 let pollTimer = null;
 let processedCount = 0;
 let creatingPdf = false;
+let pendingPhoneBuild = false;
 
 function openPhoneModal(){
   if(/iPhone|iPod|Android.*Mobile|webOS/i.test(navigator.userAgent)){ showToast('Use device camera on mobile'); return; }
   if(stream) stopScanner();
   clearShareBar();
+  pendingPhoneBuild = false;
+  phoneCreateBtn.textContent = 'Create PDF now';
+  phoneCreateBtn.disabled = true;
   phoneModal.classList.add('show');
   createSession();
 }
@@ -857,9 +856,10 @@ function closePhoneModal(){
     fetch('/api/end?session=' + encodeURIComponent(currentSession), { method:'POST' }).catch(()=>{});
     currentSession=null;
   }
-  processedCount=0; creatingPdf=false;
+  processedCount=0; creatingPdf=false; pendingPhoneBuild=false;
   phonePagesCount.style.display='none';
   phoneCreateBtn.disabled=true;
+  phoneCreateBtn.textContent = 'Create PDF now';
 }
 
 function renderQR(url) {
@@ -893,8 +893,10 @@ async function createSession(){
     renderQR(data.phoneUrl);
     processedCount=0;
     creatingPdf=false;
+    pendingPhoneBuild=false;
     capturedPages=[];
     phoneCreateBtn.disabled=true;
+    phoneCreateBtn.textContent='Create PDF now';
     phonePagesCount.style.display='none';
     startPolling();
   }catch(err){
@@ -909,6 +911,19 @@ async function createSession(){
       phoneUrlText.textContent = location.origin + '/phone.html';
     }
   }
+}
+
+function triggerPhoneBuild(){
+  if(creatingPdf || !capturedPages.length) return;
+  creatingPdf = true;
+  pendingPhoneBuild = false;
+  clearInterval(pollTimer); pollTimer = null;
+
+  phoneModal.classList.remove('show');
+  showScreen('processing');
+  processingText.textContent = `Building ${capturedPages.length}-page PDF…`;
+  startCaptions();
+  setTimeout(()=>buildAndSavePDF(), 150);
 }
 
 function startPolling(){
@@ -928,33 +943,40 @@ function startPolling(){
         lastCount = data.pages.length;
         lastChangeTime = Date.now();
         phonePagesCount.style.display = 'block';
-        phonePagesCount.textContent = lastCount + ' photo(s) uploaded — auto creating PDF…';
-      }
-
-      const phoneDone = data.done === true;
-      const silenceTimeout = lastCount > 0 && (Date.now() - lastChangeTime > 2000);
-
-      if(lastCount > 0 && (phoneDone || silenceTimeout)){
-        buildTriggered = true;
-        creatingPdf = true;
-        clearInterval(pollTimer); pollTimer = null;
-
+        phonePagesCount.textContent = lastCount + ' photo(s) uploaded — ready for PDF';
+        phoneCreateBtn.disabled = false;
+        phoneCreateBtn.textContent = `✅ Create PDF (${lastCount} page${lastCount > 1 ? 's' : ''})`;
         capturedPages = data.pages.map(p=>({
           base64: p.image,
           width: p.width || 1,
           height: p.height || 1,
           isBase64: true
         }));
+      }
 
-        phoneModal.classList.remove('show');
-        showScreen('processing');
-        processingText.textContent = `Building ${capturedPages.length}-page PDF…`;
-        startCaptions();
-        setTimeout(()=>buildAndSavePDF(), 150);
+      const phoneDone = data.done === true;
+      const silenceTimeout = lastCount > 0 && (Date.now() - lastChangeTime > 2000);
+
+      // Sirf tab visible hone par auto-download karo (background tab me Chrome block karta hai)
+      if(lastCount > 0 && (phoneDone || silenceTimeout)){
+        if(document.hidden){
+          pendingPhoneBuild = true;
+          return;
+        }
+        buildTriggered = true;
+        triggerPhoneBuild();
       }
     }catch(_){}
   }, 600);
 }
+
+// Jab user laptop tab pe wapas aaye to pending auto-PDF build trigger karo
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && pendingPhoneBuild && capturedPages.length && !creatingPdf){
+    clearInterval(pollTimer); pollTimer=null;
+    triggerPhoneBuild();
+  }
+});
 
 phoneScanBtn.addEventListener('click', openPhoneModal);
 phoneModalClose.addEventListener('click', closePhoneModal);
@@ -962,12 +984,7 @@ phoneCancelBtn.addEventListener('click', closePhoneModal);
 
 phoneCreateBtn.addEventListener('click', ()=>{
   if(capturedPages.length===0){ showToast('No pages received yet'); return; }
-  creatingPdf = true;
-  closePhoneModal();
-  showScreen('processing');
-  processingText.textContent=`Building ${capturedPages.length}-page PDF…`;
-  startCaptions();
-  setTimeout(()=>buildAndSavePDF(), 200);
+  triggerPhoneBuild();
 });
 
 /* PWA install */
