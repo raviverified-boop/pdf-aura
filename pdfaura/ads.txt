@@ -1,0 +1,3 @@
+# Uncomment the line below AFTER AdSense approval.
+# Replace pub-XXXXXXXXXXXXXXXX with your publisher ID.
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
