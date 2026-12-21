@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>PDFAura — Free Online Scan to PDF (Auto-Capture)</title>
-<meta name="description" content="Free online PDF scanner. Auto-capture, multi-page, ID card mode, flashlight, gallery import, scan from your phone. 100% private.">
+<meta name="description" content="Free online PDF scanner. Multi-page, ID card mode, flashlight, gallery import, scan from your phone. 100% private.">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://yourdomain.com/">
+<link rel="canonical" href="https://pdfaura.in/">
 <meta name="theme-color" content="#1e88e5">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -134,9 +134,8 @@
 
   #scanner { background:#000; }
   #video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000; }
-  .guide-frame { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(96vw, calc(94vh * 210 / 297), 700px); aspect-ratio:210 / 297; border:3px solid #1e88e5; border-radius:10px; box-shadow:0 0 0 9999px rgba(0,0,0,0.62); pointer-events:none; transition:border-color .25s; }
-  .guide-frame.id-mode { width:min(92vw, calc(64vh * 85.6 / 53.98), 640px); aspect-ratio:85.6 / 53.98; border-color:#7c3aed; border-radius:12px; }
-  .guide-frame.stable { border-color:#00e676; box-shadow:0 0 0 9999px rgba(0,0,0,0.68), 0 0 30px rgba(0,230,118,0.75); }
+  .guide-frame { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(92vw, calc(80vh * 210 / 297), 680px); aspect-ratio:210 / 297; border:3px solid #1e88e5; border-radius:10px; box-shadow:0 0 0 9999px rgba(0,0,0,0.62); pointer-events:none; transition:border-color .25s; }
+  .guide-frame.id-mode { width:min(90vw, calc(58vh * 85.6 / 53.98), 620px); aspect-ratio:85.6 / 53.98; border-color:#7c3aed; border-radius:12px; }
   .corner { position:absolute; width:40px; height:40px; pointer-events:none; overflow:visible; }
   .corner.tl { top:-6px; left:-6px; }
   .corner.tr { top:-6px; right:-6px; }
@@ -145,16 +144,44 @@
   .corner-bg { fill:none; stroke:#000000; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
   .corner-fg { fill:none; stroke:#ffffff; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
   .frame-tag { position:absolute; top:10px; left:10px; background:rgba(30,136,229,0.9); color:#fff; font-size:11px; font-weight:700; letter-spacing:1.5px; padding:4px 9px; border-radius:6px; }
+  .guide-frame.id-mode .frame-tag { background:rgba(124,58,237,0.95); }
   .page-badge { position:absolute; top:78px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.75); color:#fff; padding:8px 18px; border-radius:20px; font-size:14px; font-weight:600; z-index:15; display:none; border:1px solid rgba(255,255,255,0.18); }
   .page-badge.show { display:block; }
-  .scanner-status { position:absolute; bottom:122px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.62); color:#fff; font-size:15px; font-weight:600; padding:10px 22px; border-radius:24px; white-space:nowrap; max-width:90vw; text-align:center; z-index:10; }
-  .scanner-status.ready { color:#00e676; background:rgba(0,40,20,0.72); }
-  .progress { position:absolute; bottom:92px; left:50%; transform:translateX(-50%); width:200px; height:6px; background:rgba(255,255,255,0.28); border-radius:3px; overflow:hidden; z-index:10; }
-  .progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#1e88e5,#00e676); transition:width .1s linear; }
+  .scanner-status { position:absolute; bottom:126px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.65); color:#fff; font-size:14.5px; font-weight:600; padding:10px 20px; border-radius:24px; white-space:normal; line-height:1.35; max-width:88vw; text-align:center; z-index:10; }
   .cancel-btn { position:absolute; top:18px; right:18px; z-index:20; width:46px; height:46px; background:rgba(0,0,0,0.62); color:#fff; border:1px solid rgba(255,255,255,0.15); border-radius:50%; font-size:19px; cursor:pointer; }
   .torch-btn { position:absolute; top:18px; left:18px; z-index:20; width:46px; height:46px; background:rgba(0,0,0,0.62); color:#fff; border:1px solid rgba(255,255,255,0.15); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .torch-btn svg { width:22px; height:22px; }
   .torch-btn.on { background:#ffb300; border-color:#ffd54f; color:#1a1a1a; box-shadow:0 0 18px rgba(255,193,7,0.8); }
+
+  /* ===== MANUAL CAPTURE SHUTTER BUTTON ===== */
+  .shutter-btn {
+    position:absolute;
+    bottom:26px;
+    left:50%;
+    transform:translateX(-50%);
+    width:78px;
+    height:78px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.94);
+    border:4px solid rgba(255,255,255,0.45);
+    box-shadow:0 6px 24px rgba(0,0,0,0.5);
+    z-index:25;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform .12s ease;
+  }
+  .shutter-btn .shutter-inner {
+    width:58px;
+    height:58px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#1e88e5,#00b4d8);
+    border:3px solid #ffffff;
+  }
+  .shutter-btn:active {
+    transform:translateX(-50%) scale(0.92);
+  }
 
   #processing { background:linear-gradient(180deg,#ffffff 0%,#eef5ff 100%); align-items:center; justify-content:center; }
   .proc-center { display:flex; flex-direction:column; align-items:center; gap:14px; padding:0 28px; }
@@ -171,6 +198,8 @@
   .error-box button { margin-top:10px; background:#fff; color:#c62828; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer; }
   .toast { position:fixed; bottom:110px; left:50%; transform:translateX(-50%) translateY(20px); background:rgba(15,23,35,0.92); color:#fff; padding:14px 24px; border-radius:28px; font-size:13.5px; opacity:0; pointer-events:none; transition:.3s; z-index:1000; text-align:center; white-space:pre-line; }
   .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:500; animation:flash .4s ease-out; }
+  @keyframes flash { 0% { opacity:.92; } 100% { opacity:0; } }
 
   .share-bar { position:fixed; left:12px; right:12px; bottom:16px; background:#ffffff; border:1px solid #dce8f8; border-radius:20px; padding:14px; display:flex; align-items:center; gap:12px; box-shadow:0 14px 36px rgba(30,90,160,0.22); transform:translateY(140%); opacity:0; transition:.32s; z-index:900; max-width:480px; margin:0 auto; }
   .share-bar.show { transform:translateY(0); opacity:1; }
@@ -240,7 +269,7 @@
 <main class="page">
   <section class="hero">
     <h1>Scan documents to PDF — automatically</h1>
-    <p>Point your camera at a page. It captures when steady, builds a high-quality PDF and saves it to your device. On laptop without a camera — scan from your phone!</p>
+    <p>Point your camera at a page, tap capture, and build a high-quality PDF saved to your device. On laptop without a camera — scan from your phone!</p>
   </section>
 
   <div class="desktop-layout">
@@ -253,7 +282,7 @@
               <div class="home-inner">
                 <div class="app-icon">📄</div>
                 <div class="title">PDFAura</div>
-                <div class="subtitle">Auto-Capture • High Quality PDF • Auto-Download</div>
+                <div class="subtitle">High Quality PDF • Auto-Download</div>
 
                 <div class="trust-row">
                   <span>🔒 100% private</span>
@@ -306,7 +335,7 @@
         <h2>Why people love PDFAura</h2>
         <div class="feature-grid">
           <div class="feature-card"><h3>📱 Scan from your phone</h3><p>No camera on laptop? Click "Scan from your phone", scan the QR with your phone, pick photos from gallery — PDF auto-downloads on laptop.</p></div>
-          <div class="feature-card"><h3>⚡ Auto-capture</h3><p>Hold document inside frame — captures automatically when steady.</p></div>
+          <div class="feature-card"><h3>⚡ Instant Capture</h3><p>Align the document inside the frame and tap the capture button.</p></div>
           <div class="feature-card"><h3>📚 Multi-page</h3><p>Scan 1–5 pages or import up to 10 gallery photos into one PDF.</p></div>
           <div class="feature-card"><h3>🪪 ID Card mode</h3><p>Front + back side-by-side on one A4 page with rounded corners and black borders.</p></div>
           <div class="feature-card"><h3>🔦 Flashlight</h3><p>Torch toggle for low-light scanning.</p></div>
@@ -324,8 +353,8 @@
           </div>
           <div class="step-card">
             <div class="step-num">2</div>
-            <h3>Hold steady</h3>
-            <p>Place the page inside the frame. When it turns green, the page is captured automatically.</p>
+            <h3>Align &amp; Capture</h3>
+            <p>Place the page inside the frame and tap the blue capture button.</p>
           </div>
           <div class="step-card">
             <div class="step-num">3</div>
@@ -335,8 +364,6 @@
         </div>
       </section>
 
-      <!-- ========== AD SLOT 2 — IN CONTENT (Desktop Right Column) ==========
-           Approval ke baad ca-pub-XXXXXXXXXXXXXXXX aur data-ad-slot replace karo -->
       <div class="ad-wrap" style="margin:0; padding:0; max-width:100%;">
         <div class="ad-label">Advertisement</div>
         <div class="ad-slot" style="display:block;">
@@ -360,8 +387,6 @@
     </div>
   </div>
 
-  <!-- ========== AD SLOT 1 — BELOW APP ==========
-       Approval ke baad ca-pub-XXXXXXXXXXXXXXXX aur data-ad-slot replace karo -->
   <div class="ad-wrap">
     <div class="ad-label">Advertisement</div>
     <div class="ad-slot" style="display:block;">
@@ -398,9 +423,9 @@
   </div>
   <button class="torch-btn" id="torchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l-1.5 5h-9L6 2z"/><path d="M8.5 7h7v3l-2 2v9h-3v-9l-2-2V7z"/></svg></button>
   <div class="page-badge" id="pageBadge">Page 1 / 1</div>
-  <div class="scanner-status" id="status">Place document inside the frame…</div>
-  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="scanner-status" id="status">Place document inside frame and tap capture</div>
   <button class="cancel-btn" id="cancelBtn">✕</button>
+  <button class="shutter-btn" id="shutterBtn" aria-label="Capture"><span class="shutter-inner"></span></button>
 </div>
 
 <!-- PROCESSING -->
@@ -455,12 +480,12 @@ const video = $('video');
 const guideFrame = $('guideFrame');
 const frameTag = $('frameTag');
 const statusText = $('status');
-const progressBar = $('progressBar');
 const toast = $('toast');
 const pageBadge = $('pageBadge');
 const processingText = $('processingText');
 const procCaption = $('procCaption');
 const torchBtn = $('torchBtn');
+const shutterBtn = $('shutterBtn');
 const galleryBtn = $('galleryBtn');
 const galleryInput = $('galleryInput');
 const idCardBtn = $('idCardBtn');
@@ -484,10 +509,10 @@ window.showError = function(msg){ console.error(msg); $('errorText').textContent
 window.hideError = function(){ $('errorBox').classList.remove('show'); };
 window.addEventListener('error', e => window.showError('JS Error: ' + e.message));
 
-let stream=null, videoTrack=null, scanning=false, detectTimer=null, lastFrameData=null, stableCount=0, torchOn=false, wakeLock=null;
+let stream=null, videoTrack=null, scannerOpen=false, torchOn=false, wakeLock=null;
+let captureBusy=false;
 let lastPdfBlob=null, lastPdfName=null;
 let scanMode='document', idStep='front', idFrontCanvas=null, idBackCanvas=null;
-const ANALYSIS_INTERVAL=50, REQUIRED_STABLE=18, DOC_MIN_BRIGHTNESS=118, MIN_DOC_VARIANCE=220, DOC_MIN_CONTRAST=26, STABILITY_DIFF_MAX=0.045, STABILITY_DECAY=3;
 let selectedPages=1, totalPages=1, capturedPages=[];
 const PDF_JPEG_QUALITY=0.92, MAX_GALLERY_IMAGES=10, MAX_GALLERY_DIM=3000, FILE_PREFIX='PDFAura';
 
@@ -499,7 +524,12 @@ let captionTimer=null, captionIdx=0;
 function startCaptions(){ captionIdx=0; procCaption.textContent=captions[0]; clearInterval(captionTimer); captionTimer=setInterval(()=>{ captionIdx=(captionIdx+1)%captions.length; procCaption.textContent=captions[captionIdx]; },1500); }
 function stopCaptions(){ clearInterval(captionTimer); captionTimer=null; }
 
-function showScreen(name){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(name).classList.add('active'); document.body.classList.toggle('scan-active', name==='scanner'||name==='processing'); if(name==='home') window.scrollTo(0,0); }
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(name).classList.add('active');
+  document.body.classList.toggle('scan-active', name==='scanner'||name==='processing');
+  if(name==='home') window.scrollTo(0,0);
+}
 function showToast(msg){ toast.textContent=msg; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),3200); }
 
 function clearShareBar(){ shareBar.classList.remove('show'); lastPdfBlob=null; lastPdfName=null; }
@@ -518,7 +548,7 @@ function updateTorchUI(){ torchBtn.classList.toggle('on', torchOn); }
 async function toggleTorch(){
   if(!videoTrack||!stream){ return; }
   const target=!torchOn;
-  try{ await videoTrack.applyConstraints({advanced:[{torch:target}]}); torchOn=target; updateTorchUI(); if(scanning) resetDetectionUI(); }
+  try{ await videoTrack.applyConstraints({advanced:[{torch:target}]}); torchOn=target; updateTorchUI(); }
   catch(_){ try{ await videoTrack.applyConstraints({torch:target}); torchOn=target; updateTorchUI(); }catch(__){ showToast('Torch not supported'); } }
 }
 torchBtn.addEventListener('click', toggleTorch);
@@ -526,14 +556,52 @@ torchBtn.addEventListener('click', toggleTorch);
 async function acquireWakeLock(){ try{ if('wakeLock' in navigator && !wakeLock) wakeLock=await navigator.wakeLock.request('screen'); }catch(_){} }
 function releaseWakeLock(){ try{ if(wakeLock){ wakeLock.release(); wakeLock=null; } }catch(_){} }
 
-document.querySelectorAll('.page-num').forEach(btn=>{ btn.addEventListener('click', ()=>{ document.querySelectorAll('.page-num').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); selectedPages=parseInt(btn.dataset.n,10); }); });
+document.querySelectorAll('.page-num').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.page-num').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedPages=parseInt(btn.dataset.n,10);
+  });
+});
+
+function resetScannerUI(){
+  if(scanMode==='idcard'){
+    statusText.textContent = idStep==='front'
+      ? 'Align FRONT of ID card inside frame and tap capture'
+      : 'Align BACK of ID card inside frame and tap capture';
+  } else {
+    statusText.textContent = totalPages > 1
+      ? 'Align document inside frame and tap capture'
+      : 'Align document inside frame and tap capture';
+  }
+}
+
+function updatePageBadge(){
+  if(scanMode==='idcard'){
+    pageBadge.classList.add('show');
+    pageBadge.textContent = idStep==='front' ? 'FRONT SIDE' : 'BACK SIDE';
+  } else if(totalPages>1){
+    pageBadge.classList.add('show');
+    pageBadge.textContent = `Page ${Math.min(capturedPages.length+1, totalPages)} / ${totalPages}`;
+  } else {
+    pageBadge.classList.remove('show');
+  }
+}
 
 async function startCamera(mode){
   initAudio(); if(stream) stopScanner();
-  scanMode=mode; capturedPages=[]; torchOn=false; updateTorchUI();
-  if(mode==='idcard'){ idStep='front'; idFrontCanvas=null; idBackCanvas=null; totalPages=2; guideFrame.classList.add('id-mode'); frameTag.textContent='ID CARD'; }
-  else { totalPages=selectedPages; guideFrame.classList.remove('id-mode'); frameTag.textContent='A4'; }
-  setupAnalysisCanvas(); updatePageBadge();
+  scanMode=mode; capturedPages=[]; torchOn=false; captureBusy=false; updateTorchUI();
+
+  if(mode==='idcard'){
+    idStep='front'; idFrontCanvas=null; idBackCanvas=null; totalPages=2;
+    guideFrame.classList.add('id-mode'); frameTag.textContent='ID CARD';
+  } else {
+    totalPages=selectedPages;
+    guideFrame.classList.remove('id-mode'); frameTag.textContent='A4';
+  }
+
+  updatePageBadge();
+
   try{
     let constraints={ video:{ facingMode:{exact:'environment'}, width:{ideal:4096}, height:{ideal:2160} }, audio:false };
     try{ stream=await navigator.mediaDevices.getUserMedia(constraints); }
@@ -542,8 +610,13 @@ async function startCamera(mode){
       const back=devices.find(d=>d.kind==='videoinput' && /back|rear|environment/i.test(d.label||''));
       stream=await navigator.mediaDevices.getUserMedia(back ? {video:{deviceId:{exact:back.deviceId}}} : {video:{facingMode:'environment'}});
     }
-    videoTrack=stream.getVideoTracks()[0]; video.srcObject=stream; await video.play();
-    showScreen('scanner'); acquireWakeLock(); resetDetectionUI(); startDetection();
+    videoTrack=stream.getVideoTracks()[0];
+    video.srcObject=stream;
+    await video.play();
+    scannerOpen=true;
+    showScreen('scanner');
+    acquireWakeLock();
+    resetScannerUI();
   }catch(err){
     scanMode='document'; guideFrame.classList.remove('id-mode'); frameTag.textContent='A4'; showScreen('home');
     const noCam = err && (err.name==='NotFoundError' || /not found|no.*camera|requested device/i.test(err.message||''));
@@ -554,9 +627,22 @@ async function startCamera(mode){
 
 $('scanBtn').addEventListener('click', ()=>startCamera('document'));
 idCardBtn.addEventListener('click', ()=>startCamera('idcard'));
-$('cancelBtn').addEventListener('click', ()=>{ stopScanner(); capturedPages=[]; idFrontCanvas=null; idBackCanvas=null; guideFrame.classList.remove('id-mode'); frameTag.textContent='A4'; pageBadge.classList.remove('show'); showScreen('home'); });
 
-galleryBtn.addEventListener('click', ()=>{ initAudio(); if(stream) stopScanner(); galleryInput.value=''; galleryInput.click(); });
+function exitScannerToHome(){
+  stopScanner();
+  capturedPages=[]; idFrontCanvas=null; idBackCanvas=null; idStep='front';
+  scanMode='document';
+  guideFrame.classList.remove('id-mode'); frameTag.textContent='A4';
+  pageBadge.classList.remove('show');
+  showScreen('home');
+}
+$('cancelBtn').addEventListener('click', exitScannerToHome);
+
+galleryBtn.addEventListener('click', ()=>{
+  initAudio(); if(stream) stopScanner();
+  galleryInput.value=''; galleryInput.click();
+});
+
 galleryInput.addEventListener('change', async e=>{
   const files=Array.from(e.target.files||[]); if(!files.length) return;
   const useFiles=files.slice(0, MAX_GALLERY_IMAGES);
@@ -567,66 +653,134 @@ galleryInput.addEventListener('change', async e=>{
   }catch(err){ stopCaptions(); window.showError('Gallery error: '+err.message); capturedPages=[]; showScreen('home'); }
 });
 
-function loadFileToCanvas(file){ return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onerror=()=>reject(new Error('Read failed')); r.onload=ev=>{ const img=new Image(); img.onerror=()=>reject(new Error('Decode failed')); img.onload=()=>{ let w=img.naturalWidth||img.width, h=img.naturalHeight||img.height; const s=Math.min(1, MAX_GALLERY_DIM/Math.max(w,h)); w=Math.round(w*s); h=Math.round(h*s); const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h); resolve(c); }; img.src=ev.target.result; }; r.readAsDataURL(file); }); }
-
-function resetDetectionUI(){ stableCount=0; lastFrameData=null; progressBar.style.width='0%'; guideFrame.classList.remove('stable'); statusText.classList.remove('ready'); statusText.textContent= scanMode==='idcard' ? (idStep==='front'?'Place FRONT of ID card…':'Place BACK of ID card…') : 'Place document inside the frame…'; }
-function updatePageBadge(){ if(scanMode==='idcard'){ pageBadge.classList.add('show'); pageBadge.textContent = idStep==='front'?'FRONT SIDE':'BACK SIDE'; } else if(totalPages>1){ pageBadge.classList.add('show'); pageBadge.textContent=`Page ${capturedPages.length+1}/${totalPages}`; } else pageBadge.classList.remove('show'); }
-function startDetection(){ scanning=true; clearInterval(detectTimer); detectTimer=setInterval(analyzeFrame, ANALYSIS_INTERVAL); }
-function stopScanner(){ scanning=false; if(detectTimer){ clearInterval(detectTimer); detectTimer=null; } if(videoTrack && torchOn){ try{ videoTrack.applyConstraints({advanced:[{torch:false}]}); }catch(_){} } torchOn=false; updateTorchUI(); if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } videoTrack=null; video.srcObject=null; releaseWakeLock(); }
-
-const miniCanvas=document.createElement('canvas'); miniCanvas.width=120; miniCanvas.height=170; const miniCtx=miniCanvas.getContext('2d',{willReadFrequently:true});
-function setupAnalysisCanvas(){ if(scanMode==='idcard'){ miniCanvas.width=160; miniCanvas.height=100; } else { miniCanvas.width=120; miniCanvas.height=170; } }
-
-function getGuideSourceRect(){ const vr=video.getBoundingClientRect(), gr=guideFrame.getBoundingClientRect(), vw=video.videoWidth, vh=video.videoHeight; if(!vw||!vh||!vr.width||!vr.height) return null; const scale=Math.max(vr.width/vw, vr.height/vh); const rw=vw*scale, rh=vh*scale; const rl=vr.left+(vr.width-rw)/2, rt=vr.top+(vr.height-rh)/2; let sx=(gr.left-rl)/scale, sy=(gr.top-rt)/scale, sw=gr.width/scale, sh=gr.height/scale; sx=Math.max(0,Math.min(vw-1,sx)); sy=Math.max(0,Math.min(vh-1,sy)); sw=Math.max(10,Math.min(vw-sx,sw)); sh=Math.max(10,Math.min(vh-sy,sh)); return {sx,sy,sw,sh}; }
-
-function analyzeFrame(){
-  if(!scanning || video.readyState<2) return;
-  const rect=getGuideSourceRect(); if(!rect) return;
-  const W=miniCanvas.width, H=miniCanvas.height;
-  miniCtx.drawImage(video, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, W, H);
-  const data=miniCtx.getImageData(0,0,W,H).data;
-  let cSum=0,cSumSq=0,cN=0,cMin=255,cMax=0;
-  for(let y=Math.floor(H*0.15); y<Math.floor(H*0.85); y++) for(let x=Math.floor(W*0.15); x<Math.floor(W*0.85); x++){ const i=(y*W+x)*4; const v=0.299*data[i]+0.587*data[i+1]+0.114*data[i+2]; cSum+=v; cSumSq+=v*v; cN++; if(v<cMin)cMin=v; if(v>cMax)cMax=v; }
-  const cAvg=cSum/cN, cVar=(cSumSq/cN)-(cAvg*cAvg), cContrast=cMax-cMin;
-  let eSum=0,eN=0; const ring=Math.max(2, Math.floor(Math.min(W,H)*0.1));
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ if(x>=ring&&x<W-ring&&y>=ring&&y<H-ring) continue; const i=(y*W+x)*4; eSum+=0.299*data[i]+0.587*data[i+1]+0.114*data[i+2]; eN++; }
-  const eAvg=eSum/eN;
-  let stable=false; if(lastFrameData){ let diff=0; for(let i=0;i<data.length;i+=4) diff+=Math.abs(data[i]-lastFrameData[i]); diff/=(W*H*255); stable=diff<STABILITY_DIFF_MAX; }
-  lastFrameData=new Uint8ClampedArray(data);
-  const minB = scanMode==='idcard'?68:DOC_MIN_BRIGHTNESS;
-  const isDoc = cAvg>minB && (cAvg-eAvg)>12 && cVar>MIN_DOC_VARIANCE && cContrast>DOC_MIN_CONTRAST;
-  if(isDoc && stable) stableCount++; else stableCount=Math.max(0, stableCount-STABILITY_DECAY);
-  progressBar.style.width=Math.min(100,(stableCount/REQUIRED_STABLE)*100)+'%';
-  if(isDoc && stable){ guideFrame.classList.add('stable'); statusText.classList.add('ready'); statusText.textContent='Hold steady — capturing…'; }
-  else if(isDoc){ guideFrame.classList.remove('stable'); statusText.classList.remove('ready'); statusText.textContent='Hold steady…'; }
-  else { guideFrame.classList.remove('stable'); statusText.classList.remove('ready'); statusText.textContent='Fill frame with document…'; }
-  if(stableCount>=REQUIRED_STABLE) capture();
+function loadFileToCanvas(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onerror=()=>reject(new Error('Read failed'));
+    r.onload=ev=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('Decode failed'));
+      img.onload=()=>{
+        let w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+        const s=Math.min(1, MAX_GALLERY_DIM/Math.max(w,h));
+        w=Math.round(w*s); h=Math.round(h*s);
+        const c=document.createElement('canvas'); c.width=w; c.height=h;
+        const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        resolve(c);
+      };
+      img.src=ev.target.result;
+    };
+    r.readAsDataURL(file);
+  });
 }
 
+function stopScanner(){
+  scannerOpen=false;
+  if(videoTrack && torchOn){ try{ videoTrack.applyConstraints({advanced:[{torch:false}]}); }catch(_){} }
+  torchOn=false; updateTorchUI();
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  videoTrack=null; video.srcObject=null;
+  releaseWakeLock();
+}
+
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && scannerOpen) exitScannerToHome(); });
+
+function getGuideSourceRect(){
+  const vr=video.getBoundingClientRect(), gr=guideFrame.getBoundingClientRect();
+  const vw=video.videoWidth, vh=video.videoHeight;
+  if(!vw||!vh||!vr.width||!vr.height) return null;
+  const scale=Math.max(vr.width/vw, vr.height/vh);
+  const rw=vw*scale, rh=vh*scale;
+  const rl=vr.left+(vr.width-rw)/2, rt=vr.top+(vr.height-rh)/2;
+  let sx=(gr.left-rl)/scale, sy=(gr.top-rt)/scale, sw=gr.width/scale, sh=gr.height/scale;
+  sx=Math.max(0,Math.min(vw-1,sx)); sy=Math.max(0,Math.min(vh-1,sy));
+  sw=Math.max(10,Math.min(vw-sx,sw)); sh=Math.max(10,Math.min(vh-sy,sh));
+  return {sx,sy,sw,sh};
+}
+
+/* ===== MANUAL CAPTURE ===== */
 function capture(){
-  scanning=false; if(detectTimer){ clearInterval(detectTimer); detectTimer=null; }
-  const rect=getGuideSourceRect(); if(!rect) return;
+  if(captureBusy) return;
+  if(!stream || video.readyState < 2){ showToast('Camera not ready'); return; }
+
+  const rect = getGuideSourceRect();
+  if(!rect){ showToast('Align document in frame'); return; }
+
+  captureBusy = true;
+  setTimeout(()=>{ captureBusy = false; }, 400);
+
   playShutterSound();
-  const flash=document.createElement('div'); flash.className='flash'; document.body.appendChild(flash); setTimeout(()=>flash.remove(),400);
+  const flash=document.createElement('div');
+  flash.className='flash';
+  document.body.appendChild(flash);
+  setTimeout(()=>flash.remove(),400);
+  if(navigator.vibrate) navigator.vibrate(60);
+
   const outW=Math.max(1,Math.round(rect.sw)), outH=Math.max(1,Math.round(rect.sh));
-  const pageCanvas=document.createElement('canvas'); pageCanvas.width=outW; pageCanvas.height=outH;
+  const pageCanvas=document.createElement('canvas');
+  pageCanvas.width=outW; pageCanvas.height=outH;
   pageCanvas.getContext('2d').drawImage(video, rect.sx, rect.sy, rect.sw, rect.sh, 0,0,outW,outH);
+
   if(scanMode==='idcard'){
-    if(idStep==='front'){ idFrontCanvas=pageCanvas; idStep='back'; showToast('✅ FRONT captured — now BACK'); updatePageBadge(); setTimeout(()=>{ if(stream){ resetDetectionUI(); startDetection(); } },800); return; }
-    else { idBackCanvas=pageCanvas; stopScanner(); showScreen('processing'); processingText.textContent='Creating ID PDF…'; startCaptions(); setTimeout(()=>buildAndSaveIdPDF(),200); return; }
+    if(idStep==='front'){
+      idFrontCanvas = pageCanvas;
+      idStep = 'back';
+      showToast('✅ FRONT captured — now capture BACK');
+      updatePageBadge();
+      resetScannerUI();
+      return;
+    } else {
+      idBackCanvas = pageCanvas;
+      stopScanner();
+      showScreen('processing');
+      processingText.textContent = 'Creating ID Card PDF…';
+      startCaptions();
+      setTimeout(()=>buildAndSaveIdPDF(), 200);
+      return;
+    }
   }
+
   capturedPages.push(pageCanvas);
-  if(capturedPages.length<totalPages){ showToast(`✅ Page ${capturedPages.length} captured`); updatePageBadge(); setTimeout(()=>{ if(stream){ resetDetectionUI(); startDetection(); } },700); }
-  else { stopScanner(); showScreen('processing'); processingText.textContent=`Building ${capturedPages.length}-page PDF…`; startCaptions(); setTimeout(()=>buildAndSavePDF(),200); }
+
+  if(capturedPages.length < totalPages){
+    showToast(`✅ Page ${capturedPages.length} captured — place next page`);
+    updatePageBadge();
+    resetScannerUI();
+  } else {
+    stopScanner();
+    showScreen('processing');
+    processingText.textContent = `Building ${capturedPages.length}-page PDF…`;
+    startCaptions();
+    setTimeout(()=>buildAndSavePDF(), 200);
+  }
 }
+
+shutterBtn.addEventListener('click', capture);
 
 function placeCard(pdf, canvas, x, y, w, h){
   const targetRatio=w/h, srcRatio=canvas.width/canvas.height; let src=canvas;
-  if(Math.abs(srcRatio-targetRatio)/targetRatio>0.03){ let sx=0,sy=0,sw=canvas.width,sh=canvas.height; if(srcRatio>targetRatio){ sw=Math.round(canvas.height*targetRatio); sx=Math.round((canvas.width-sw)/2); } else { sh=Math.round(canvas.width/targetRatio); sy=Math.round((canvas.height-sh)/2); } const c=document.createElement('canvas'); c.width=sw; c.height=sh; c.getContext('2d').drawImage(canvas,sx,sy,sw,sh,0,0,sw,sh); src=c; }
-  const W=src.width, H=src.height; const rounded=document.createElement('canvas'); rounded.width=W; rounded.height=H; const rctx=rounded.getContext('2d');
+  if(Math.abs(srcRatio-targetRatio)/targetRatio>0.03){
+    let sx=0,sy=0,sw=canvas.width,sh=canvas.height;
+    if(srcRatio>targetRatio){ sw=Math.round(canvas.height*targetRatio); sx=Math.round((canvas.width-sw)/2); }
+    else { sh=Math.round(canvas.width/targetRatio); sy=Math.round((canvas.height-sh)/2); }
+    const c=document.createElement('canvas'); c.width=sw; c.height=sh;
+    c.getContext('2d').drawImage(canvas,sx,sy,sw,sh,0,0,sw,sh);
+    src=c;
+  }
+  const W=src.width, H=src.height;
+  const rounded=document.createElement('canvas'); rounded.width=W; rounded.height=H;
+  const rctx=rounded.getContext('2d');
   rctx.fillStyle='#fff'; rctx.fillRect(0,0,W,H);
   const minDim=Math.min(W,H), strokeW=Math.max(4, Math.round(minDim*0.01)), cornerR=Math.max(strokeW*3, Math.round(minDim*0.045));
-  function roundRectPath(ctx,rx,ry,rw,rh,r){ ctx.beginPath(); ctx.moveTo(rx+r,ry); ctx.lineTo(rx+rw-r,ry); ctx.arcTo(rx+rw,ry,rx+rw,ry+r,r); ctx.lineTo(rx+rw,ry+rh-r); ctx.arcTo(rx+rw,ry+rh,rx+rw-r,ry+rh,r); ctx.lineTo(rx+r,ry+rh); ctx.arcTo(rx,ry+rh,rx,ry+rh-r,r); ctx.lineTo(rx,ry+r); ctx.arcTo(rx,ry,rx+r,ry,r); ctx.closePath(); }
+  function roundRectPath(ctx,rx,ry,rw,rh,r){
+    ctx.beginPath();
+    ctx.moveTo(rx+r,ry); ctx.lineTo(rx+rw-r,ry);
+    ctx.arcTo(rx+rw,ry,rx+rw,ry+r,r); ctx.lineTo(rx+rw,ry+rh-r);
+    ctx.arcTo(rx+rw,ry+rh,rx+rw-r,ry+rh,r); ctx.lineTo(rx+r,ry+rh);
+    ctx.arcTo(rx,ry+rh,rx,ry+rh-r,r); ctx.lineTo(rx,ry+r);
+    ctx.arcTo(rx,ry,rx+r,ry,r); ctx.closePath();
+  }
   const inset=strokeW/2, rw=W-strokeW, rh=H-strokeW;
   rctx.save(); roundRectPath(rctx,inset,inset,rw,rh,cornerR); rctx.clip(); rctx.drawImage(src,0,0,W,H); rctx.restore();
   rctx.lineWidth=strokeW; rctx.strokeStyle='#000'; roundRectPath(rctx,inset,inset,rw,rh,cornerR); rctx.stroke();
@@ -635,6 +789,7 @@ function placeCard(pdf, canvas, x, y, w, h){
 
 function buildAndSaveIdPDF(){
   if(!window.jspdf||!window.jspdf.jsPDF){ stopCaptions(); showError('jsPDF not loaded'); showScreen('home'); return; }
+  if(!idFrontCanvas || !idBackCanvas){ stopCaptions(); showError('Missing ID images'); showScreen('home'); return; }
   let pdf=new window.jspdf.jsPDF({orientation:'p', unit:'mm', format:'a4', compress:true});
   const marginX=12, gap=8, topY=18, cardW=(210-marginX*2-gap)/2, cardH=cardW/(85.6/53.98);
   placeCard(pdf, idFrontCanvas, marginX, topY, cardW, cardH);
@@ -680,7 +835,7 @@ function triggerDownload(blob, filename, msg){
 }
 
 /* ============================================================
-   PHONE SCAN — HTTP session (multi-page fixed)
+   PHONE SCAN — HTTP session
    ============================================================ */
 let currentSession = null;
 let pollTimer = null;
@@ -745,13 +900,13 @@ async function createSession(){
   }catch(err){
     const isFile = location.protocol === 'file:';
     if(isFile){
-      qrStatus.textContent='Run via Node server (see instructions)';
-      phoneUrlText.textContent='Open this site via server (node server.js) — QR will appear here.';
+      qrStatus.textContent='Run via Node server';
+      phoneUrlText.textContent='Open this site via server — QR will appear here.';
       phoneUrlRow.style.display='block';
     } else {
       qrStatus.textContent = 'Server error: ' + err.message;
       phoneUrlRow.style.display='block';
-      phoneUrlText.textContent = location.origin + '/phone.html (need /api/session endpoint)';
+      phoneUrlText.textContent = location.origin + '/phone.html';
     }
   }
 }
