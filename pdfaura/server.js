@@ -1,7 +1,4 @@
-// server.js — zero-dependency Node.js server for PDFAura
-// Run: node server.js
-// Open: http://localhost:8080
-
+// server.js — PDFAura (session auto-revive, HTTPS/Render safe)
 const http = require('http');
 const fs = require('fs');
 const QRCode = require('qrcode');
@@ -12,7 +9,7 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 8080;
 const ROOT = __dirname;
 
-// active sessions: token -> { pages: [], createdAt: number, done: boolean }
+// token -> { pages: [], createdAt: number, done: boolean }
 const sessions = new Map();
 
 const MIME = {
@@ -51,20 +48,28 @@ function sendJSON(res, code, obj) {
   res.end(body);
 }
 
+// ✅ Auto-revive session: Render restart / sleep / cleanup ke baad bhi
+// phone aur laptop same token se connect rehte hain.
+function getSession(token) {
+  if (!token || typeof token !== 'string' || token.length > 64) return null;
+  let s = sessions.get(token);
+  if (!s) {
+    s = { pages: [], createdAt: Date.now(), done: false };
+    sessions.set(token, s);
+  }
+  return s;
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
   const pathname = url.pathname;
 
-  // ====== API: QR image (server-side) ======
+  // ====== QR image ======
   if (req.method === 'GET' && pathname === '/api/qr') {
     const text = url.searchParams.get('text');
     if (!text) return sendJSON(res, 400, { error: 'Missing text' });
 
-    QRCode.toBuffer(text, {
-      type: 'png',
-      width: 240,
-      margin: 1
-    }, (err, buffer) => {
+    QRCode.toBuffer(text, { type: 'png', width: 240, margin: 1 }, (err, buffer) => {
       if (err) return sendJSON(res, 500, { error: 'QR generation failed' });
       res.writeHead(200, {
         'Content-Type': 'image/png',
@@ -75,7 +80,6 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // CORS preflight
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
@@ -86,7 +90,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // ====== API: create session ======
+  // ====== Create session ======
   if (req.method === 'POST' && pathname === '/api/session') {
     const token = crypto.randomBytes(8).toString('hex');
     sessions.set(token, { pages: [], createdAt: Date.now(), done: false });
@@ -101,11 +105,11 @@ const server = http.createServer((req, res) => {
     return sendJSON(res, 200, { token, phoneUrl });
   }
 
-  // ====== API: upload page from phone ======
+  // ====== Upload page from phone ======
   if (req.method === 'POST' && pathname === '/api/upload') {
     const token = url.searchParams.get('session');
-    const s = sessions.get(token);
-    if (!s) return sendJSON(res, 404, { error: 'Invalid session' });
+    const s = getSession(token); // auto-revive
+    if (!s) return sendJSON(res, 400, { error: 'Invalid session' });
     if (s.pages.length >= 10) return sendJSON(res, 400, { error: 'Max 10 pages allowed' });
 
     let body = '';
@@ -133,31 +137,31 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // ====== API: mark done (phone finished uploading all photos) ======
+  // ====== Phone done ======
   if (req.method === 'POST' && pathname === '/api/done') {
     const token = url.searchParams.get('session');
-    const s = sessions.get(token);
-    if (!s) return sendJSON(res, 404, { error: 'Invalid session' });
+    const s = getSession(token); // auto-revive
+    if (!s) return sendJSON(res, 400, { error: 'Invalid session' });
     s.done = true;
     return sendJSON(res, 200, { ok: true });
   }
 
-  // ====== API: poll pages on laptop ======
+  // ====== Poll pages on laptop ======
   if (req.method === 'GET' && pathname === '/api/pages') {
     const token = url.searchParams.get('session');
-    const s = sessions.get(token);
-    if (!s) return sendJSON(res, 404, { error: 'Invalid session' });
+    const s = getSession(token); // auto-revive
+    if (!s) return sendJSON(res, 400, { error: 'Invalid session' });
     return sendJSON(res, 200, { pages: s.pages, count: s.pages.length, done: s.done });
   }
 
-  // ====== API: end session ======
+  // ====== End session (manual close) ======
   if (req.method === 'POST' && pathname === '/api/end') {
     const token = url.searchParams.get('session');
-    sessions.delete(token);
+    if (token) sessions.delete(token);
     return sendJSON(res, 200, { ok: true });
   }
 
-  // ====== STATIC FILES ======
+  // ====== Static files ======
   let filePath = pathname === '/' ? '/index.html' : pathname;
   filePath = path.join(ROOT, filePath);
   if (!filePath.startsWith(ROOT)) {
@@ -178,9 +182,9 @@ const server = http.createServer((req, res) => {
   });
 });
 
-// Purane sessions auto-clean (30 min baad)
+// Cleanup: 2 hours baad hi purani sessions delete
 setInterval(() => {
-  const cutoff = Date.now() - 30 * 60 * 1000;
+  const cutoff = Date.now() - 2 * 60 * 60 * 1000;
   for (const [token, s] of sessions) {
     if (s.createdAt < cutoff) sessions.delete(token);
   }
