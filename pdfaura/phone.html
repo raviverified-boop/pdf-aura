@@ -61,74 +61,16 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .hidden { display: none !important; }
 
-  /* ===== CUSTOM ID CARD SCANNER OVERLAY ===== */
-  #idScanner {
-    position: fixed; inset: 0; background: #000; z-index: 9999;
-    display: none; flex-direction: column;
-  }
-  #idScanner.show { display: flex; }
-  #idVideo {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; background: #000;
-  }
-  .id-guide-frame {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: min(88vw, calc(60vh * 85.6 / 53.98), 560px);
+  /* ID Card flow styles */
+  .id-preview-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+  .id-slot {
     aspect-ratio: 85.6 / 53.98;
-    border: 3px solid #a855f7;
-    border-radius: 12px;
-    box-shadow: 0 0 0 9999px rgba(0,0,0,0.62);
-    pointer-events: none;
+    border: 2px dashed #cbd5e1; border-radius: 12px;
+    background: #f8fafc; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative; color: #94a3b8; font-size: 12px; font-weight: 700;
   }
-  .id-corner {
-    position: absolute; width: 34px; height: 34px;
-    border: 4px solid #fff; pointer-events: none;
-  }
-  .id-corner.tl { top: -6px; left: -6px; border-right: none; border-bottom: none; border-radius: 10px 0 0 0; }
-  .id-corner.tr { top: -6px; right: -6px; border-left: none; border-bottom: none; border-radius: 0 10px 0 0; }
-  .id-corner.bl { bottom: -6px; left: -6px; border-right: none; border-top: none; border-radius: 0 0 0 10px; }
-  .id-corner.br { bottom: -6px; right: -6px; border-left: none; border-top: none; border-radius: 0 0 10px 0; }
-
-  .id-badge {
-    position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
-    background: rgba(124,58,237,0.92); color: #fff;
-    padding: 8px 20px; border-radius: 22px;
-    font-size: 14px; font-weight: 800; letter-spacing: 1px; z-index: 20;
-    border: 1px solid rgba(255,255,255,0.2);
-  }
-  .id-status {
-    position: absolute; bottom: 126px; left: 50%; transform: translateX(-50%);
-    background: rgba(15,23,42,0.72); color: #fff;
-    font-size: 14px; font-weight: 600; padding: 10px 20px;
-    border-radius: 24px; max-width: 88vw; text-align: center; z-index: 15;
-  }
-  .id-cancel-btn {
-    position: absolute; top: 18px; right: 18px; z-index: 25;
-    width: 46px; height: 46px; background: rgba(15,23,42,0.65); color: #fff;
-    border: 1px solid rgba(255,255,255,0.15); border-radius: 50%;
-    font-size: 19px; cursor: pointer;
-  }
-  .id-shutter-btn {
-    position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
-    width: 78px; height: 78px; border-radius: 50%;
-    background: rgba(255,255,255,0.94);
-    border: 4px solid rgba(255,255,255,0.45);
-    box-shadow: 0 6px 24px rgba(0,0,0,0.5);
-    z-index: 25; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .id-shutter-inner {
-    width: 58px; height: 58px; border-radius: 50%;
-    background: linear-gradient(135deg, #7c3aed, #a855f7);
-    border: 3px solid #fff;
-  }
-  .id-shutter-btn:active { transform: translateX(-50%) scale(0.92); }
-  .id-flash {
-    position: fixed; inset: 0; background: #fff; opacity: 0;
-    pointer-events: none; z-index: 9998;
-    animation: idflash .35s ease-out;
-  }
-  @keyframes idflash { 0% { opacity: .9; } 100% { opacity: 0; } }
+  .id-slot img { width: 100%; height: 100%; object-fit: cover; }
+  .id-slot span { position: absolute; top: 6px; left: 8px; background: rgba(15,23,42,0.75); color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 10px; }
 </style>
 </head>
 <body>
@@ -137,6 +79,7 @@
   <h1>📱 Send to Laptop</h1>
   <p class="desc">Select photos from gallery, capture with camera, or scan an ID card — PDF auto-downloads on your laptop.</p>
 
+  <!-- Regular photos card -->
   <div class="card" id="cardPick">
     <button class="big-btn" id="pickBtn">🖼️ Choose Photos from Gallery</button>
     <button class="big-btn secondary" id="cameraBtn">📷 Take Photo with Camera</button>
@@ -147,35 +90,38 @@
     <div class="error hidden" id="error"></div>
   </div>
 
+  <!-- ID Card flow card -->
+  <div class="card hidden" id="cardId">
+    <h2 style="font-size:19px;font-weight:800;margin-bottom:6px;">🪪 Scan ID Card</h2>
+    <p class="desc" style="margin-bottom:0;">Capture the FRONT side, then the BACK side. Both sides will be placed side-by-side on one A4 PDF.</p>
+    <div class="id-preview-row">
+      <div class="id-slot" id="slotFront"><span>FRONT</span></div>
+      <div class="id-slot" id="slotBack"><span>BACK</span></div>
+    </div>
+    <button class="big-btn" id="idFrontBtn">📷 Capture FRONT Side</button>
+    <button class="big-btn hidden" id="idBackBtn">📷 Capture BACK Side</button>
+    <button class="send-btn" id="idSendBtn" disabled>Send ID Card → Auto PDF</button>
+    <button class="big-btn secondary" id="idBackToPick" style="margin-top:10px;height:46px;font-size:14px;">← Back</button>
+    <div class="error hidden" id="idError"></div>
+  </div>
+
+  <!-- Done -->
   <div class="card hidden" id="cardDone">
     <div class="success-icon">✓</div>
     <h1 style="font-size:20px;">Sent!</h1>
     <p class="desc" style="margin-bottom:0;">Your photos were sent to the laptop. The PDF is being created and downloaded automatically there. You can close this tab.</p>
   </div>
 
+  <!-- Uploading -->
   <div class="card hidden" id="cardUploading">
     <div class="spinner"></div>
     <p class="desc" style="margin-top:16px; margin-bottom:0;">Uploading to laptop…</p>
   </div>
 </div>
 
-<!-- Custom ID Card Scanner -->
-<div id="idScanner">
-  <video id="idVideo" autoplay playsinline muted></video>
-  <div class="id-guide-frame">
-    <div class="id-corner tl"></div>
-    <div class="id-corner tr"></div>
-    <div class="id-corner bl"></div>
-    <div class="id-corner br"></div>
-  </div>
-  <div class="id-badge" id="idBadge">FRONT SIDE</div>
-  <div class="id-status" id="idStatus">Align FRONT of ID card inside frame and tap capture</div>
-  <button class="id-cancel-btn" id="idCancelBtn">✕</button>
-  <button class="id-shutter-btn" id="idShutterBtn"><span class="id-shutter-inner"></span></button>
-</div>
-
 <input type="file" id="galleryInput" accept="image/*" multiple style="display:none">
 <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="idCameraInput" accept="image/*" capture="environment" style="display:none">
 
 <script>
 const $=id=>document.getElementById(id);
@@ -189,7 +135,10 @@ if(!session){
 }
 
 let selectedFiles=[];
+let idFrontCanvas=null, idBackCanvas=null;
+let idCaptureTarget=null;
 
+// Regular gallery/camera
 $('pickBtn').addEventListener('click', ()=>{ $('galleryInput').value=''; $('galleryInput').click(); });
 $('cameraBtn').addEventListener('click', ()=>{ $('cameraInput').value=''; $('cameraInput').click(); });
 
@@ -238,112 +187,84 @@ $('sendBtn').addEventListener('click', async ()=>{
   }
 });
 
-/* ============================================================
-   ID CARD CUSTOM SCANNER
-   ============================================================ */
-const idVideo = $('idVideo');
-const idScanner = $('idScanner');
-const idBadge = $('idBadge');
-const idStatus = $('idStatus');
-let idStream = null, idVideoTrack = null;
-let idStep = 'front';
-let idFrontCanvas = null, idBackCanvas = null;
-let idCapturing = false;
-
+// ID Card flow
 $('idCardBtn').addEventListener('click', ()=>{
-  startIdScanner();
+  $('cardPick').classList.add('hidden');
+  $('cardId').classList.remove('hidden');
+  resetIdFlow();
 });
-
-$('idCancelBtn').addEventListener('click', ()=>{
-  stopIdScanner();
+$('idBackToPick').addEventListener('click', ()=>{
+  $('cardId').classList.add('hidden');
+  $('cardPick').classList.remove('hidden');
+  resetIdFlow();
 });
-
-$('idShutterBtn').addEventListener('click', ()=>{
-  captureIdSide();
+function resetIdFlow(){
+  idFrontCanvas=null; idBackCanvas=null; idCaptureTarget=null;
+  $('slotFront').innerHTML='<span>FRONT</span>';
+  $('slotBack').innerHTML='<span>BACK</span>';
+  $('idFrontBtn').classList.remove('hidden');
+  $('idBackBtn').classList.add('hidden');
+  $('idSendBtn').disabled=true;
+  $('idError').classList.add('hidden');
+}
+$('idFrontBtn').addEventListener('click', ()=>{
+  idCaptureTarget='front';
+  $('idCameraInput').value='';
+  $('idCameraInput').click();
 });
-
-async function startIdScanner(){
-  if(!session) return;
-  idStep='front'; idFrontCanvas=null; idBackCanvas=null; idCapturing=false;
-  idBadge.textContent='FRONT SIDE';
-  idStatus.textContent='Align FRONT of ID card inside frame and tap capture';
-  idScanner.classList.add('show');
-
+$('idBackBtn').addEventListener('click', ()=>{
+  idCaptureTarget='back';
+  $('idCameraInput').value='';
+  $('idCameraInput').click();
+});
+$('idCameraInput').addEventListener('change', async e=>{
+  const file=e.target.files && e.target.files[0];
+  if(!file) return;
   try{
-    const baseVideo = { width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:30,max:30} };
-    let constraints = { video: Object.assign({ facingMode:{exact:'environment'} }, baseVideo), audio:false };
-    try{
-      idStream = await navigator.mediaDevices.getUserMedia(constraints);
-    }catch(_){
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const back = devices.find(d=>d.kind==='videoinput' && /back|rear|environment/i.test(d.label||''));
-      idStream = await navigator.mediaDevices.getUserMedia({
-        video: Object.assign(back ? {deviceId:{exact:back.deviceId}} : {facingMode:'environment'}, baseVideo),
-        audio:false
-      });
+    const canvas=await fileToCanvas(file);
+    if(idCaptureTarget==='front'){
+      idFrontCanvas=canvas;
+      $('slotFront').innerHTML='';
+      const img=document.createElement('img'); img.src=canvas.toDataURL('image/jpeg',0.85); $('slotFront').appendChild(img);
+      $('idFrontBtn').classList.add('hidden');
+      $('idBackBtn').classList.remove('hidden');
+    } else if(idCaptureTarget==='back'){
+      idBackCanvas=canvas;
+      $('slotBack').innerHTML='';
+      const img=document.createElement('img'); img.src=canvas.toDataURL('image/jpeg',0.85); $('slotBack').appendChild(img);
+      $('idBackBtn').classList.add('hidden');
     }
-    idVideoTrack = idStream.getVideoTracks()[0] || null;
-    idVideo.srcObject = idStream;
-    await idVideo.play();
+    $('idSendBtn').disabled = !(idFrontCanvas && idBackCanvas);
+    $('idError').classList.add('hidden');
   }catch(err){
-    stopIdScanner();
-    alert('Camera error: ' + err.message + '\n\nPlease allow camera permission and use HTTPS.');
+    $('idError').classList.remove('hidden');
+    $('idError').textContent='Error: '+err.message;
   }
-}
+});
 
-function stopIdScanner(){
-  idScanner.classList.remove('show');
-  if(idStream){ idStream.getTracks().forEach(t=>t.stop()); idStream=null; }
-  idVideoTrack=null; idVideo.srcObject=null;
-}
-
-function getIdGuideRect(){
-  const vr=idVideo.getBoundingClientRect();
-  const gr=document.querySelector('.id-guide-frame').getBoundingClientRect();
-  const vw=idVideo.videoWidth, vh=idVideo.videoHeight;
-  if(!vw||!vh||!vr.width||!vr.height) return null;
-  const scale=Math.max(vr.width/vw, vr.height/vh);
-  const rw=vw*scale, rh=vh*scale;
-  const rl=vr.left+(vr.width-rw)/2, rt=vr.top+(vr.height-rh)/2;
-  let sx=(gr.left-rl)/scale, sy=(gr.top-rt)/scale, sw=gr.width/scale, sh=gr.height/scale;
-  sx=Math.max(0,Math.min(vw-1,sx)); sy=Math.max(0,Math.min(vh-1,sy));
-  sw=Math.max(10,Math.min(vw-sx,sw)); sh=Math.max(10,Math.min(vh-sy,sh));
-  return {sx,sy,sw,sh};
-}
-
-function captureIdSide(){
-  if(idCapturing) return;
-  if(!idStream || idVideo.readyState < 2){ return; }
-  const rect = getIdGuideRect();
-  if(!rect) return;
-
-  idCapturing = true;
-  setTimeout(()=>{ idCapturing=false; }, 450);
-
-  // flash effect
-  const fl = document.createElement('div'); fl.className='id-flash';
-  document.body.appendChild(fl); setTimeout(()=>fl.remove(), 380);
-  if(navigator.vibrate) navigator.vibrate(60);
-
-  const outW=Math.max(1,Math.round(rect.sw)), outH=Math.max(1,Math.round(rect.sh));
-  const c=document.createElement('canvas'); c.width=outW; c.height=outH;
-  c.getContext('2d').drawImage(idVideo, rect.sx, rect.sy, rect.sw, rect.sh, 0,0,outW,outH);
-
-  if(idStep==='front'){
-    idFrontCanvas = c;
-    idStep = 'back';
-    idBadge.textContent = 'BACK SIDE';
-    idStatus.textContent = 'FRONT captured ✓ — now align BACK of ID card and tap capture';
-    return;
+$('idSendBtn').addEventListener('click', async ()=>{
+  if(!session || !idFrontCanvas || !idBackCanvas) return;
+  $('cardId').classList.add('hidden');
+  $('cardUploading').classList.remove('hidden');
+  try{
+    const composed = composeIdCardCanvas(idFrontCanvas, idBackCanvas);
+    const dataUrl = composed.toDataURL('image/jpeg', 0.92);
+    const res=await fetch('/api/upload?session='+encodeURIComponent(session), {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ image: dataUrl, width: composed.width, height: composed.height })
+    });
+    if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
+    await fetch('/api/done?session='+encodeURIComponent(session), { method:'POST' });
+    $('cardUploading').classList.add('hidden');
+    $('cardDone').classList.remove('hidden');
+  }catch(err){
+    $('cardUploading').classList.add('hidden');
+    $('cardId').classList.remove('hidden');
+    $('idError').classList.remove('hidden');
+    $('idError').textContent='Error: '+err.message;
   }
-
-  if(idStep==='back'){
-    idBackCanvas = c;
-    idStatus.textContent = 'Both sides captured ✓ — creating PDF…';
-    stopIdScanner();
-    uploadIdCardPDF();
-  }
-}
+});
 
 function roundRectPath(ctx,rx,ry,rw,rh,r){
   ctx.beginPath();
@@ -355,7 +276,7 @@ function roundRectPath(ctx,rx,ry,rw,rh,r){
 }
 
 function composeIdCardCanvas(frontCanvas, backCanvas){
-  const W = 1240, H = 1754;
+  const W = 1240, H = 1754; // A4 ratio
   const c = document.createElement('canvas'); c.width=W; c.height=H;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,W,H);
@@ -390,37 +311,6 @@ function composeIdCardCanvas(frontCanvas, backCanvas){
   drawCard(frontCanvas, marginX, topY, cardW, cardH);
   drawCard(backCanvas, marginX + cardW + gap, topY, cardW, cardH);
   return c;
-}
-
-async function uploadIdCardPDF(){
-  if(!session || !idFrontCanvas || !idBackCanvas){
-    alert('Missing front or back capture');
-    return;
-  }
-  $('cardPick').classList.add('hidden');
-  $('cardUploading').classList.remove('hidden');
-
-  try{
-    const composed = composeIdCardCanvas(idFrontCanvas, idBackCanvas);
-    const dataUrl = composed.toDataURL('image/jpeg', 0.92);
-
-    const res = await fetch('/api/upload?session='+encodeURIComponent(session), {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ image: dataUrl, width: composed.width, height: composed.height })
-    });
-    if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
-
-    await fetch('/api/done?session='+encodeURIComponent(session), { method:'POST' });
-
-    $('cardUploading').classList.add('hidden');
-    $('cardDone').classList.remove('hidden');
-  }catch(err){
-    $('cardUploading').classList.add('hidden');
-    $('cardPick').classList.remove('hidden');
-    $('error').classList.remove('hidden');
-    $('error').textContent='Error: '+err.message;
-  }
 }
 
 function fileToCanvas(file){
