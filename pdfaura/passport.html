@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Passport Photo Maker (Pink BG) — PDFAura</title>
+<meta name="theme-color" content="#db2777">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+
+<!-- MediaPipe Selfie Segmentation (AI background removal) -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+
+<style>
+  :root{
+    --bg:#fdf2f8; --surface:#fff; --text:#0f172a; --muted:#64748b;
+    --border:#fbcfe8; --primary:#db2777; --pink:#ffb6c1; --green:#10b981;
+    --shadow:0 12px 32px rgba(219,39,119,0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+    background:linear-gradient(180deg,#fff 0%,#fdf2f8 100%);
+    min-height:100vh;color:var(--text);overflow-x:hidden;
+  }
+  a{color:var(--primary);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ================= LAPTOP VIEW ================= */
+  .site-header{background:rgba(255,255,255,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+  .header-inner{max-width:1060px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--text);text-decoration:none}
+  .brand-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#db2777,#f472b6);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;box-shadow:0 4px 12px rgba(219,39,119,0.3)}
+  .back-link{font-size:13.5px;font-weight:700;color:#64748b}
+
+  .wrap{max-width:860px;margin:0 auto;padding:34px 18px 70px;text-align:center}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:#fce7f3;color:var(--primary);border:1px solid #f9a8d4;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:14px}
+  h1{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-0.03em;margin-bottom:10px}
+  h1 span{background:linear-gradient(135deg,#db2777,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  p.desc{font-size:15px;color:var(--muted);max-width:580px;margin:0 auto 24px;line-height:1.6}
+
+  .card{background:#fff;border:1px solid var(--border);border-radius:24px;padding:28px 24px;box-shadow:var(--shadow);max-width:520px;margin:0 auto}
+  .big-btn{
+    width:100%;height:58px;border:none;border-radius:16px;
+    background:linear-gradient(135deg,#db2777,#f472b6);
+    color:#fff;font-size:17px;font-weight:700;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:0 10px 24px rgba(219,39,119,0.35);margin-bottom:12px;
+  }
+  .big-btn:active{transform:scale(.98)}
+  .big-btn.secondary{background:#fff;color:var(--primary);border:2px solid var(--primary);box-shadow:none}
+  .big-btn.green{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 10px 24px rgba(16,185,129,0.3)}
+
+  .steps-info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;text-align:center}
+  .step-box{background:#fdf2f8;border:1px solid var(--border);border-radius:14px;padding:12px 8px}
+  .step-box strong{display:block;font-size:13px;color:var(--primary);margin-bottom:3px}
+  .step-box span{font-size:11.5px;color:#64748b;line-height:1.4}
+
+  /* QR Modal */
+  .phone-modal{position:fixed;inset:0;background:rgba(15,23,42,0.78);display:none;align-items:center;justify-content:center;z-index:950;padding:16px;backdrop-filter:blur(4px)}
+  .phone-modal.show{display:flex}
+  .phone-modal-card{background:#fff;border-radius:24px;padding:26px 24px 22px;max-width:420px;width:100%;max-height:92vh;overflow-y:auto;position:relative;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.35)}
+  .phone-modal-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border:none;border-radius:50%;background:#f1f5f9;cursor:pointer;font-size:15px}
+  .phone-modal-title{font-size:19px;font-weight:800;margin-bottom:6px}
+  .phone-modal-desc{font-size:13.5px;color:var(--muted);margin-bottom:18px;line-height:1.55}
+  .qr-wrap{position:relative;width:250px;height:250px;margin:0 auto 16px;background:#fff;border:2px solid var(--border);border-radius:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  #qrCanvas{max-width:100%;max-height:100%;display:block}
+  .qr-status{position:absolute;bottom:8px;left:8px;right:8px;background:rgba(15,23,42,0.86);color:#fff;font-size:11.5px;padding:6px 10px;border-radius:8px;font-weight:600}
+  .phone-url-row{background:#fdf2f8;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:14px;text-align:left;font-size:12px}
+  .phone-url-row code{display:block;background:#fff;border:1px solid var(--border);padding:8px 10px;margin-top:6px;border-radius:6px;font-size:11px;word-break:break-all;user-select:all}
+
+  /* Processing overlay */
+  #processing{position:fixed;inset:0;background:linear-gradient(180deg,#fff,#fdf2f8);z-index:900;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;text-align:center}
+  #processing.show{display:flex}
+  .spinner{width:48px;height:48px;border:5px solid #fbcfe8;border-top-color:#db2777;border-right-color:#f472b6;border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .proc-title{font-size:20px;font-weight:800}
+  .proc-step{font-size:14px;color:#64748b;min-height:22px;font-weight:500}
+
+  /* Result preview */
+  #resultCard{display:none;margin-top:22px;background:#fff;border:1px solid var(--border);border-radius:24px;padding:24px;box-shadow:var(--shadow);max-width:520px;margin-left:auto;margin-right:auto}
+  #resultCard.show{display:block}
+  .result-preview-box{display:flex;justify-content:center;margin-bottom:16px}
+  #resultImg{width:200px;aspect-ratio:35/45;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 10px 26px rgba(219,39,119,0.22);background:#ffb6c1}
+  .result-actions{display:flex;flex-direction:column;gap:10px}
+
+  /* ================= PHONE SCANNER VIEW ================= */
+  #phoneScanner{position:fixed;inset:0;background:#000;z-index:9999;display:none;flex-direction:column}
+  #phoneScanner.show{display:flex}
+  #pVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+  .p-guide-frame{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:min(78vw, calc(58vh * 35 / 45), 460px);
+    aspect-ratio:35 / 45;
+    border:3px solid #f472b6;border-radius:14px;
+    box-shadow:0 0 0 9999px rgba(0,0,0,0.65);
+    pointer-events:none;
+  }
+  .p-corner{position:absolute;width:34px;height:34px;border:4px solid #fff;pointer-events:none}
+  .p-corner.tl{top:-6px;left:-6px;border-right:none;border-bottom:none;border-radius:10px 0 0 0}
+  .p-corner.tr{top:-6px;right:-6px;border-left:none;border-bottom:none;border-radius:0 10px 0 0}
+  .p-corner.bl{bottom:-6px;left:-6px;border-right:none;border-top:none;border-radius:0 0 0 10px}
+  .p-corner.br{bottom:-6px;right:-6px;border-left:none;border-top:none;border-radius:0 0 10px 0}
+  .p-tag{position:absolute;top:10px;left:10px;background:rgba(219,39,119,0.92);color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 10px;border-radius:6px}
+  .p-status{position:absolute;bottom:126px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.72);color:#fff;font-size:14px;font-weight:600;padding:10px 20px;border-radius:24px;max-width:88vw;text-align:center;z-index:10}
+  .p-cancel{position:absolute;top:18px;right:18px;z-index:20;width:46px;height:46px;background:rgba(15,23,42,0.65);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:50%;font-size:19px;cursor:pointer}
+  .p-shutter{
+    position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+    width:78px;height:78px;border-radius:50%;
+    background:rgba(255,255,255,0.94);border:4px solid rgba(255,255,255,0.45);
+    box-shadow:0 6px 24px rgba(0,0,0,0.5);z-index:25;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .p-shutter-inner{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#db2777,#f472b6);border:3px solid #fff}
+  .p-shutter:active{transform:translateX(-50%) scale(0.92)}
+  .p-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9998;animation:pflash .35s ease-out}
+  @keyframes pflash{0%{opacity:.9}100%{opacity:0}}
+
+  /* Phone sent/done screen */
+  #phoneDone{position:fixed;inset:0;background:linear-gradient(180deg,#fff,#fdf2f8);z-index:10000;display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center}
+  #phoneDone.show{display:flex}
+  .pd-icon{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:16px;box-shadow:0 12px 28px rgba(16,185,129,0.35)}
+  .pd-title{font-size:22px;font-weight:800;margin-bottom:8px}
+  .pd-desc{font-size:14px;color:#64748b;max-width:300px;line-height:1.55}
+
+  @media(max-width:640px){
+    .steps-info{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LAPTOP VIEW ================= -->
+<div id="laptopView">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><span class="brand-icon">🪪</span> PDFAura · Passport Photo</a>
+      <a class="back-link" href="./">← Main Scanner</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="hero-badge">🩷 Pink Background · 35×45mm · Auto-Download</div>
+    <h1>Passport Size <span>Photo Maker</span></h1>
+    <p class="desc">Scan with your phone in a 35×45mm frame. Background automatically turns pink, face is cleaned &amp; enhanced, and the exact passport-size photo downloads on your laptop.</p>
+
+    <div class="card" id="startCard">
+      <button class="big-btn" id="startPhoneBtn">📱 Scan Passport Photo from Phone</button>
+      <button class="big-btn secondary" id="pickLocalBtn">🖼️ Or Upload Photo from Device</button>
+      <input type="file" id="localFileInput" accept="image/*" style="display:none">
+
+      <div class="steps-info">
+        <div class="step-box"><strong>1. Scan QR</strong><span>Phone camera opens 35×45 frame</span></div>
+        <div class="step-box"><strong>2. Capture</strong><span>Align face &amp; tap shutter</span></div>
+        <div class="step-box"><strong>3. Auto Ready</strong><span>Pink bg + clean face + download</span></div>
+      </div>
+    </div>
+
+    <div id="resultCard">
+      <h2 style="font-size:19px;font-weight:800;margin-bottom:14px">✅ Passport Photo Ready</h2>
+      <div class="result-preview-box">
+        <img id="resultImg" alt="Passport Photo">
+      </div>
+      <div class="result-actions">
+        <button class="big-btn green" id="downloadSingleBtn">⬇️ Download Passport Photo (JPG)</button>
+        <button class="big-btn secondary" id="downloadSheetBtn">🖨️ Download 4×6 Print Sheet (6 Copies)</button>
+        <button class="big-btn secondary" id="scanAgainBtn" style="height:46px;font-size:14px">🔄 Scan Another Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Modal -->
+  <div class="phone-modal" id="phoneModal">
+    <div class="phone-modal-card">
+      <button class="phone-modal-close" id="phoneModalClose">✕</button>
+      <h2 class="phone-modal-title">📱 Scan Passport Photo</h2>
+      <p class="phone-modal-desc">Scan this QR with your phone camera. Align the face inside the 35×45 passport frame and tap capture.</p>
+      <div class="qr-wrap">
+        <canvas id="qrCanvas" width="240" height="240"></canvas>
+        <div class="qr-status" id="qrStatus">Creating session…</div>
+      </div>
+      <div class="phone-url-row" id="phoneUrlRow" style="display:none">
+        <span>Or open this link on your phone:</span>
+        <code id="phoneUrlText"></code>
+      </div>
+      <button class="big-btn secondary" id="cancelSessionBtn" style="margin-top:8px;height:46px;font-size:14px">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Processing -->
+  <div id="processing">
+    <div class="spinner"></div>
+    <div class="proc-title">Creating Passport Photo…</div>
+    <div class="proc-step" id="procStep">Removing background…</div>
+  </div>
+</div>
+
+<!-- ================= PHONE SCANNER VIEW ================= -->
+<div id="phoneScanner">
+  <video id="pVideo" autoplay playsinline muted></video>
+  <div class="p-guide-frame">
+    <span class="p-tag">PASSPORT 35×45</span>
+    <div class="p-corner tl"></div>
+    <div class="p-corner tr"></div>
+    <div class="p-corner bl"></div>
+    <div class="p-corner br"></div>
+  </div>
+  <div class="p-status" id="pStatus">Align face inside frame and tap capture</div>
+  <button class="p-cancel" id="pCancelBtn">✕</button>
+  <button class="p-shutter" id="pShutterBtn"><span class="p-shutter-inner"></span></button>
+</div>
+
+<!-- Phone Done -->
+<div id="phoneDone">
+  <div class="pd-icon">✓</div>
+  <div class="pd-title">Sent!</div>
+  <div class="pd-desc">Your photo was sent to the laptop. Pink background passport photo is being created and downloaded there.</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const session = params.get('session');
+
+/* ============================================================
+   PHONE MODE (if ?session= present)
+   ============================================================ */
+if (session) {
+  $('laptopView').style.display = 'none';
+  $('phoneScanner').classList.add('show');
+
+  const pVideo = $('pVideo');
+  let pStream = null, pCapturing = false;
+
+  async function startPhoneCamera() {
+    try {
+      const baseVideo = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 } };
+      let constraints = { video: Object.assign({ facingMode: { exact: 'environment' } }, baseVideo), audio: false };
+      try {
+        pStream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (_) {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const back = devices.find(d => d.kind === 'videoinput' && /back|rear|environment/i.test(d.label || ''));
+        pStream = await navigator.mediaDevices.getUserMedia({
+          video: Object.assign(back ? { deviceId: { exact: back.deviceId } } : { facingMode: 'environment' }, baseVideo),
+          audio: false
+        });
+      }
+      pVideo.srcObject = pStream;
+      await pVideo.play();
+    } catch (err) {
+      alert('Camera error: ' + err.message + '\n\nPlease allow camera permission on HTTPS.');
+    }
+  }
+
+  function stopPhoneCamera() {
+    if (pStream) { pStream.getTracks().forEach(t => t.stop()); pStream = null; }
+    pVideo.srcObject = null;
+  }
+
+  function getPassportRect() {
+    const vr = pVideo.getBoundingClientRect();
+    const gr = document.querySelector('.p-guide-frame').getBoundingClientRect();
+    const vw = pVideo.videoWidth, vh = pVideo.videoHeight;
+    if (!vw || !vh || !vr.width || !vr.height) return null;
+    const scale = Math.max(vr.width / vw, vr.height / vh);
+    const rw = vw * scale, rh = vh * scale;
+    const rl = vr.left + (vr.width - rw) / 2;
+    const rt = vr.top + (vr.height - rh) / 2;
+    let sx = (gr.left - rl) / scale;
+    let sy = (gr.top - rt) / scale;
+    let sw = gr.width / scale;
+    let sh = gr.height / scale;
+    sx = Math.max(0, Math.min(vw - 1, sx));
+    sy = Math.max(0, Math.min(vh - 1, sy));
+    sw = Math.max(10, Math.min(vw - sx, sw));
+    sh = Math.max(10, Math.min(vh - sy, sh));
+    return { sx, sy, sw, sh };
+  }
+
+  async function apiFetch(url, options, retries) {
+    retries = retries || 3;
+    for (let i = 0; i < retries; i++) {
+      try {
+        const res = await fetch(url, Object.assign({ cache: 'no-store' }, options || {}));
+        if (res.status === 404 && i < retries - 1) {
+          await new Promise(r => setTimeout(r, 500));
+          continue;
+        }
+        return res;
+      } catch (e) {
+        if (i === retries - 1) throw e;
+        await new Promise(r => setTimeout(r, 500));
+      }
+    }
+  }
+
+  $('pShutterBtn').addEventListener('click', async () => {
+    if (pCapturing) return;
+    if (!pStream || pVideo.readyState < 2 || !pVideo.videoWidth) {
+      $('pStatus').textContent = 'Camera loading… wait a second';
+      return;
+    }
+    const rect = getPassportRect();
+    if (!rect) return;
+
+    pCapturing = true;
+    const fl = document.createElement('div');
+    fl.className = 'p-flash';
+    document.body.appendChild(fl);
+    setTimeout(() => fl.remove(), 380);
+    if (navigator.vibrate) navigator.vibrate(60);
+
+    const outW = Math.max(1, Math.round(rect.sw));
+    const outH = Math.max(1, Math.round(rect.sh));
+    const c = document.createElement('canvas');
+    c.width = outW; c.height = outH;
+    c.getContext('2d').drawImage(pVideo, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, outW, outH);
+
+    $('pStatus').textContent = 'Uploading to laptop…';
+
+    try {
+      const dataUrl = c.toDataURL('image/jpeg', 0.95);
+      const res = await apiFetch('/api/upload?session=' + encodeURIComponent(session), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataUrl, width: outW, height: outH })
+      });
+      if (!res.ok) throw new Error('Upload failed (HTTP ' + res.status + ')');
+
+      await apiFetch('/api/done?session=' + encodeURIComponent(session), { method: 'POST' });
+
+      stopPhoneCamera();
+      $('phoneScanner').classList.remove('show');
+      $('phoneDone').classList.add('show');
+    } catch (err) {
+      pCapturing = false;
+      $('pStatus').textContent = 'Error: ' + err.message + ' — tap capture to retry';
+    }
+  });
+
+  $('pCancelBtn').addEventListener('click', () => {
+    stopPhoneCamera();
+    $('phoneScanner').classList.remove('show');
+    $('phoneDone').classList.add('show');
+  });
+
+  startPhoneCamera();
+}
+
+/* ============================================================
+   LAPTOP MODE
+   ============================================================ */
+else {
+  let currentSession = null, pollTimer = null;
+  let lastPollCount = 0, lastChangeTime = 0, buildTriggered = false;
+  let sourceImageCanvas = null;
+  const SILENCE_TIMEOUT = 12000;
+
+  function renderQR(url) {
+    const qrCanvas = $('qrCanvas');
+    qrCanvas.width = 240; qrCanvas.height = 240;
+    $('qrStatus').textContent = 'Generating QR code...';
+    const img = new Image();
+    img.onload = () => {
+      const ctx = qrCanvas.getContext('2d');
+      ctx.clearRect(0, 0, 240, 240);
+      ctx.drawImage(img, 0, 0, 240, 240);
+      $('qrStatus').textContent = 'Scan with your phone';
+    };
+    img.onerror = () => { $('qrStatus').textContent = 'QR failed — copy link below'; };
+    img.src = '/api/qr?text=' + encodeURIComponent(url) + '&t=' + Date.now();
+  }
+
+  async function createSession() {
+    $('qrStatus').textContent = 'Creating session…';
+    $('phoneUrlRow').style.display = 'none';
+    lastPollCount = 0; lastChangeTime = 0; buildTriggered = false;
+    try {
+      const res = await fetch('/api/session', { method: 'POST', cache: 'no-store' });
+      if (!res.ok) throw new Error('Server not running (HTTP ' + res.status + ')');
+      const data = await res.json();
+      currentSession = data.token;
+
+      const phoneUrl = location.origin + '/passport.html?session=' + encodeURIComponent(currentSession);
+      $('phoneUrlRow').style.display = 'block';
+      $('phoneUrlText').textContent = phoneUrl;
+      renderQR(phoneUrl);
+      startPolling();
+    } catch (err) {
+      $('qrStatus').textContent = 'Server error: ' + err.message;
+    }
+  }
+
+  async function pollPagesOnce() {
+    if (!currentSession || buildTriggered) return;
+    try {
+      const res = await fetch('/api/pages?session=' + encodeURIComponent(currentSession) + '&t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      if (data.pages && data.pages.length > lastPollCount) {
+        lastPollCount = data.pages.length;
+        lastChangeTime = Date.now();
+      }
+
+      const done = data.done === true;
+      const silence = lastPollCount > 0 && (Date.now() - lastChangeTime > SILENCE_TIMEOUT);
+
+      if (lastPollCount > 0 && (done || silence)) {
+        if (document.hidden) return;
+        buildTriggered = true;
+        clearInterval(pollTimer); pollTimer = null;
+        $('phoneModal').classList.remove('show');
+        const imgData = data.pages[0].image;
+        loadImageFromDataUrl(imgData).then(() => processPassportPhoto());
+      }
+    } catch (_) {}
+  }
+
+  function startPolling() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(pollPagesOnce, 600);
+  }
+
+  $('startPhoneBtn').addEventListener('click', () => {
+    $('phoneModal').classList.add('show');
+    createSession();
+  });
+
+  $('phoneModalClose').addEventListener('click', () => {
+    $('phoneModal').classList.remove('show');
+    clearInterval(pollTimer); pollTimer = null;
+  });
+
+  $('cancelSessionBtn').addEventListener('click', () => {
+    $('phoneModal').classList.remove('show');
+    clearInterval(pollTimer); pollTimer = null;
+    if (currentSession) {
+      fetch('/api/end?session=' + encodeURIComponent(currentSession), { method: 'POST' }).catch(() => {});
+      currentSession = null;
+    }
+  });
+
+  $('scanAgainBtn').addEventListener('click', () => {
+    $('resultCard').classList.remove('show');
+    $('startCard').style.display = 'block';
+    $('phoneModal').classList.remove('show');
+    clearInterval(pollTimer); pollTimer = null;
+    currentSession = null;
+  });
+
+  $('pickLocalBtn').addEventListener('click', () => {
+    $('localFileInput').value = '';
+    $('localFileInput').click();
+  });
+
+  $('localFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      loadImageFromDataUrl(ev.target.result).then(() => processPassportPhoto());
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function loadImageFromDataUrl(dataUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        sourceImageCanvas = document.createElement('canvas');
+        sourceImageCanvas.width = img.naturalWidth || img.width;
+        sourceImageCanvas.height = img.naturalHeight || img.height;
+        sourceImageCanvas.getContext('2d').drawImage(img, 0, 0);
+        resolve();
+      };
+      img.onerror = reject;
+      img.src = dataUrl;
+    });
+  }
+
+  /* ============ PASSPORT PHOTO PROCESSING ============ */
+  const OUT_W = 600, OUT_H = 771; // 35×45mm high res
+  const PINK_BG = '#ffb6c1';
+
+  async function processPassportPhoto() {
+    if (!sourceImageCanvas) return;
+    $('startCard').style.display = 'none';
+    $('processing').classList.add('show');
+    $('procStep').textContent = 'Cropping to passport size…';
+
+    try {
+      // 1. Crop source to 35:45 ratio
+      const cropped = cropToRatio(sourceImageCanvas, OUT_W, OUT_H);
+
+      // 2. Try AI segmentation (MediaPipe), else fallback flood-fill
+      let personMask = null;
+      $('procStep').textContent = 'Removing background…';
+      try {
+        if (window.SelfieSegmentation) {
+          personMask = await runMediaPipeMask(cropped);
+        }
+      } catch (e) {
+        console.warn('MediaPipe failed, using fallback:', e);
+      }
+
+      let outputCanvas;
+      if (personMask) {
+        $('procStep').textContent = 'Replacing background with pink…';
+        outputCanvas = compositeOnPink(cropped, personMask, PINK_BG);
+      } else {
+        $('procStep').textContent = 'Removing background (smart edge mode)…';
+        outputCanvas = fallbackRemoveBackground(cropped, PINK_BG);
+      }
+
+      // 3. Face cleanup / enhancement
+      $('procStep').textContent = 'Cleaning & enhancing face…';
+      enhancePortrait(outputCanvas);
+
+      // 4. Show result + auto download
+      $('processing').classList.remove('show');
+      const dataUrl = outputCanvas.toDataURL('image/jpeg', 0.95);
+      $('resultImg').src = dataUrl;
+      $('resultCard').classList.add('show');
+
+      window._passportCanvas = outputCanvas;
+      window._passportDataUrl = dataUrl;
+
+      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const filename = `Passport_PinkBG_${ts}.jpg`;
+      triggerAutoDownload(dataUrl, filename);
+    } catch (err) {
+      console.error(err);
+      $('processing').classList.remove('show');
+      alert('Processing failed: ' + err.message);
+      $('startCard').style.display = 'block';
+    }
+  }
+
+  function cropToRatio(srcCanvas, targetW, targetH) {
+    const srcRatio = srcCanvas.width / srcCanvas.height;
+    const targetRatio = targetW / targetH;
+    let sx = 0, sy = 0, sw = srcCanvas.width, sh = srcCanvas.height;
+    if (srcRatio > targetRatio) {
+      sw = Math.round(srcCanvas.height * targetRatio);
+      sx = Math.round((srcCanvas.width - sw) / 2);
+    } else {
+      sh = Math.round(srcCanvas.width / targetRatio);
+      sy = Math.round((srcCanvas.height - sh) / 2);
+    }
+    const out = document.createElement('canvas');
+    out.width = targetW; out.height = targetH;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, targetW, targetH);
+    ctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, targetW, targetH);
+    return out;
+  }
+
+  function runMediaPipeMask(canvas) {
+    return new Promise(async (resolve, reject) => {
+      try {
+        const segmenter = new SelfieSegmentation({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+        });
+        segmenter.setOptions({ modelSelection: 1, selfieMode: false });
+
+        let resolved = false;
+        const timer = setTimeout(() => {
+          if (!resolved) { resolved = true; reject(new Error('Segmentation timeout')); }
+        }, 15000);
+
+        segmenter.onResults((results) => {
+          if (resolved) return;
+          resolved = true;
+          clearTimeout(timer);
+
+          const W = canvas.width, H = canvas.height;
+          const maskCanvas = document.createElement('canvas');
+          maskCanvas.width = W; maskCanvas.height = H;
+          const mctx = maskCanvas.getContext('2d', { willReadFrequently: true });
+          mctx.drawImage(results.segmentationMask, 0, 0, W, H);
+
+          // Build alpha mask from mask canvas (alpha channel if present, else luminance)
+          const mdata = mctx.getImageData(0, 0, W, H);
+          const md = mdata.data;
+          let alphaUsed = false;
+          for (let i = 3; i < md.length; i += 4) {
+            if (md[i] !== 255) { alphaUsed = true; break; }
+          }
+          const out = document.createElement('canvas');
+          out.width = W; out.height = H;
+          const octx = out.getContext('2d');
+          const odata = octx.createImageData(W, H);
+          const o = odata.data;
+          for (let i = 0; i < md.length; i += 4) {
+            let val;
+            if (alphaUsed) val = md[i + 3];
+            else val = Math.round(0.299 * md[i] + 0.587 * md[i + 1] + 0.114 * md[i + 2]);
+            o[i] = 255; o[i + 1] = 255; o[i + 2] = 255; o[i + 3] = val;
+          }
+          octx.putImageData(odata, 0, 0);
+
+          // Smooth mask edges
+          const smooth = document.createElement('canvas');
+          smooth.width = W; smooth.height = H;
+          const sctx = smooth.getContext('2d');
+          sctx.filter = 'blur(2px)';
+          sctx.drawImage(out, 0, 0);
+          resolve(smooth);
+        });
+
+        await segmenter.send({ image: canvas });
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  function compositeOnPink(srcCanvas, maskCanvas, bgColor) {
+    const W = srcCanvas.width, H = srcCanvas.height;
+    const person = document.createElement('canvas');
+    person.width = W; person.height = H;
+    const pctx = person.getContext('2d');
+    pctx.drawImage(srcCanvas, 0, 0);
+    pctx.globalCompositeOperation = 'destination-in';
+    pctx.drawImage(maskCanvas, 0, 0);
+    pctx.globalCompositeOperation = 'source-over';
+
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(person, 0, 0);
+    return out;
+  }
+
+  // Fallback if AI unavailable: flood-fill similar border colors + replace with pink
+  function fallbackRemoveBackground(srcCanvas, bgColor) {
+    const W = srcCanvas.width, H = srcCanvas.height;
+    const ctx = srcCanvas.getContext('2d');
+    const img = ctx.getImageData(0, 0, W, H);
+    const d = img.data;
+
+    // Sample border colors to estimate background
+    let br = 0, bg = 0, bb = 0, count = 0;
+    const sample = (x, y) => {
+      const i = (y * W + x) * 4;
+      br += d[i]; bg += d[i + 1]; bb += d[i + 2]; count++;
+    };
+    for (let x = 0; x < W; x += 8) { sample(x, 2); sample(x, H - 3); }
+    for (let y = 0; y < H; y += 8) { sample(2, y); sample(W - 3, y); }
+    br /= count; bg /= count; bb /= count;
+
+    const tol = 75;
+    const visited = new Uint8Array(W * H);
+    const queue = [];
+    const push = (x, y) => {
+      if (x < 0 || y < 0 || x >= W || y >= H) return;
+      const idx = y * W + x;
+      if (visited[idx]) return;
+      const i = idx * 4;
+      const dist = Math.hypot(d[i] - br, d[i + 1] - bg, d[i + 2] - bb);
+      if (dist < tol) {
+        visited[idx] = 1;
+        queue.push(idx);
+      }
+    };
+    for (let x = 0; x < W; x += 2) { push(x, 0); push(x, H - 1); }
+    for (let y = 0; y < H; y += 2) { push(0, y); push(W - 1, y); }
+
+    // BFS flood fill
+    while (queue.length) {
+      const idx = queue.pop();
+      const x = idx % W, y = (idx - x) / W;
+      // Mark as background with pink
+      const i = idx * 4;
+      d[i] = 255; d[i + 1] = 182; d[i + 2] = 193;
+      push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+    }
+    ctx.putImageData(img, 0, 0);
+
+    // Add slight feather/softness to pink area via drawing
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    out.getContext('2d').drawImage(srcCanvas, 0, 0);
+    return out;
+  }
+
+  /* ============ FACE ENHANCEMENT ============ */
+  function enhancePortrait(canvas) {
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const img = ctx.getImageData(0, 0, W, H);
+    const d = img.data;
+
+    // 1. Auto contrast / levels on non-pink pixels
+    let min = 255, max = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      // skip pink bg approx
+      if (r > 235 && g > 160 && g < 205 && b > 175 && b < 215) continue;
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (lum < min) min = lum;
+      if (lum > max) max = lum;
+    }
+    if (max - min < 10) { min = 0; max = 255; }
+
+    // 2. Mild skin smoothing (3x3 blur blended) + contrast stretch
+    const copy = new Uint8ClampedArray(d);
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        const i = (y * W + x) * 4;
+        // Skip pink bg
+        if (copy[i] > 235 && copy[i + 1] > 160 && copy[i + 1] < 205 && copy[i + 2] > 175 && copy[i + 2] < 215) continue;
+
+        let r = 0, g = 0, b = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const j = ((y + dy) * W + (x + dx)) * 4;
+            r += copy[j]; g += copy[j + 1]; b += copy[j + 2];
+          }
+        }
+        r /= 9; g /= 9; b /= 9;
+
+        // blend 35% blur for skin smoothness
+        let nr = copy[i] * 0.65 + r * 0.35;
+        let ng = copy[i + 1] * 0.65 + g * 0.35;
+        let nb = copy[i + 2] * 0.65 + b * 0.35;
+
+        // contrast stretch
+        const stretch = v => {
+          let out = ((v - min) / (max - min)) * 255;
+          out = Math.max(0, Math.min(255, out));
+          // slight warm brightness boost
+          out = Math.min(255, out * 1.04 + 4);
+          return out;
+        };
+        nr = stretch(nr); ng = stretch(ng); nb = stretch(nb);
+
+        d[i] = nr; d[i + 1] = ng; d[i + 2] = nb;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+
+    // 3. Unsharp mask for sharp eyes/hair
+    try {
+      const sharp = ctx.getImageData(0, 0, W, H);
+      const sd = sharp.data;
+      const src = new Uint8ClampedArray(sd);
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const i = (y * W + x) * 4;
+          if (sd[i] > 235 && sd[i + 1] > 160 && sd[i + 1] < 205 && sd[i + 2] > 175 && sd[i + 2] < 215) continue;
+
+          for (let c = 0; c < 3; c++) {
+            const idx = i + c;
+            const blur = (
+              src[idx - W * 4 - 4] + src[idx - W * 4] + src[idx - W * 4 + 4] +
+              src[idx - 4] + src[idx] + src[idx + 4] +
+              src[idx + W * 4 - 4] + src[idx + W * 4] + src[idx + W * 4 + 4]
+            ) / 9;
+            sd[idx] = Math.max(0, Math.min(255, src[idx] + 0.45 * (src[idx] - blur)));
+          }
+        }
+      }
+      ctx.putImageData(sharp, 0, 0);
+    } catch (_) {}
+  }
+
+  function triggerAutoDownload(dataUrl, filename) {
+    try {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { try { document.body.removeChild(a); } catch (_) {} }, 1500);
+    } catch (e) { console.warn('Auto download failed', e); }
+  }
+
+  $('downloadSingleBtn').addEventListener('click', () => {
+    if (!window._passportDataUrl) return;
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    triggerAutoDownload(window._passportDataUrl, `Passport_PinkBG_${ts}.jpg`);
+  });
+
+  $('downloadSheetBtn').addEventListener('click', () => {
+    if (!window._passportCanvas) return;
+    const pw = window._passportCanvas.width, ph = window._passportCanvas.height;
+    const sheet = document.createElement('canvas');
+    sheet.width = 1200; sheet.height = 1800; // 4x6 inch @300dpi
+    const ctx = sheet.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1200, 1800);
+
+    const cols = 2, rows = 3;
+    const marginX = 40, marginY = 40, gap = 30;
+    const cellW = (1200 - marginX * 2 - gap * (cols - 1)) / cols;
+    const cellH = (1800 - marginY * 2 - gap * (rows - 1)) / rows;
+    const ratio = 35 / 45;
+    let pw2 = cellW, ph2 = pw2 / ratio;
+    if (ph2 > cellH) { ph2 = cellH; pw2 = ph2 * ratio; }
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = marginX + c * (cellW + gap) + (cellW - pw2) / 2;
+        const y = marginY + r * (cellH + gap) + (cellH - ph2) / 2;
+        ctx.drawImage(window._passportCanvas, x, y, pw2, ph2);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, pw2, ph2);
+      }
+    }
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    triggerAutoDownload(sheet.toDataURL('image/jpeg', 0.95), `Passport_Sheet_4x6_${ts}.jpg`);
+  });
+}
+</script>
+</body>
+</html>
