@@ -4,34 +4,68 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Send Photos to Laptop — PDFAura</title>
-<meta name="theme-color" content="#1e88e5">
+<meta name="theme-color" content="#2563eb">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif; background:linear-gradient(180deg,#ffffff 0%,#eef5ff 100%); min-height:100vh; color:#12233b; }
-  .wrap { max-width:480px; margin:0 auto; padding:24px 18px 60px; text-align:center; }
-  h1 { font-size:22px; font-weight:800; margin-bottom:6px; }
-  p.desc { font-size:14px; color:#5b6b82; line-height:1.55; margin-bottom:20px; }
-  .card { background:#fff; border:1px solid #e2ecfa; border-radius:20px; padding:22px; box-shadow:0 10px 28px rgba(30,90,160,0.1); }
-  .big-btn { width:100%; height:60px; border:none; border-radius:18px; background:linear-gradient(135deg,#1e88e5,#00b4d8); color:#fff; font-size:17px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 10px 24px rgba(30,136,229,0.38); margin-bottom:12px; }
-  .big-btn.secondary { background:#fff; color:#1e88e5; border:2px solid #1e88e5; box-shadow:none; }
-  .big-btn:active { transform:scale(.97); }
-  .preview { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:16px 0; }
-  .preview img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:10px; border:2px solid #e2ecfa; }
-  .send-btn { width:100%; height:58px; border:none; border-radius:18px; background:linear-gradient(135deg,#00c853,#00a86b); color:#fff; font-size:17px; font-weight:700; cursor:pointer; box-shadow:0 10px 24px rgba(0,168,107,0.38); margin-top:10px; }
-  .send-btn:disabled { opacity:.4; cursor:not-allowed; box-shadow:none; }
-  .status { margin-top:14px; font-size:14px; font-weight:600; color:#3aa76d; }
-  .error { margin-top:14px; font-size:13.5px; color:#c62828; background:#fdecea; border-radius:10px; padding:12px; }
-  .success-icon { width:80px; height:80px; margin:0 auto 16px; border-radius:50%; background:linear-gradient(135deg,#00c853,#00a86b); display:flex; align-items:center; justify-content:center; font-size:38px; color:#fff; }
-  .spinner { width:44px; height:44px; margin:0 auto; border:5px solid #dfeafc; border-top-color:#1e88e5; border-right-color:#00b4d8; border-radius:50%; animation:spin .8s linear infinite; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  .hidden { display:none !important; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+    min-height: 100vh; color: #0f172a;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 28px 18px 60px; text-align: center; }
+  .brand-mini {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 16px; color: #0f172a; margin-bottom: 16px;
+  }
+  .brand-mini span.ic {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 15px;
+  }
+  h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  p.desc { font-size: 14px; color: #64748b; line-height: 1.55; margin-bottom: 20px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 22px; box-shadow: 0 12px 32px rgba(15,23,42,0.08); }
+  .big-btn {
+    width: 100%; height: 58px; border: none; border-radius: 16px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff; font-size: 16.5px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 8px 20px rgba(37,99,235,0.32); margin-bottom: 12px;
+  }
+  .big-btn.secondary { background: #fff; color: #2563eb; border: 2px solid #2563eb; box-shadow: none; }
+  .big-btn:active { transform: scale(.98); }
+  .preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+  .preview img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; border: 1.5px solid #e2e8f0; }
+  .send-btn {
+    width: 100%; height: 56px; border: none; border-radius: 16px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff; font-size: 16.5px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(16,185,129,0.32); margin-top: 10px;
+  }
+  .send-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  .status { margin-top: 14px; font-size: 14px; font-weight: 600; color: #059669; }
+  .error { margin-top: 14px; font-size: 13.5px; color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px; }
+  .success-icon {
+    width: 80px; height: 80px; margin: 0 auto 16px; border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    display: flex; align-items: center; justify-content: center; font-size: 38px; color: #fff;
+    box-shadow: 0 10px 24px rgba(16,185,129,0.35);
+  }
+  .spinner {
+    width: 44px; height: 44px; margin: 0 auto;
+    border: 5px solid #dbeafe; border-top-color: #2563eb; border-right-color: #0ea5e9;
+    border-radius: 50%; animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="brand-mini"><span class="ic">📄</span> PDFAura</div>
   <h1>📱 Send to Laptop</h1>
-  <p class="desc">Select photos from your gallery. They will upload to your laptop and the PDF will download automatically.</p>
+  <p class="desc">Select photos from your gallery. They will upload to your laptop and the multi-page PDF will download automatically.</p>
 
   <div class="card" id="cardPick">
     <button class="big-btn" id="pickBtn">🖼️ Choose Photos from Gallery</button>
@@ -109,7 +143,7 @@ $('sendBtn').addEventListener('click', async ()=>{
       if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
     }
 
-    // ✅ laptop ko batao ki saari photos upload ho gayi hain
+    // Notify laptop that all photos are uploaded
     await fetch('/api/done?session='+encodeURIComponent(session), { method:'POST' });
 
     $('cardUploading').classList.add('hidden');
