@@ -76,7 +76,6 @@
   #resultImg{width:200px;aspect-ratio:35/45;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 10px 26px rgba(219,39,119,0.22);background:#f1f5f9}
   .result-actions{display:flex;flex-direction:column;gap:10px}
 
-  /* ===== LAPTOP ADJUST / CROP CARD ===== */
   #adjustCard{display:none;margin-top:22px}
   #adjustCard.show{display:block}
   .adjust-viewport{
@@ -126,7 +125,6 @@
   .adjust-actions .big-btn{height:50px; margin-bottom:0; font-size:15px; flex:1}
   .adjust-actions .big-btn.secondary{flex:0 0 auto; padding:0 16px; min-width:96px}
 
-  /* ===== PHONE SCANNER ===== */
   #phoneScanner{position:fixed;inset:0;background:#000;z-index:9999;display:none;flex-direction:column}
   #phoneScanner.show{display:flex}
   #pVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
@@ -158,7 +156,6 @@
   .p-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9998;animation:pflash .35s ease-out}
   @keyframes pflash{0%{opacity:.9}100%{opacity:0}}
 
-  /* ===== PHONE ADJUST OVERLAY ===== */
   #phoneAdjust{
     position:fixed; inset:0; background:#0f172a; z-index:10001;
     display:none; flex-direction:column; align-items:center; justify-content:center;
@@ -209,6 +206,7 @@
   .pa-btn.retake{background:rgba(255,255,255,0.12);color:#fff;border:1.5px solid rgba(255,255,255,0.25)}
   .pa-btn.send{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 8px 20px rgba(16,185,129,0.35)}
   .pa-btn:active{transform:scale(.97)}
+  .pa-btn:disabled{opacity:0.5;cursor:not-allowed}
   .pa-uploading{position:fixed;inset:0;background:rgba(15,23,42,0.88);z-index:10002;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-weight:600}
   .pa-uploading.show{display:flex}
 
@@ -226,7 +224,6 @@
 </head>
 <body>
 
-<!-- ================= LAPTOP VIEW ================= -->
 <div id="laptopView">
   <header class="site-header">
     <div class="header-inner">
@@ -252,7 +249,6 @@
       </div>
     </div>
 
-    <!-- LAPTOP ADJUST / CROP (only for local upload) -->
     <div class="card" id="adjustCard">
       <h2 style="font-size:19px;font-weight:800;margin-bottom:14px">✂️ Adjust Passport Crop</h2>
       <div class="adjust-viewport" id="adjustViewport">
@@ -276,7 +272,6 @@
       </div>
     </div>
 
-    <!-- RESULT -->
     <div id="resultCard">
       <h2 style="font-size:19px;font-weight:800;margin-bottom:14px">✅ Passport Photo Ready</h2>
       <div class="result-preview-box">
@@ -290,7 +285,6 @@
     </div>
   </div>
 
-  <!-- QR Modal -->
   <div class="phone-modal" id="phoneModal">
     <div class="phone-modal-card">
       <button class="phone-modal-close" id="phoneModalClose">✕</button>
@@ -308,7 +302,6 @@
     </div>
   </div>
 
-  <!-- Processing -->
   <div id="processing">
     <div class="spinner"></div>
     <div class="proc-title">Creating Passport Photo…</div>
@@ -316,7 +309,6 @@
   </div>
 </div>
 
-<!-- ================= PHONE SCANNER VIEW ================= -->
 <div id="phoneScanner">
   <video id="pVideo" autoplay playsinline muted></video>
   <div class="p-guide-frame">
@@ -331,7 +323,6 @@
   <button class="p-shutter" id="pShutterBtn"><span class="p-shutter-inner"></span></button>
 </div>
 
-<!-- ================= PHONE ADJUST OVERLAY ================= -->
 <div id="phoneAdjust">
   <div class="pa-title">✂️ Adjust Crop</div>
   <div class="pa-sub">Drag &amp; pinch to center your face</div>
@@ -360,7 +351,6 @@
   </div>
 </div>
 
-<!-- Phone Done -->
 <div id="phoneDone">
   <div class="pd-icon">✓</div>
   <div class="pd-title">Sent!</div>
@@ -375,21 +365,20 @@ const sessionToken = params.get('session');
 const OUT_W = 700, OUT_H = 900;
 const JPEG_QUALITY = 0.98;
 
+/* Retry only for transient network errors, never for JSON POST twice unless failed */
 async function apiFetch(url, options, retries) {
-  retries = retries || 3;
+  retries = retries === undefined ? 2 : retries;
+  let lastErr;
   for (let i = 0; i < retries; i++) {
     try {
       const res = await fetch(url, Object.assign({ cache: 'no-store' }, options || {}));
-      if (res.status === 404 && i < retries - 1) {
-        await new Promise(r => setTimeout(r, 500));
-        continue;
-      }
       return res;
     } catch (e) {
-      if (i === retries - 1) throw e;
-      await new Promise(r => setTimeout(r, 500));
+      lastErr = e;
+      if (i < retries - 1) await new Promise(r => setTimeout(r, 400));
     }
   }
+  throw lastErr;
 }
 
 function triggerAutoDownload(dataUrl, filename) {
@@ -413,6 +402,7 @@ if (sessionToken) {
 
   const pVideo = $('pVideo');
   let pStream = null, pCapturing = false;
+  let paSending = false;
 
   async function startPhoneCamera() {
     try {
@@ -440,14 +430,13 @@ if (sessionToken) {
     pVideo.srcObject = null;
   }
 
-  /* ===== PHONE ADJUST STATE ===== */
   const paViewport = $('paViewport');
   const paStage = $('paStage');
   const paImg = $('paImg');
   const paZoomSlider = $('paZoomSlider');
 
   let paSourceImg = null;
-  let paState = null; // { Nw, Nh, K, rw, rh, vw, vh, Tx, Ty, S }
+  let paState = null;
   const paPointers = new Map();
   let paLastPinchDist = 0;
 
@@ -500,7 +489,6 @@ if (sessionToken) {
     paStage.style.transform = `scale(${S})`;
   }
 
-  // Pointer events on phone viewport
   paViewport.addEventListener('pointerdown', (e) => {
     if (!paState) return;
     paViewport.setPointerCapture(e.pointerId);
@@ -553,13 +541,13 @@ if (sessionToken) {
   });
 
   $('paRetakeBtn').addEventListener('click', () => {
+    if (paSending) return;
     $('phoneAdjust').classList.remove('show');
     $('phoneScanner').classList.add('show');
     paState = null; paSourceImg = null; pCapturing = false;
     if (!pStream) startPhoneCamera();
   });
 
-  /* Shutter click -> capture full frame -> open phone adjust */
   $('pShutterBtn').addEventListener('click', () => {
     if (pCapturing) return;
     if (!pStream || pVideo.readyState < 2 || !pVideo.videoWidth) {
@@ -574,7 +562,6 @@ if (sessionToken) {
     setTimeout(() => fl.remove(), 380);
     if (navigator.vibrate) navigator.vibrate(60);
 
-    // Capture full video frame so user can adjust crop properly
     const c = document.createElement('canvas');
     c.width = pVideo.videoWidth;
     c.height = pVideo.videoHeight;
@@ -591,13 +578,17 @@ if (sessionToken) {
     $('phoneDone').classList.add('show');
   });
 
-  /* Send adjusted crop to laptop */
   $('paSendBtn').addEventListener('click', async () => {
+    if (paSending) return;
     if (!paState || !paSourceImg) return;
+
+    paSending = true;
+    const sendBtn = $('paSendBtn');
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending…';
 
     const { Nw, Nh, K, rw, rh, vw, vh, Tx, Ty, S } = paState;
 
-    // Compute crop in source pixels
     let sx = (rw * S / 2 - vw / 2 - Tx) / (K * S);
     let sy = (rh * S / 2 - vh / 2 - Ty) / (K * S);
     let sw = vw / (K * S);
@@ -623,20 +614,25 @@ if (sessionToken) {
     $('paUploading').classList.add('show');
 
     try {
+      // Send upload once
       const res = await apiFetch('/api/upload?session=' + encodeURIComponent(sessionToken), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: finalDataUrl, width: OUT_W, height: OUT_H })
-      });
+      }, 1);
       if (!res.ok) throw new Error('Upload failed (HTTP ' + res.status + ')');
 
-      await apiFetch('/api/done?session=' + encodeURIComponent(sessionToken), { method: 'POST' });
+      // Send done signal once
+      await apiFetch('/api/done?session=' + encodeURIComponent(sessionToken), { method: 'POST' }, 2);
 
       $('paUploading').classList.remove('show');
       $('phoneAdjust').classList.remove('show');
       $('phoneDone').classList.add('show');
     } catch (err) {
       $('paUploading').classList.remove('show');
+      paSending = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send to Laptop →';
       alert('Send failed: ' + err.message);
     }
   });
@@ -648,8 +644,11 @@ if (sessionToken) {
    LAPTOP MODE
    ============================================================ */
 else {
-  let currentSession = null, pollTimer = null;
-  let lastPollCount = 0, lastChangeTime = 0, buildTriggered = false;
+  let currentSession = null;
+  let pollTimer = null;
+  let pollInFlight = false;
+  let buildTriggered = false;
+  let lastPollCount = 0, lastChangeTime = 0;
   const SILENCE_TIMEOUT = 12000;
 
   function renderQR(url) {
@@ -681,48 +680,58 @@ else {
       $('phoneUrlRow').style.display = 'block';
       $('phoneUrlText').textContent = phoneUrl;
       renderQR(phoneUrl);
-      startPolling();
+      schedulePoll(100);
     } catch (err) {
       $('qrStatus').textContent = 'Server error: ' + err.message;
     }
   }
 
+  function schedulePoll(delay) {
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(pollPagesOnce, delay);
+  }
+
   async function pollPagesOnce() {
-    if (!currentSession || buildTriggered) return;
+    if (!currentSession || buildTriggered || pollInFlight) return;
+    pollInFlight = true;
     try {
       const res = await fetch('/api/pages?session=' + encodeURIComponent(currentSession) + '&t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
+      if (res.ok) {
+        const data = await res.json();
 
-      if (data.pages && data.pages.length > lastPollCount) {
-        lastPollCount = data.pages.length;
-        lastChangeTime = Date.now();
-      }
+        // Re-check after await (prevents race condition → multiple downloads)
+        if (buildTriggered) return;
 
-      const done = data.done === true;
-      const silence = lastPollCount > 0 && (Date.now() - lastChangeTime > SILENCE_TIMEOUT);
+        if (data.pages && data.pages.length > lastPollCount) {
+          lastPollCount = data.pages.length;
+          lastChangeTime = Date.now();
+        }
 
-      if (lastPollCount > 0 && (done || silence)) {
-        if (document.hidden) return;
-        buildTriggered = true;
-        clearInterval(pollTimer); pollTimer = null;
-        $('phoneModal').classList.remove('show');
-        const imgData = data.pages[0].image;
-        receivePhonePhoto(imgData);
+        const done = data.done === true;
+        const silence = lastPollCount > 0 && (Date.now() - lastChangeTime > SILENCE_TIMEOUT);
+
+        if (lastPollCount > 0 && (done || silence)) {
+          if (document.hidden) {
+            schedulePoll(800);
+            return;
+          }
+          buildTriggered = true;
+          clearTimeout(pollTimer); pollTimer = null;
+          $('phoneModal').classList.remove('show');
+          receivePhonePhoto(data.pages[0].image);
+          return;
+        }
       }
     } catch (_) {}
+    finally {
+      pollInFlight = false;
+      if (!buildTriggered && currentSession) schedulePoll(600);
+    }
   }
 
-  function startPolling() {
-    clearInterval(pollTimer);
-    pollTimer = setInterval(pollPagesOnce, 600);
-  }
-
-  /* Receive adjusted photo from phone -> directly show result + auto download */
   function receivePhonePhoto(dataUrl) {
     const img = new Image();
     img.onload = () => {
-      // Ensure exact 700x900 output (in case phone sent different size)
       const out = document.createElement('canvas');
       out.width = OUT_W;
       out.height = OUT_H;
@@ -757,12 +766,13 @@ else {
 
   $('phoneModalClose').addEventListener('click', () => {
     $('phoneModal').classList.remove('show');
-    clearInterval(pollTimer); pollTimer = null;
+    clearTimeout(pollTimer); pollTimer = null;
+    currentSession = null;
   });
 
   $('cancelSessionBtn').addEventListener('click', () => {
     $('phoneModal').classList.remove('show');
-    clearInterval(pollTimer); pollTimer = null;
+    clearTimeout(pollTimer); pollTimer = null;
     if (currentSession) {
       fetch('/api/end?session=' + encodeURIComponent(currentSession), { method: 'POST' }).catch(() => {});
       currentSession = null;
@@ -782,9 +792,6 @@ else {
     reader.readAsDataURL(file);
   });
 
-  /* ============================================================
-     LAPTOP ADJUST (only for local upload)
-     ============================================================ */
   const adjustViewport = $('adjustViewport');
   const adjustStage = $('adjustStage');
   const adjustImg = $('adjustImg');
@@ -977,15 +984,16 @@ else {
     triggerAutoDownload(window._passportDataUrl, `Passport_35x45_${ts}.jpg`);
   });
 
+  /* ===== 4×6 PRINT SHEET WITH BLACK BORDER ON EACH PHOTO ===== */
   $('downloadSheetBtn').addEventListener('click', () => {
     if (!window._passportCanvas) return;
     const sheet = document.createElement('canvas');
-    sheet.width = 1200; sheet.height = 1800;
+    sheet.width = 1200; sheet.height = 1800; // 4×6 inch @300dpi
     const ctx = sheet.getContext('2d');
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1200, 1800);
 
     const cols = 2, rows = 3;
-    const marginX = 40, marginY = 40, gap = 30;
+    const marginX = 40, marginY = 40, gap = 28;
     const cellW = (1200 - marginX * 2 - gap * (cols - 1)) / cols;
     const cellH = (1800 - marginY * 2 - gap * (rows - 1)) / rows;
     const ratio = 35 / 45;
@@ -996,9 +1004,13 @@ else {
       for (let c = 0; c < cols; c++) {
         const x = marginX + c * (cellW + gap) + (cellW - pw2) / 2;
         const y = marginY + r * (cellH + gap) + (cellH - ph2) / 2;
+
+        // Photo
         ctx.drawImage(window._passportCanvas, x, y, pw2, ph2);
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1;
+
+        // ✅ Black stroke so every photo is clearly separated
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 3;
         ctx.strokeRect(x, y, pw2, ph2);
       }
     }
@@ -1010,11 +1022,15 @@ else {
     $('resultCard').classList.remove('show');
     $('startCard').style.display = 'block';
     $('phoneModal').classList.remove('show');
-    clearInterval(pollTimer); pollTimer = null;
+    clearTimeout(pollTimer); pollTimer = null;
     currentSession = null;
     buildTriggered = false;
+    pollInFlight = false;
+    lastPollCount = 0;
     adjustState = null;
     adjustSourceImg = null;
+    window._passportDataUrl = null;
+    window._passportCanvas = null;
   });
 }
 </script>
