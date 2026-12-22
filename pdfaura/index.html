@@ -3,181 +3,1077 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Send Photos to Laptop — PDFAura</title>
+<title>PDFAura — Free Online PDF Scanner & Converter</title>
+<meta name="description" content="Free online PDF scanner. Scan documents, ID cards, import gallery photos or scan from your phone — 100% private in your browser.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://pdfaura.in/">
 <meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+
+<!-- ========== GOOGLE ADSENSE SCRIPT ==========
+     Approval ke baad ca-pub-XXXXXXXXXXXXXXXX ko apne Publisher ID se replace karo -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
+<script>
+  (function loadJsPDF(tries){
+    tries = tries || 0;
+    if (window.jspdf && window.jspdf.jsPDF) return;
+    var urls = [
+      'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+      'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js',
+      'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+    ];
+    if (tries >= urls.length) return;
+    var s = document.createElement('script');
+    s.src = urls[tries];
+    s.onerror = function(){ loadJsPDF(tries + 1); };
+    document.head.appendChild(s);
+  })();
+</script>
+
+<script>
+  (function loadQR(tries){
+    tries = tries || 0;
+    if (window.QRCode) return;
+    var urls = [
+      'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js',
+      'https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js'
+    ];
+    if (tries >= urls.length) return;
+    var s = document.createElement('script');
+    s.src = urls[tries];
+    s.onload = function(){ if (!window.QRCode) loadQR(tries + 1); };
+    s.onerror = function(){ loadQR(tries + 1); };
+    document.head.appendChild(s);
+  })();
+</script>
+
 <style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #0ea5e9;
+    --purple: #7c3aed;
+    --green: #10b981;
+    --shadow-sm: 0 1px 3px rgba(15,23,42,0.06);
+    --shadow: 0 12px 32px -6px rgba(15,23,42,0.10), 0 4px 12px -2px rgba(15,23,42,0.05);
+  }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { scroll-behavior:smooth; }
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-    background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
-    min-height: 100vh; color: #0f172a;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+    overflow-x: hidden;
   }
-  .wrap { max-width: 480px; margin: 0 auto; padding: 28px 18px 60px; text-align: center; }
-  .brand-mini {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-weight: 800; font-size: 16px; color: #0f172a; margin-bottom: 16px;
+  body.scan-active { overflow: hidden; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ===== HEADER ===== */
+  .site-header {
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
   }
-  .brand-mini span.ic {
-    width: 30px; height: 30px; border-radius: 8px;
+  .header-inner {
+    max-width: 1140px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 19px; color: var(--text);
+  }
+  .brand-icon {
+    width: 36px; height: 36px; border-radius: 10px;
     background: linear-gradient(135deg, #2563eb, #0ea5e9);
-    display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #fff;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.3);
   }
-  h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
-  p.desc { font-size: 14px; color: #64748b; line-height: 1.55; margin-bottom: 20px; }
-  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 22px; box-shadow: 0 12px 32px rgba(15,23,42,0.08); }
-  .big-btn {
-    width: 100%; height: 58px; border: none; border-radius: 16px;
+  .header-nav { display: flex; gap: 24px; font-size: 14px; font-weight: 600; }
+  .header-nav a { color: #475569; transition: color .2s; }
+  .header-nav a:hover { color: var(--primary); text-decoration: none; }
+
+  /* ===== HERO ===== */
+  .hero { text-align: center; padding: 44px 20px 24px; max-width: 820px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #eff6ff; color: var(--primary);
+    border: 1px solid #bfdbfe;
+    padding: 5px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 4.5vw, 44px); font-weight: 800;
+    letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 14px;
+  }
+  .hero h1 span {
     background: linear-gradient(135deg, #2563eb, #0ea5e9);
-    color: #fff; font-size: 16.5px; font-weight: 700; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    box-shadow: 0 8px 20px rgba(37,99,235,0.32); margin-bottom: 12px;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .big-btn.secondary { background: #fff; color: #2563eb; border: 2px solid #2563eb; box-shadow: none; }
-  .big-btn:active { transform: scale(.98); }
-  .preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
-  .preview img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; border: 1.5px solid #e2e8f0; }
-  .send-btn {
-    width: 100%; height: 56px; border: none; border-radius: 16px;
-    background: linear-gradient(135deg, #10b981, #059669);
-    color: #fff; font-size: 16.5px; font-weight: 700; cursor: pointer;
-    box-shadow: 0 8px 20px rgba(16,185,129,0.32); margin-top: 10px;
+  .hero p { font-size: 16.5px; color: var(--muted); max-width: 600px; margin: 0 auto 20px; }
+  .trust-pills { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .trust-pills span {
+    font-size: 12px; font-weight: 600; color: #334155;
+    background: #fff; border: 1px solid var(--border);
+    padding: 5px 13px; border-radius: 999px; box-shadow: var(--shadow-sm);
   }
-  .send-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
-  .status { margin-top: 14px; font-size: 14px; font-weight: 600; color: #059669; }
-  .error { margin-top: 14px; font-size: 13.5px; color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px; }
-  .success-icon {
-    width: 80px; height: 80px; margin: 0 auto 16px; border-radius: 50%;
-    background: linear-gradient(135deg, #10b981, #059669);
-    display: flex; align-items: center; justify-content: center; font-size: 38px; color: #fff;
-    box-shadow: 0 10px 24px rgba(16,185,129,0.35);
+
+  /* ===== PAGE & ADS ===== */
+  .page { max-width: 1140px; margin: 0 auto; padding: 0 20px 50px; }
+  .ad-wrap { max-width: 860px; margin: 20px auto 0; }
+  .ad-label { font-size: 10px; letter-spacing: 2px; color: #94a3b8; text-align: center; margin-bottom: 6px; text-transform: uppercase; }
+  .ad-slot {
+    min-height: 90px; background: #f1f5f9; border: 1px dashed #cbd5e1;
+    border-radius: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
-  .spinner {
-    width: 44px; height: 44px; margin: 0 auto;
-    border: 5px solid #dbeafe; border-top-color: #2563eb; border-right-color: #0ea5e9;
-    border-radius: 50%; animation: spin .8s linear infinite;
+
+  /* ===== DESKTOP 2-COLUMN ===== */
+  .desktop-layout { display: flex; gap: 28px; align-items: flex-start; margin-top: 12px; }
+  .desktop-left { flex: 0 0 520px; max-width: 520px; }
+  .desktop-right { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+
+  /* ===== APP CARD ===== */
+  .app-card {
+    width: 100%; border-radius: 24px; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: var(--shadow);
   }
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; }
+  #scanner.screen, #processing.screen { position: fixed; inset: 0; z-index: 800; }
+
+  #home { position: relative; min-height: 540px; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); }
+  .home-content { flex: 1; display: flex; flex-direction: column; padding: 24px 24px 54px; }
+  .home-inner { margin: auto 0; display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .app-icon {
+    width: 60px; height: 60px; border-radius: 18px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin-bottom: 10px; box-shadow: 0 10px 24px rgba(37,99,235,0.3);
+  }
+  .title { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+  .subtitle { font-size: 12.5px; color: var(--muted); text-align: center; margin-bottom: 14px; }
+
+  .trust-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+  .trust-row span {
+    font-size: 11px; font-weight: 700; color: #475569;
+    background: #f1f5f9; border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 20px;
+  }
+
+  .page-card {
+    width: 100%; max-width: 380px; background: #f8fafc;
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px 16px 14px; margin-bottom: 14px;
+  }
+  .page-label { font-size: 12px; color: #475569; font-weight: 700; text-align: center; margin-bottom: 8px; }
+  .page-row { display: flex; gap: 8px; justify-content: center; }
+  .page-num {
+    flex: 1; max-width: 54px; height: 42px; border-radius: 11px;
+    border: 1.5px solid #cbd5e1; background: #fff; color: #334155;
+    font-size: 16px; font-weight: 700; cursor: pointer; transition: all .15s;
+  }
+  .page-num.selected {
+    background: var(--primary); border-color: var(--primary); color: #fff;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.35);
+  }
+
+  .scan-btn {
+    width: 100%; max-width: 350px; height: 54px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37,99,235,0.32);
+    transition: transform .15s;
+  }
+  .scan-btn:active { transform: scale(.98); }
+  .privacy-note { font-size: 11px; color: #94a3b8; margin-top: 7px; text-align: center; }
+
+  .or-divider {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; max-width: 300px; margin: 10px 0;
+    color: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  }
+  .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .phone-scan-btn {
+    width: 100%; max-width: 350px; height: 54px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #7c3aed, #9333ea);
+    color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 8px 20px rgba(124,58,237,0.3);
+  }
+  .phone-scan-hint { font-size: 11px; color: var(--purple); margin-top: 6px; text-align: center; font-weight: 600; }
+
+  .gallery-btn, .id-btn, .install-btn {
+    width: 100%; max-width: 350px; height: 50px; border-radius: 14px;
+    background: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .gallery-btn { border: 1.5px solid #2563eb; color: #2563eb; }
+  .gallery-btn:active { background: #eff6ff; }
+  .id-btn { border: 1.5px solid #7c3aed; color: #7c3aed; }
+  .id-btn:active { background: #f5f3ff; }
+  .install-btn { border: 1.5px solid #10b981; color: #10b981; }
+
+  .footer { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; font-size: 11px; color: #94a3b8; }
+
+  /* ===== SCANNER ===== */
+  #scanner { background: #000; }
+  #video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+  .guide-frame {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: min(92vw, calc(78vh * 210 / 297), 660px); aspect-ratio: 210 / 297;
+    border: 3px solid #3b82f6; border-radius: 12px;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,0.62); pointer-events: none;
+  }
+  .guide-frame.id-mode {
+    width: min(90vw, calc(56vh * 85.6 / 53.98), 600px); aspect-ratio: 85.6 / 53.98;
+    border-color: #a855f7; border-radius: 12px;
+  }
+  .corner { position: absolute; width: 40px; height: 40px; pointer-events: none; overflow: visible; }
+  .corner.tl { top: -6px; left: -6px; } .corner.tr { top: -6px; right: -6px; }
+  .corner.bl { bottom: -6px; left: -6px; } .corner.br { bottom: -6px; right: -6px; }
+  .corner-bg { fill: none; stroke: #000; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .corner-fg { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+  .frame-tag {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(37,99,235,0.92); color: #fff;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 6px;
+  }
+  .guide-frame.id-mode .frame-tag { background: rgba(124,58,237,0.95); }
+  .page-badge {
+    position: absolute; top: 78px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.82); color: #fff; padding: 8px 18px;
+    border-radius: 20px; font-size: 13.5px; font-weight: 700; z-index: 15; display: none;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .page-badge.show { display: block; }
+  .scanner-status {
+    position: absolute; bottom: 126px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.72); color: #fff; font-size: 14px; font-weight: 600;
+    padding: 10px 20px; border-radius: 24px; max-width: 88vw; text-align: center; z-index: 10;
+  }
+  .cancel-btn {
+    position: absolute; top: 18px; right: 18px; z-index: 20;
+    width: 46px; height: 46px; background: rgba(15,23,42,0.65); color: #fff;
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 50%; font-size: 19px; cursor: pointer;
+  }
+  .torch-btn {
+    position: absolute; top: 18px; left: 18px; z-index: 20;
+    width: 46px; height: 46px; background: rgba(15,23,42,0.65); color: #fff;
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .torch-btn svg { width: 22px; height: 22px; }
+  .torch-btn.on { background: #f59e0b; color: #111; border-color: #fbbf24; }
+
+  .shutter-btn {
+    position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+    width: 78px; height: 78px; border-radius: 50%;
+    background: rgba(255,255,255,0.94); border: 4px solid rgba(255,255,255,0.45);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.5); z-index: 25; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: transform .12s;
+  }
+  .shutter-btn .shutter-inner {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9); border: 3px solid #fff;
+  }
+  .shutter-btn:active { transform: translateX(-50%) scale(0.92); }
+
+  /* ===== PROCESSING ===== */
+  #processing { background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%); align-items: center; justify-content: center; }
+  .proc-center { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 28px; }
+  .spinner { width: 46px; height: 46px; border: 5px solid #dbeafe; border-top-color: #2563eb; border-right-color: #0ea5e9; border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .hidden { display: none !important; }
+  .proc-title { font-size: 20px; font-weight: 800; color: var(--text); text-align: center; }
+  .proc-caption { font-size: 14.5px; color: var(--muted); text-align: center; min-height: 22px; font-weight: 500; }
+
+  /* ===== TOAST / ERROR / FLASH ===== */
+  .error-box { position: fixed; top: 20px; left: 20px; right: 20px; background: #dc2626; color: #fff; padding: 16px; border-radius: 12px; font-size: 13px; z-index: 2000; display: none; white-space: pre-wrap; }
+  .error-box.show { display: block; }
+  .error-box button { margin-top: 10px; background: #fff; color: #dc2626; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .toast { position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(15,23,42,0.94); color: #fff; padding: 14px 24px; border-radius: 28px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: .3s; z-index: 1000; text-align: center; white-space: pre-line; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 500; animation: flash .4s ease-out; }
+  @keyframes flash { 0% { opacity: .92; } 100% { opacity: 0; } }
+
+  /* ===== SHARE / DOWNLOAD BAR ===== */
+  .share-bar {
+    position: fixed; left: 12px; right: 12px; bottom: 16px; background: #fff;
+    border: 1px solid var(--border); border-radius: 20px; padding: 14px;
+    display: flex; align-items: center; gap: 10px; box-shadow: 0 14px 36px rgba(15,23,42,0.22);
+    transform: translateY(140%); opacity: 0; transition: .32s; z-index: 900;
+    max-width: 520px; margin: 0 auto;
+  }
+  .share-bar.show { transform: translateY(0); opacity: 1; }
+  .share-info { flex: 1; min-width: 0; }
+  .share-name { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .share-sub { font-size: 12px; color: var(--green); font-weight: 600; }
+  .share-dl-btn { border: none; border-radius: 12px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; padding: 10px 14px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+  .share-now-btn { border: none; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; font-weight: 700; padding: 10px 14px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+  .share-close { width: 32px; height: 32px; border: none; border-radius: 50%; background: #f1f5f9; cursor: pointer; flex-shrink: 0; }
+
+  /* ===== CONTENT SECTIONS (PDFAid style) ===== */
+  .content-section h2 { font-size: 21px; font-weight: 800; margin-bottom: 14px; text-align: center; letter-spacing: -0.02em; }
+  .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .feature-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    box-shadow: var(--shadow-sm); transition: transform .15s, box-shadow .15s;
+  }
+  .feature-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .feature-card h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+  .feature-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .step-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px 12px; text-align: center; box-shadow: var(--shadow-sm);
+  }
+  .step-num {
+    width: 32px; height: 32px; margin: 0 auto 10px; border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+  }
+  .step-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .step-card p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+  .faq-item { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 0 16px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+  .faq-item summary { padding: 14px 0; font-size: 14px; font-weight: 700; cursor: pointer; list-style: none; position: relative; padding-right: 24px; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: '+'; position: absolute; right: 2px; top: 11px; font-size: 19px; color: var(--primary); font-weight: 700; }
+  .faq-item[open] summary::after { content: '–'; }
+  .faq-item p { font-size: 13.5px; color: var(--muted); line-height: 1.55; padding: 0 0 14px; }
+
+  /* ===== FOOTER ===== */
+  .site-footer { margin-top: 44px; border-top: 1px solid var(--border); background: #fff; padding: 28px 20px 36px; text-align: center; }
+  .footer-inner { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .footer-links { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+  .footer-links a { font-size: 13px; font-weight: 600; color: #475569; }
+  .footer-copy { font-size: 12px; color: #94a3b8; }
+
+  /* ===== PHONE MODAL ===== */
+  .phone-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: none; align-items: center; justify-content: center; z-index: 950; padding: 16px; backdrop-filter: blur(4px); }
+  .phone-modal.show { display: flex; }
+  .phone-modal-card { background: #fff; border-radius: 24px; padding: 26px 24px 22px; max-width: 420px; width: 100%; max-height: 92vh; overflow-y: auto; position: relative; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+  .phone-modal-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: none; border-radius: 50%; background: #f1f5f9; cursor: pointer; font-size: 15px; }
+  .phone-modal-title { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+  .phone-modal-desc { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; line-height: 1.55; }
+  .qr-wrap { position: relative; width: 250px; height: 250px; margin: 0 auto 16px; background: #fff; border: 2px solid var(--border); border-radius: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #qrCanvas { max-width: 100%; max-height: 100%; display: block; }
+  .qr-status { position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(15,23,42,0.86); color: #fff; font-size: 11.5px; padding: 6px 10px; border-radius: 8px; font-weight: 600; }
+  .phone-url-row { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; text-align: left; font-size: 12px; }
+  .phone-url-row code { display: block; background: #fff; border: 1px solid var(--border); padding: 8px 10px; margin-top: 6px; border-radius: 6px; font-size: 11px; word-break: break-all; user-select: all; }
+  .phone-pages-count { font-size: 13px; font-weight: 700; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 10px; margin-bottom: 14px; }
+  .phone-modal-actions { display: flex; gap: 10px; }
+  .phone-cancel-btn { flex: 1; height: 46px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; cursor: pointer; font-weight: 700; color: #475569; }
+
+  @media (max-width: 900px) {
+    .desktop-layout { flex-direction: column; gap: 20px; }
+    .desktop-left, .desktop-right { flex: 1 1 auto; max-width: 100%; width: 100%; }
+    .desktop-right .feature-grid { grid-template-columns: repeat(2, 1fr); }
+    .desktop-right .steps { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .feature-grid, .steps, .desktop-right .feature-grid, .desktop-right .steps { grid-template-columns: 1fr; }
+    .header-nav { display: none; }
+    .phone-scan-btn, .phone-scan-hint, #phoneScanDivider { display: none; }
+    .hero { padding: 28px 16px 18px; }
+    .page { padding: 0 12px 40px; }
+    .ad-wrap { padding: 0 12px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="brand-mini"><span class="ic">📄</span> PDFAura</div>
-  <h1>📱 Send to Laptop</h1>
-  <p class="desc">Select photos from your gallery. They will upload to your laptop and the multi-page PDF will download automatically.</p>
 
-  <div class="card" id="cardPick">
-    <button class="big-btn" id="pickBtn">🖼️ Choose Photos from Gallery</button>
-    <button class="big-btn secondary" id="cameraBtn">📷 Take Photo with Camera</button>
-    <div class="preview" id="preview"></div>
-    <button class="send-btn" id="sendBtn" disabled>Send to Laptop → Auto PDF</button>
-    <div class="status" id="status"></div>
-    <div class="error hidden" id="error"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="./"><span class="brand-icon">📄</span> PDFAura</a>
+    <nav class="header-nav">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div class="hero-badge">✨ Free • No Signup • 100% Private</div>
+    <h1>Scan &amp; Convert Documents to <span>PDF</span></h1>
+    <p>Point your camera, capture pages automatically, or send photos from your phone — PDFAura builds a clean high-quality PDF and saves it directly to your device.</p>
+    <div class="trust-pills">
+      <span>🔒 Files stay on your device</span>
+      <span>⚡ Instant multi-page PDF</span>
+      <span>🪪 ID Card front &amp; back</span>
+    </div>
+  </section>
+
+  <div class="desktop-layout">
+
+    <!-- LEFT: APP -->
+    <div class="desktop-left">
+      <section class="app-section">
+        <div class="app-card">
+          <div id="home" class="screen active">
+            <div class="home-content">
+              <div class="home-inner">
+                <div class="app-icon">📄</div>
+                <div class="title">PDFAura</div>
+                <div class="subtitle">High Quality PDF • Auto-Download</div>
+
+                <div class="trust-row">
+                  <span>🔒 100% private</span>
+                  <span>⚡ No signup</span>
+                  <span>💯 Free</span>
+                </div>
+
+                <div class="page-card">
+                  <div class="page-label">How many pages to scan?</div>
+                  <div class="page-row">
+                    <button class="page-num selected" data-n="1">1</button>
+                    <button class="page-num" data-n="2">2</button>
+                    <button class="page-num" data-n="3">3</button>
+                    <button class="page-num" data-n="4">4</button>
+                    <button class="page-num" data-n="5">5</button>
+                  </div>
+                </div>
+
+                <button id="phoneScanBtn" class="phone-scan-btn">📱 Scan from your phone</button>
+                <div class="phone-scan-hint">Use your phone's gallery or camera — PDF auto-downloads here</div>
+
+                <div class="or-divider" id="phoneScanDivider">OR</div>
+
+                <button id="scanBtn" class="scan-btn">📷 Use this device camera</button>
+                <div class="privacy-note">Files never leave your device</div>
+
+                <div class="or-divider">OR</div>
+
+                <button id="galleryBtn" class="gallery-btn">🖼️ Choose from Gallery</button>
+
+                <div class="or-divider">OR</div>
+
+                <button id="idCardBtn" class="id-btn">🪪 Scan ID Card (Front &amp; Back)</button>
+
+                <input type="file" id="galleryInput" accept="image/*" multiple style="display:none">
+              </div>
+            </div>
+            <div class="footer">PDFs are saved automatically to Downloads</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT: CONTENT -->
+    <div class="desktop-right">
+
+      <section class="content-section" id="features">
+        <h2>Why people love PDFAura</h2>
+        <div class="feature-grid">
+          <div class="feature-card"><h3>📱 Scan from your phone</h3><p>No webcam on laptop? Click "Scan from your phone", scan the QR, pick photos from gallery — PDF auto-downloads on your laptop.</p></div>
+          <div class="feature-card"><h3>⚡ Instant Capture</h3><p>Align the page inside the A4 guide frame and tap the blue capture button.</p></div>
+          <div class="feature-card"><h3>📚 Multi-page PDF</h3><p>Scan 1–5 pages or pick up to 10 gallery photos — all merged into one PDF.</p></div>
+          <div class="feature-card"><h3>🪪 ID Card Mode</h3><p>Capture Front and Back of any ID card — placed side-by-side on one A4 page with rounded corners.</p></div>
+          <div class="feature-card"><h3>🔦 Flashlight</h3><p>Built-in torch toggle for low-light document scanning.</p></div>
+          <div class="feature-card"><h3>🔒 100% Private</h3><p>All scanning and PDF creation runs locally in your browser.</p></div>
+        </div>
+      </section>
+
+      <section class="content-section" id="how-it-works">
+        <h2>How it works</h2>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Open Scanner</h3>
+            <p>Tap "Scan from your phone" on laptop or "Use this device camera" on mobile.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Align &amp; Capture</h3>
+            <p>Place the document inside the frame and tap the capture button.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>PDF Auto-Saves</h3>
+            <p>The PDF is created automatically and downloaded to your Downloads folder.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="ad-wrap" style="margin:0; padding:0; max-width:100%;">
+        <div class="ad-label">Advertisement</div>
+        <div class="ad-slot" style="display:block;">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="0987654321"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+      </div>
+
+      <section class="content-section" id="faq">
+        <h2>Frequently asked questions</h2>
+        <details class="faq-item"><summary>How does "Scan from your phone" work?</summary><p>Click the button → scan the QR with your phone → choose photos from your gallery → tap Send. Once all photos reach your laptop, the multi-page PDF is created and downloaded automatically.</p></details>
+        <details class="faq-item"><summary>Is PDFAura free to use?</summary><p>Yes, it is completely free with no signup required. Ads may be shown to keep the service free.</p></details>
+        <details class="faq-item"><summary>Are my documents uploaded to a server?</summary><p>Camera and gallery scans are processed 100% locally in your browser. For phone-scan, photos pass briefly through our server memory only to reach your laptop and are deleted automatically.</p></details>
+      </section>
+
+    </div>
   </div>
 
-  <div class="card hidden" id="cardDone">
-    <div class="success-icon">✓</div>
-    <h1 style="font-size:20px;">Sent!</h1>
-    <p class="desc" style="margin-bottom:0;">Your photos were sent to the laptop. The PDF is being created and downloaded automatically there. You can close this tab.</p>
+  <div class="ad-wrap">
+    <div class="ad-label">Advertisement</div>
+    <div class="ad-slot" style="display:block;">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="1234567890"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
   </div>
+</main>
 
-  <div class="card hidden" id="cardUploading">
+<footer class="site-footer">
+  <div class="footer-inner">
+    <nav class="footer-links">
+      <a href="./privacy.html">Privacy Policy</a>
+      <a href="./terms.html">Terms of Service</a>
+      <a href="./about.html">About</a>
+      <a href="./contact.html">Contact</a>
+    </nav>
+    <p class="footer-copy">PDFAura — free, private online PDF scanner. © <span id="year"></span> PDFAura. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- SCANNER -->
+<div id="scanner" class="screen">
+  <video id="video" autoplay playsinline muted></video>
+  <div class="guide-frame" id="guideFrame">
+    <span class="frame-tag" id="frameTag">A4</span>
+    <svg class="corner tl" viewBox="0 0 40 40"><path class="corner-bg" d="M30 4 H14 A10 10 0 0 0 4 14 V30"/><path class="corner-fg" d="M30 4 H14 A10 10 0 0 0 4 14 V30"/></svg>
+    <svg class="corner tr" viewBox="0 0 40 40"><path class="corner-bg" d="M10 4 H26 A10 10 0 0 1 36 14 V30"/><path class="corner-fg" d="M10 4 H26 A10 10 0 0 1 36 14 V30"/></svg>
+    <svg class="corner bl" viewBox="0 0 40 40"><path class="corner-bg" d="M4 10 V26 A10 10 0 0 0 14 36 H30"/><path class="corner-fg" d="M4 10 V26 A10 10 0 0 0 14 36 H30"/></svg>
+    <svg class="corner br" viewBox="0 0 40 40"><path class="corner-bg" d="M36 10 V26 A10 10 0 0 1 26 36 H10"/><path class="corner-fg" d="M36 10 V26 A10 10 0 0 1 26 36 H10"/></svg>
+  </div>
+  <button class="torch-btn" id="torchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l-1.5 5h-9L6 2z"/><path d="M8.5 7h7v3l-2 2v9h-3v-9l-2-2V7z"/></svg></button>
+  <div class="page-badge" id="pageBadge">Page 1 / 1</div>
+  <div class="scanner-status" id="status">Align document inside frame and tap capture</div>
+  <button class="cancel-btn" id="cancelBtn">✕</button>
+  <button class="shutter-btn" id="shutterBtn" aria-label="Capture"><span class="shutter-inner"></span></button>
+</div>
+
+<!-- PROCESSING -->
+<div id="processing" class="screen">
+  <div class="proc-center">
     <div class="spinner"></div>
-    <p class="desc" style="margin-top:16px; margin-bottom:0;">Uploading photos to laptop…</p>
+    <div class="proc-title" id="processingText">Working on PDF…</div>
+    <div class="proc-caption" id="procCaption">Mixing some art and science…</div>
   </div>
 </div>
 
-<input type="file" id="galleryInput" accept="image/*" multiple style="display:none">
-<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
+<!-- SHARE / DOWNLOAD BAR -->
+<div class="share-bar" id="shareBar">
+  <div class="share-info">
+    <div class="share-name" id="shareFileName">PDFAura.pdf</div>
+    <div class="share-sub" id="shareSub">✓ Saved to Downloads</div>
+  </div>
+  <button class="share-dl-btn" id="shareDlBtn">⬇️ Download</button>
+  <button class="share-now-btn" id="shareNowBtn">📤</button>
+  <button class="share-close" id="shareCloseBtn">✕</button>
+</div>
+
+<!-- PHONE MODAL (No Create PDF button) -->
+<div class="phone-modal" id="phoneModal">
+  <div class="phone-modal-card">
+    <button class="phone-modal-close" id="phoneModalClose">✕</button>
+    <h2 class="phone-modal-title">📱 Scan from your phone</h2>
+    <p class="phone-modal-desc">Scan the QR with your phone camera. Pick photos from your gallery — PDF will automatically create and download here.</p>
+    <div class="qr-wrap">
+      <canvas id="qrCanvas" width="240" height="240"></canvas>
+      <div class="qr-status" id="qrStatus">Creating session…</div>
+    </div>
+    <div class="phone-url-row" id="phoneUrlRow" style="display:none;">
+      <span>Or open this link on your phone:</span>
+      <code id="phoneUrlText"></code>
+    </div>
+    <div class="phone-pages-count" id="phonePagesCount" style="display:none;"></div>
+    <div class="phone-modal-actions">
+      <button class="phone-cancel-btn" id="phoneCancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="error-box" id="errorBox"><span id="errorText"></span><br><button onclick="hideError()">Dismiss</button></div>
 
 <script>
-const $=id=>document.getElementById(id);
-const params=new URLSearchParams(location.search);
-const session=params.get('session');
+const $ = id => document.getElementById(id);
+const video = $('video');
+const guideFrame = $('guideFrame');
+const frameTag = $('frameTag');
+const statusText = $('status');
+const toast = $('toast');
+const pageBadge = $('pageBadge');
+const processingText = $('processingText');
+const procCaption = $('procCaption');
+const torchBtn = $('torchBtn');
+const shutterBtn = $('shutterBtn');
+const galleryBtn = $('galleryBtn');
+const galleryInput = $('galleryInput');
+const idCardBtn = $('idCardBtn');
+const shareBar = $('shareBar');
+const shareFileName = $('shareFileName');
+const shareSub = $('shareSub');
+const shareDlBtn = $('shareDlBtn');
+const shareNowBtn = $('shareNowBtn');
+const shareCloseBtn = $('shareCloseBtn');
+const phoneScanBtn = $('phoneScanBtn');
+const phoneModal = $('phoneModal');
+const phoneModalClose = $('phoneModalClose');
+const phoneCancelBtn = $('phoneCancelBtn');
+const qrCanvas = $('qrCanvas');
+const qrStatus = $('qrStatus');
+const phoneUrlRow = $('phoneUrlRow');
+const phoneUrlText = $('phoneUrlText');
+const phonePagesCount = $('phonePagesCount');
 
-if(!session){
-  $('cardPick').classList.add('hidden');
-  $('error').classList.remove('hidden');
-  $('error').textContent='Missing session code. Please scan the QR code from your laptop again.';
+window.showError = function(msg){ console.error(msg); $('errorText').textContent = msg; $('errorBox').classList.add('show'); };
+window.hideError = function(){ $('errorBox').classList.remove('show'); };
+window.addEventListener('error', e => window.showError('JS Error: ' + e.message));
+
+let stream=null, videoTrack=null, scannerOpen=false, torchOn=false, wakeLock=null;
+let captureBusy=false;
+let lastPdfBlob=null, lastPdfName=null;
+let scanMode='document', idStep='front', idFrontCanvas=null, idBackCanvas=null;
+let selectedPages=1, totalPages=1, capturedPages=[];
+const PDF_JPEG_QUALITY=0.92, MAX_GALLERY_IMAGES=10, MAX_GALLERY_DIM=3000, FILE_PREFIX='PDFAura';
+
+function initAudio(){ try{ if(!window._ac) window._ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){} }
+function playShutterSound(){ try{ if(!window._ac) return; const c=window._ac, t=c.currentTime; const o=c.createOscillator(), g=c.createGain(); o.type='square'; o.frequency.setValueAtTime(900,t); o.frequency.exponentialRampToValueAtTime(300,t+0.05); g.gain.setValueAtTime(0.22,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.05); o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.07); }catch(_){} }
+
+const captions=["Mixing some art and science…","Keep patience — almost there…","Polishing every pixel…"];
+let captionTimer=null, captionIdx=0;
+function startCaptions(){ captionIdx=0; procCaption.textContent=captions[0]; clearInterval(captionTimer); captionTimer=setInterval(()=>{ captionIdx=(captionIdx+1)%captions.length; procCaption.textContent=captions[captionIdx]; },1500); }
+function stopCaptions(){ clearInterval(captionTimer); captionTimer=null; }
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(name).classList.add('active');
+  document.body.classList.toggle('scan-active', name==='scanner'||name==='processing');
+  if(name==='home') window.scrollTo(0,0);
 }
+function showToast(msg){ toast.textContent=msg; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),3200); }
 
-let selectedFiles=[];
+function clearShareBar(){ shareBar.classList.remove('show'); lastPdfBlob=null; lastPdfName=null; }
+shareCloseBtn.addEventListener('click', clearShareBar);
 
-$('pickBtn').addEventListener('click', ()=>{ $('galleryInput').value=''; $('galleryInput').click(); });
-$('cameraBtn').addEventListener('click', ()=>{ $('cameraInput').value=''; $('cameraInput').click(); });
-
-function addFiles(files){
-  const arr=Array.from(files||[]);
-  if(!arr.length) return;
-  selectedFiles = selectedFiles.concat(arr).slice(0, 10);
-  renderPreview();
+function downloadBlobManually(){
+  if(!lastPdfBlob || !lastPdfName){ showToast('No PDF yet'); return; }
+  const url=URL.createObjectURL(lastPdfBlob);
+  const a=document.createElement('a'); a.href=url; a.download=lastPdfName; a.style.display='none';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ try{document.body.removeChild(a); URL.revokeObjectURL(url);}catch(_){} }, 2000);
+  showToast('⬇️ Downloading ' + lastPdfName);
 }
+shareDlBtn.addEventListener('click', downloadBlobManually);
 
-$('galleryInput').addEventListener('change', e=>addFiles(e.target.files));
-$('cameraInput').addEventListener('change', e=>addFiles(e.target.files));
-
-function renderPreview(){
-  const pv=$('preview'); pv.innerHTML='';
-  selectedFiles.forEach(f=>{
-    const url=URL.createObjectURL(f);
-    const img=document.createElement('img'); img.src=url; pv.appendChild(img);
-  });
-  $('sendBtn').disabled = selectedFiles.length===0;
-  $('status').textContent = selectedFiles.length ? selectedFiles.length + ' photo(s) selected' : '';
-}
-
-$('sendBtn').addEventListener('click', async ()=>{
-  if(!session || !selectedFiles.length) return;
-  $('cardPick').classList.add('hidden');
-  $('cardUploading').classList.remove('hidden');
-
+shareNowBtn.addEventListener('click', async ()=>{
+  if(!lastPdfBlob||!lastPdfName){ showToast('No PDF'); return; }
   try{
-    for(const file of selectedFiles){
-      const data=await fileToDataUrl(file);
-      const res=await fetch('/api/upload?session='+encodeURIComponent(session), {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ image: data.dataUrl, width: data.width, height: data.height })
-      });
-      if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
-    }
-
-    // Notify laptop that all photos are uploaded
-    await fetch('/api/done?session='+encodeURIComponent(session), { method:'POST' });
-
-    $('cardUploading').classList.add('hidden');
-    $('cardDone').classList.remove('hidden');
-  }catch(err){
-    $('cardUploading').classList.add('hidden');
-    $('cardPick').classList.remove('hidden');
-    $('error').classList.remove('hidden');
-    $('error').textContent='Error: '+err.message;
-  }
+    const file=new File([lastPdfBlob], lastPdfName, {type:'application/pdf'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:lastPdfName}); return; }
+    if(navigator.share){ await navigator.share({title:lastPdfName}); return; }
+    downloadBlobManually();
+  }catch(_){}
 });
 
-function fileToDataUrl(file){
+function updateTorchUI(){ torchBtn.classList.toggle('on', torchOn); }
+async function toggleTorch(){
+  if(!videoTrack||!stream) return;
+  const target=!torchOn;
+  try{ await videoTrack.applyConstraints({advanced:[{torch:target}]}); torchOn=target; updateTorchUI(); }
+  catch(_){ try{ await videoTrack.applyConstraints({torch:target}); torchOn=target; updateTorchUI(); }catch(__){ showToast('Torch not supported'); } }
+}
+torchBtn.addEventListener('click', toggleTorch);
+
+async function acquireWakeLock(){ try{ if('wakeLock' in navigator && !wakeLock) wakeLock=await navigator.wakeLock.request('screen'); }catch(_){} }
+function releaseWakeLock(){ try{ if(wakeLock){ wakeLock.release(); wakeLock=null; } }catch(_){} }
+
+document.querySelectorAll('.page-num').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.page-num').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedPages=parseInt(btn.dataset.n,10);
+  });
+});
+
+function resetScannerUI(){
+  statusText.textContent = scanMode==='idcard'
+    ? (idStep==='front' ? 'Align FRONT of ID card inside frame and tap capture' : 'Align BACK of ID card inside frame and tap capture')
+    : 'Align document inside frame and tap capture';
+}
+
+function updatePageBadge(){
+  if(scanMode==='idcard'){
+    pageBadge.classList.add('show');
+    pageBadge.textContent = idStep==='front' ? 'FRONT SIDE' : 'BACK SIDE';
+  } else if(totalPages>1){
+    pageBadge.classList.add('show');
+    pageBadge.textContent = `Page ${Math.min(capturedPages.length+1, totalPages)} / ${totalPages}`;
+  } else {
+    pageBadge.classList.remove('show');
+  }
+}
+
+async function startCamera(mode){
+  initAudio(); if(stream) stopScanner();
+  scanMode=mode; capturedPages=[]; torchOn=false; captureBusy=false; updateTorchUI();
+  if(mode==='idcard'){ idStep='front'; idFrontCanvas=null; idBackCanvas=null; totalPages=2; guideFrame.classList.add('id-mode'); frameTag.textContent='ID CARD'; }
+  else { totalPages=selectedPages; guideFrame.classList.remove('id-mode'); frameTag.textContent='A4'; }
+  updatePageBadge();
+  try{
+    let constraints={ video:{ facingMode:{exact:'environment'}, width:{ideal:4096}, height:{ideal:2160} }, audio:false };
+    try{ stream=await navigator.mediaDevices.getUserMedia(constraints); }
+    catch(_){
+      const devices=await navigator.mediaDevices.enumerateDevices();
+      const back=devices.find(d=>d.kind==='videoinput' && /back|rear|environment/i.test(d.label||''));
+      stream=await navigator.mediaDevices.getUserMedia(back ? {video:{deviceId:{exact:back.deviceId}}} : {video:{facingMode:'environment'}});
+    }
+    videoTrack=stream.getVideoTracks()[0];
+    video.srcObject=stream; await video.play();
+    scannerOpen=true; showScreen('scanner'); acquireWakeLock(); resetScannerUI();
+  }catch(err){
+    scanMode='document'; guideFrame.classList.remove('id-mode'); frameTag.textContent='A4'; showScreen('home');
+    const noCam = err && (err.name==='NotFoundError' || /not found|no.*camera|requested device/i.test(err.message||''));
+    if(noCam && !/iPhone|iPod|Android.*Mobile|webOS/i.test(navigator.userAgent)){ setTimeout(openPhoneModal, 300); }
+    else window.showError('Camera error: ' + err.message);
+  }
+}
+
+$('scanBtn').addEventListener('click', ()=>startCamera('document'));
+idCardBtn.addEventListener('click', ()=>startCamera('idcard'));
+
+function exitScannerToHome(){
+  stopScanner(); capturedPages=[]; idFrontCanvas=null; idBackCanvas=null; idStep='front';
+  scanMode='document'; guideFrame.classList.remove('id-mode'); frameTag.textContent='A4';
+  pageBadge.classList.remove('show'); showScreen('home');
+}
+$('cancelBtn').addEventListener('click', exitScannerToHome);
+
+galleryBtn.addEventListener('click', ()=>{ initAudio(); if(stream) stopScanner(); galleryInput.value=''; galleryInput.click(); });
+galleryInput.addEventListener('change', async e=>{
+  const files=Array.from(e.target.files||[]); if(!files.length) return;
+  const useFiles=files.slice(0, MAX_GALLERY_IMAGES);
+  scanMode='document'; showScreen('processing'); processingText.textContent=`Loading ${useFiles.length} image(s)…`; startCaptions(); capturedPages=[];
+  try{
+    for(let i=0;i<useFiles.length;i++){ const c=await loadFileToCanvas(useFiles[i]); capturedPages.push(c); }
+    processingText.textContent=`Building ${capturedPages.length}-page PDF…`; setTimeout(()=>buildAndSavePDF(),200);
+  }catch(err){ stopCaptions(); window.showError('Gallery error: '+err.message); capturedPages=[]; showScreen('home'); }
+});
+
+function loadFileToCanvas(file){
   return new Promise((resolve,reject)=>{
-    if(!file.type || !file.type.startsWith('image/')){ reject(new Error('Not an image')); return; }
-    const reader=new FileReader();
-    reader.onerror=()=>reject(new Error('Read failed'));
-    reader.onload=ev=>{
+    const r=new FileReader();
+    r.onerror=()=>reject(new Error('Read failed'));
+    r.onload=ev=>{
       const img=new Image();
       img.onerror=()=>reject(new Error('Decode failed'));
       img.onload=()=>{
         let w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
-        const scale=Math.min(1, 3000/Math.max(w,h));
-        w=Math.round(w*scale); h=Math.round(h*scale);
+        const s=Math.min(1, MAX_GALLERY_DIM/Math.max(w,h));
+        w=Math.round(w*s); h=Math.round(h*s);
         const c=document.createElement('canvas'); c.width=w; c.height=h;
         const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
         ctx.drawImage(img,0,0,w,h);
-        resolve({ dataUrl: c.toDataURL('image/jpeg', 0.92), width: w, height: h });
+        resolve(c);
       };
       img.src=ev.target.result;
     };
-    reader.readAsDataURL(file);
+    r.readAsDataURL(file);
   });
 }
+
+function stopScanner(){
+  scannerOpen=false;
+  if(videoTrack && torchOn){ try{ videoTrack.applyConstraints({advanced:[{torch:false}]}); }catch(_){} }
+  torchOn=false; updateTorchUI();
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  videoTrack=null; video.srcObject=null; releaseWakeLock();
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && scannerOpen) exitScannerToHome(); });
+
+function getGuideSourceRect(){
+  const vr=video.getBoundingClientRect(), gr=guideFrame.getBoundingClientRect();
+  const vw=video.videoWidth, vh=video.videoHeight;
+  if(!vw||!vh||!vr.width||!vr.height) return null;
+  const scale=Math.max(vr.width/vw, vr.height/vh);
+  const rw=vw*scale, rh=vh*scale;
+  const rl=vr.left+(vr.width-rw)/2, rt=vr.top+(vr.height-rh)/2;
+  let sx=(gr.left-rl)/scale, sy=(gr.top-rt)/scale, sw=gr.width/scale, sh=gr.height/scale;
+  sx=Math.max(0,Math.min(vw-1,sx)); sy=Math.max(0,Math.min(vh-1,sy));
+  sw=Math.max(10,Math.min(vw-sx,sw)); sh=Math.max(10,Math.min(vh-sy,sh));
+  return {sx,sy,sw,sh};
+}
+
+function capture(){
+  if(captureBusy) return;
+  if(!stream || video.readyState < 2){ showToast('Camera not ready'); return; }
+  const rect=getGuideSourceRect(); if(!rect){ showToast('Align document in frame'); return; }
+  captureBusy=true; setTimeout(()=>{ captureBusy=false; },400);
+  playShutterSound();
+  const flash=document.createElement('div'); flash.className='flash'; document.body.appendChild(flash); setTimeout(()=>flash.remove(),400);
+  if(navigator.vibrate) navigator.vibrate(60);
+
+  const outW=Math.max(1,Math.round(rect.sw)), outH=Math.max(1,Math.round(rect.sh));
+  const pageCanvas=document.createElement('canvas'); pageCanvas.width=outW; pageCanvas.height=outH;
+  pageCanvas.getContext('2d').drawImage(video, rect.sx, rect.sy, rect.sw, rect.sh, 0,0,outW,outH);
+
+  if(scanMode==='idcard'){
+    if(idStep==='front'){ idFrontCanvas=pageCanvas; idStep='back'; showToast('✅ FRONT captured — now capture BACK'); updatePageBadge(); resetScannerUI(); return; }
+    else { idBackCanvas=pageCanvas; stopScanner(); showScreen('processing'); processingText.textContent='Creating ID Card PDF…'; startCaptions(); setTimeout(()=>buildAndSaveIdPDF(),200); return; }
+  }
+
+  capturedPages.push(pageCanvas);
+  if(capturedPages.length<totalPages){ showToast(`✅ Page ${capturedPages.length} captured — place next page`); updatePageBadge(); resetScannerUI(); }
+  else { stopScanner(); showScreen('processing'); processingText.textContent=`Building ${capturedPages.length}-page PDF…`; startCaptions(); setTimeout(()=>buildAndSavePDF(),200); }
+}
+shutterBtn.addEventListener('click', capture);
+
+function placeCard(pdf, canvas, x, y, w, h){
+  const targetRatio=w/h, srcRatio=canvas.width/canvas.height; let src=canvas;
+  if(Math.abs(srcRatio-targetRatio)/targetRatio>0.03){
+    let sx=0,sy=0,sw=canvas.width,sh=canvas.height;
+    if(srcRatio>targetRatio){ sw=Math.round(canvas.height*targetRatio); sx=Math.round((canvas.width-sw)/2); }
+    else { sh=Math.round(canvas.width/targetRatio); sy=Math.round((canvas.height-sh)/2); }
+    const c=document.createElement('canvas'); c.width=sw; c.height=sh;
+    c.getContext('2d').drawImage(canvas,sx,sy,sw,sh,0,0,sw,sh); src=c;
+  }
+  const W=src.width, H=src.height;
+  const rounded=document.createElement('canvas'); rounded.width=W; rounded.height=H;
+  const rctx=rounded.getContext('2d');
+  rctx.fillStyle='#fff'; rctx.fillRect(0,0,W,H);
+  const minDim=Math.min(W,H), strokeW=Math.max(4, Math.round(minDim*0.01)), cornerR=Math.max(strokeW*3, Math.round(minDim*0.045));
+  function roundRectPath(ctx,rx,ry,rw,rh,r){
+    ctx.beginPath(); ctx.moveTo(rx+r,ry); ctx.lineTo(rx+rw-r,ry);
+    ctx.arcTo(rx+rw,ry,rx+rw,ry+r,r); ctx.lineTo(rx+rw,ry+rh-r);
+    ctx.arcTo(rx+rw,ry+rh,rx+rw-r,ry+rh,r); ctx.lineTo(rx+r,ry+rh);
+    ctx.arcTo(rx,ry+rh,rx,ry+rh-r,r); ctx.lineTo(rx,ry+r);
+    ctx.arcTo(rx,ry,rx+r,ry,r); ctx.closePath();
+  }
+  const inset=strokeW/2, rw=W-strokeW, rh=H-strokeW;
+  rctx.save(); roundRectPath(rctx,inset,inset,rw,rh,cornerR); rctx.clip(); rctx.drawImage(src,0,0,W,H); rctx.restore();
+  rctx.lineWidth=strokeW; rctx.strokeStyle='#000'; roundRectPath(rctx,inset,inset,rw,rh,cornerR); rctx.stroke();
+  pdf.addImage(rounded.toDataURL('image/jpeg', PDF_JPEG_QUALITY), 'JPEG', x, y, w, h);
+}
+
+function buildAndSaveIdPDF(){
+  if(!window.jspdf||!window.jspdf.jsPDF){ stopCaptions(); showError('jsPDF not loaded'); showScreen('home'); return; }
+  if(!idFrontCanvas||!idBackCanvas){ stopCaptions(); showError('Missing ID images'); showScreen('home'); return; }
+  const pdf=new window.jspdf.jsPDF({orientation:'p', unit:'mm', format:'a4', compress:true});
+  const marginX=12, gap=8, topY=18, cardW=(210-marginX*2-gap)/2, cardH=cardW/(85.6/53.98);
+  placeCard(pdf, idFrontCanvas, marginX, topY, cardW, cardH);
+  placeCard(pdf, idBackCanvas, marginX+cardW+gap, topY, cardW, cardH);
+  const blob=pdf.output('blob');
+  const ts=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+  stopCaptions(); idFrontCanvas=null; idBackCanvas=null;
+  triggerDownload(blob, `IDCard_${ts}.pdf`, 'ID Card PDF saved');
+}
+
+function buildAndSavePDF(){
+  if(!window.jspdf||!window.jspdf.jsPDF){ stopCaptions(); showError('jsPDF not loaded'); showScreen('home'); return; }
+  if(!capturedPages.length){ stopCaptions(); showScreen('home'); return; }
+  try{
+    const first=capturedPages[0], orientation=(first.width||1)>(first.height||1)?'l':'p';
+    const pdf=new window.jspdf.jsPDF({orientation, unit:'mm', format:'a4', compress:true});
+    const pageW=orientation==='l'?297:210, pageH=orientation==='l'?210:297, margin=2, maxW=pageW-margin*2, maxH=pageH-margin*2;
+    capturedPages.forEach((p, idx)=>{
+      if(idx>0) pdf.addPage();
+      const imgW=p.width||p.naturalWidth||1, imgH=p.height||p.naturalHeight||1;
+      const ratio=Math.min(maxW/imgW, maxH/imgH), drawW=imgW*ratio, drawH=imgH*ratio, x=(pageW-drawW)/2, y=(pageH-drawH)/2;
+      const jpegData = p.isBase64 ? p.base64 : p.toDataURL('image/jpeg', PDF_JPEG_QUALITY);
+      pdf.addImage(jpegData, 'JPEG', x, y, drawW, drawH);
+    });
+    const blob=pdf.output('blob');
+    const ts=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+    const count=capturedPages.length;
+    stopCaptions(); capturedPages=[];
+    triggerDownload(blob, `${FILE_PREFIX}_${ts}.pdf`, `${count}-page PDF saved`);
+  }catch(e){ stopCaptions(); showError('PDF build failed: '+e.message); showScreen('home'); }
+}
+
+function triggerDownload(blob, filename, msg){
+  showScreen('home');
+  try{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=filename; a.style.display='none';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ try{document.body.removeChild(a); URL.revokeObjectURL(url);}catch(_){} }, 2000);
+    lastPdfBlob=blob; lastPdfName=filename;
+    shareFileName.textContent=filename; shareSub.textContent='✓ Saved to Downloads';
+    shareBar.classList.add('show');
+    showToast('✅ ' + msg);
+  }catch(e){ showError('Download failed: '+e.message); }
+}
+
+/* ============================================================
+   PHONE SCAN — AUTO MULTI-PAGE PDF (No Create Button, HTTPS safe)
+   ============================================================ */
+let currentSession=null, pollTimer=null, creatingPdf=false, pendingPhoneBuild=false;
+let lastPollCount=0, lastChangeTime=0, buildTriggered=false;
+const SILENCE_TIMEOUT = 12000; // fallback agar /api/done signal na aaye
+
+function openPhoneModal(){
+  if(/iPhone|iPod|Android.*Mobile|webOS/i.test(navigator.userAgent)){ showToast('Use device camera on mobile'); return; }
+  if(stream) stopScanner();
+  clearShareBar();
+  pendingPhoneBuild=false; creatingPdf=false; buildTriggered=false; lastPollCount=0; lastChangeTime=0;
+  capturedPages=[];
+  phonePagesCount.style.display='none';
+  phoneUrlRow.style.display='none';
+  phoneModal.classList.add('show');
+  createSession();
+}
+
+function closePhoneModal(){
+  phoneModal.classList.remove('show');
+  clearInterval(pollTimer); pollTimer=null;
+  if(currentSession){
+    fetch('/api/end?session=' + encodeURIComponent(currentSession), {method:'POST'}).catch(()=>{});
+    currentSession=null;
+  }
+  creatingPdf=false; pendingPhoneBuild=false; buildTriggered=false; lastPollCount=0;
+  phonePagesCount.style.display='none';
+}
+
+function renderQR(url){
+  qrCanvas.width=240; qrCanvas.height=240;
+  qrStatus.textContent='Generating QR code...';
+  const img=new Image();
+  img.onload=()=>{
+    const ctx=qrCanvas.getContext('2d');
+    ctx.clearRect(0,0,240,240);
+    ctx.drawImage(img,0,0,240,240);
+    qrStatus.textContent='Scan with your phone';
+  };
+  img.onerror=()=>{ qrStatus.textContent='QR failed — copy link below'; };
+  img.src='/api/qr?text=' + encodeURIComponent(url) + '&t=' + Date.now();
+}
+
+async function createSession(){
+  qrStatus.textContent='Creating session…';
+  phoneUrlRow.style.display='none';
+  phonePagesCount.style.display='none';
+  lastPollCount=0; lastChangeTime=0; buildTriggered=false; creatingPdf=false; pendingPhoneBuild=false;
+  try{
+    const res=await fetch('/api/session', {method:'POST', cache:'no-store'});
+    if(!res.ok) throw new Error('Server not running (HTTP '+res.status+')');
+    const data=await res.json();
+    currentSession=data.token;
+
+    // Always force same-origin HTTPS URL
+    let phoneUrl = location.origin + '/phone.html?session=' + encodeURIComponent(currentSession);
+    try{
+      const u = new URL(data.phoneUrl);
+      if (u.search) phoneUrl = location.origin + '/phone.html' + u.search;
+    }catch(_){}
+
+    phoneUrlRow.style.display='block';
+    phoneUrlText.textContent=phoneUrl;
+    renderQR(phoneUrl);
+    startPolling();
+  }catch(err){
+    if(location.protocol==='file:'){
+      qrStatus.textContent='Run via Node server';
+      phoneUrlText.textContent='Open via server — QR will appear here.';
+      phoneUrlRow.style.display='block';
+    } else {
+      qrStatus.textContent='Server error: '+err.message;
+    }
+  }
+}
+
+async function pollPagesOnce(){
+  if(!currentSession || creatingPdf || buildTriggered) return;
+  try{
+    const res=await fetch('/api/pages?session='+encodeURIComponent(currentSession)+'&t='+Date.now(), {cache:'no-store'});
+    if(res.status===404){
+      showToast('Session expired — new QR bana raha hai…');
+      clearInterval(pollTimer); pollTimer=null;
+      currentSession=null;
+      createSession();
+      return;
+    }
+    if(!res.ok) return;
+    const data=await res.json();
+
+    if(data.pages && data.pages.length > lastPollCount){
+      lastPollCount=data.pages.length;
+      lastChangeTime=Date.now();
+      phonePagesCount.style.display='block';
+      phonePagesCount.textContent='📥 '+lastPollCount+' photo(s) received — preparing PDF…';
+      capturedPages=data.pages.map(p=>({base64:p.image, width:p.width||1, height:p.height||1, isBase64:true}));
+    }
+
+    const phoneDone = data.done === true;
+    const silence = lastPollCount>0 && (Date.now()-lastChangeTime > SILENCE_TIMEOUT);
+
+    if(lastPollCount>0 && (phoneDone || silence)){
+      if(document.hidden){ pendingPhoneBuild=true; return; }
+      buildTriggered=true;
+      triggerPhoneBuild();
+    }
+  }catch(_){}
+}
+
+function startPolling(){
+  clearInterval(pollTimer);
+  pollTimer=setInterval(pollPagesOnce, 600);
+}
+
+function triggerPhoneBuild(){
+  if(creatingPdf || !capturedPages.length) return;
+  creatingPdf=true; pendingPhoneBuild=false;
+  clearInterval(pollTimer); pollTimer=null;
+  phoneModal.classList.remove('show');
+  showScreen('processing');
+  processingText.textContent=`Building ${capturedPages.length}-page PDF…`;
+  startCaptions();
+  setTimeout(()=>buildAndSavePDF(), 150);
+}
+
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && phoneModal.classList.contains('show')){
+    if(pendingPhoneBuild && capturedPages.length && !creatingPdf){
+      triggerPhoneBuild();
+    } else {
+      pollPagesOnce();
+    }
+  }
+});
+window.addEventListener('focus', ()=>{
+  if(phoneModal.classList.contains('show')) pollPagesOnce();
+});
+
+phoneScanBtn.addEventListener('click', openPhoneModal);
+phoneModalClose.addEventListener('click', closePhoneModal);
+phoneCancelBtn.addEventListener('click', closePhoneModal);
+
+$('year').textContent=new Date().getFullYear();
+window.addEventListener('beforeunload', ()=>{ stopScanner(); clearInterval(pollTimer); });
 </script>
 </body>
 </html>
