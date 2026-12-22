@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Passport Photo Maker — PDFAura</title>
+<title>Passport Size Photo Maker — PDFAura</title>
 <meta name="theme-color" content="#db2777">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 
@@ -73,7 +73,7 @@
   #resultCard{display:none;margin-top:22px;background:#fff;border:1px solid var(--border);border-radius:24px;padding:24px;box-shadow:var(--shadow);max-width:520px;margin-left:auto;margin-right:auto}
   #resultCard.show{display:block}
   .result-preview-box{display:flex;justify-content:center;margin-bottom:16px}
-  #resultImg{width:200px;aspect-ratio:35/45;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 10px 26px rgba(219,39,119,0.22);background:#ffb6c1}
+  #resultImg{width:200px;aspect-ratio:35/45;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 10px 26px rgba(219,39,119,0.22);background:#f1f5f9}
   .result-actions{display:flex;flex-direction:column;gap:10px}
 
   #phoneScanner{position:fixed;inset:0;background:#000;z-index:9999;display:none;flex-direction:column}
@@ -130,9 +130,9 @@
   </header>
 
   <div class="wrap">
-    <div class="hero-badge">🩷 Pink Background · 35×45mm · Auto-Download</div>
+    <div class="hero-badge">📐 35×45mm · High Quality · Auto-Download</div>
     <h1>Passport Size <span>Photo Maker</span></h1>
-    <p class="desc">Scan with your phone in a 35×45mm frame. AI removes the background, applies pink, cleans &amp; enhances the face, and downloads the exact passport-size photo on your laptop.</p>
+    <p class="desc">Scan with your phone in a 35×45mm frame. The photo is cropped to exact passport size at full quality and auto-downloads on your laptop.</p>
 
     <div class="card" id="startCard">
       <button class="big-btn" id="startPhoneBtn">📱 Scan Passport Photo from Phone</button>
@@ -142,7 +142,7 @@
       <div class="steps-info">
         <div class="step-box"><strong>1. Scan QR</strong><span>Phone opens 35×45 frame</span></div>
         <div class="step-box"><strong>2. Capture</strong><span>Align face &amp; tap shutter</span></div>
-        <div class="step-box"><strong>3. AI Ready</strong><span>Pink bg + clean face + download</span></div>
+        <div class="step-box"><strong>3. Auto Ready</strong><span>High-quality 35×45 JPG downloads</span></div>
       </div>
     </div>
 
@@ -181,7 +181,7 @@
   <div id="processing">
     <div class="spinner"></div>
     <div class="proc-title">Creating Passport Photo…</div>
-    <div class="proc-step" id="procStep">Loading AI model…</div>
+    <div class="proc-step" id="procStep">Cropping to 35×45mm…</div>
   </div>
 </div>
 
@@ -204,7 +204,7 @@
 <div id="phoneDone">
   <div class="pd-icon">✓</div>
   <div class="pd-title">Sent!</div>
-  <div class="pd-desc">Your photo was sent to the laptop. Pink background passport photo is being created and downloaded there.</div>
+  <div class="pd-desc">Your photo was sent to the laptop. Passport-size photo is being created and downloaded there.</div>
 </div>
 
 <script>
@@ -310,7 +310,7 @@ if (sessionToken) {
     $('pStatus').textContent = 'Uploading to laptop…';
 
     try {
-      const dataUrl = c.toDataURL('image/jpeg', 0.95);
+      const dataUrl = c.toDataURL('image/jpeg', 0.98);
       const res = await apiFetch('/api/upload?session=' + encodeURIComponent(sessionToken), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -347,8 +347,9 @@ else {
   let sourceImageCanvas = null;
   const SILENCE_TIMEOUT = 12000;
 
-  const OUT_W = 600, OUT_H = 771; // 35×45mm high-res
-  const PINK_BG = '#ffb6c1';
+  // High resolution exact 35:45 ratio (7:9) → 700×900 px (~508 DPI)
+  const OUT_W = 700, OUT_H = 900;
+  const JPEG_QUALITY = 0.98;
 
   function renderQR(url) {
     const qrCanvas = $('qrCanvas');
@@ -442,6 +443,7 @@ else {
     clearInterval(pollTimer); pollTimer = null;
     currentSession = null;
     buildTriggered = false;
+    sourceImageCanvas = null;
   });
 
   $('pickLocalBtn').addEventListener('click', () => {
@@ -466,7 +468,10 @@ else {
         sourceImageCanvas = document.createElement('canvas');
         sourceImageCanvas.width = img.naturalWidth || img.width;
         sourceImageCanvas.height = img.naturalHeight || img.height;
-        sourceImageCanvas.getContext('2d').drawImage(img, 0, 0);
+        const ctx = sourceImageCanvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0);
         resolve();
       };
       img.onerror = reject;
@@ -474,202 +479,66 @@ else {
     });
   }
 
-  /* ============ AI BACKGROUND REMOVAL (Transformers.js + RMBG-1.4) ============ */
-  let bgPipeline = null;
-
-  async function getBgPipeline() {
-    if (bgPipeline) return bgPipeline;
-    $('procStep').textContent = 'Loading AI model (first time ~40MB, then cached)…';
-
-    const mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');
-    const { pipeline, env } = mod;
-    env.allowLocalModels = false;
-    env.useBrowserCache = true;
-
-    bgPipeline = await pipeline('background-removal', 'briaai/RMBG-1.4', {
-      dtype: 'q8',
-      progress_callback: (p) => {
-        if (p && p.status === 'progress' && typeof p.progress === 'number') {
-          $('procStep').textContent = `Downloading AI model ${Math.round(p.progress)}%…`;
-        }
-      }
-    });
-    return bgPipeline;
-  }
-
-  async function processPassportPhoto() {
+  /* ============ PASSPORT PHOTO PROCESSING (No AI, Pure High-Quality Crop) ============ */
+  function processPassportPhoto() {
     if (!sourceImageCanvas) return;
     $('startCard').style.display = 'none';
     $('resultCard').classList.remove('show');
     $('processing').classList.add('show');
-    $('procStep').textContent = 'Cropping to 35×45…';
+    $('procStep').textContent = 'Cropping to exact 35×45mm…';
 
     try {
-      // 1. Crop to 35:45 ratio
-      const cropped = cropToRatio(sourceImageCanvas, OUT_W, OUT_H);
+      const src = sourceImageCanvas;
+      const srcW = src.width, srcH = src.height;
+      const targetRatio = 35 / 45; // 0.7777...
 
-      // 2. AI background removal
-      const pipe = await getBgPipeline();
-      $('procStep').textContent = 'AI removing background…';
+      // Center-crop to 35:45 ratio (preserve maximum resolution)
+      let cropW, cropH, sx, sy;
+      const srcRatio = srcW / srcH;
 
-      let output = await pipe(cropped.toDataURL('image/jpeg', 0.95));
-      if (Array.isArray(output)) output = output[0];
+      if (srcRatio > targetRatio) {
+        // too wide → crop width
+        cropH = srcH;
+        cropW = Math.round(srcH * targetRatio);
+        sx = Math.round((srcW - cropW) / 2);
+        sy = 0;
+      } else {
+        // too tall → crop height
+        cropW = srcW;
+        cropH = Math.round(srcW / targetRatio);
+        sx = 0;
+        sy = Math.round((srcH - cropH) / 2);
+      }
 
-      // Convert RawImage output to canvas
-      const rgbaCanvas = rawImageToCanvas(output);
-
-      // 3. Composite on pink background
-      $('procStep').textContent = 'Applying pink background…';
-      const outCanvas = document.createElement('canvas');
-      outCanvas.width = OUT_W;
-      outCanvas.height = OUT_H;
-      const ctx = outCanvas.getContext('2d');
-      ctx.fillStyle = PINK_BG;
+      const out = document.createElement('canvas');
+      out.width = OUT_W;
+      out.height = OUT_H;
+      const ctx = out.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, OUT_W, OUT_H);
-      ctx.drawImage(rgbaCanvas, 0, 0, OUT_W, OUT_H);
+      ctx.drawImage(src, sx, sy, cropW, cropH, 0, 0, OUT_W, OUT_H);
 
-      // 4. Enhance face (skip pink background pixels)
-      $('procStep').textContent = 'Cleaning & enhancing face…';
-      enhancePortrait(outCanvas);
+      // High quality JPEG (no lossy AI filters)
+      const dataUrl = out.toDataURL('image/jpeg', JPEG_QUALITY);
 
-      // 5. Show result + auto download
       $('processing').classList.remove('show');
-      const dataUrl = outCanvas.toDataURL('image/jpeg', 0.95);
       $('resultImg').src = dataUrl;
       $('resultCard').classList.add('show');
 
-      window._passportCanvas = outCanvas;
+      window._passportCanvas = out;
       window._passportDataUrl = dataUrl;
 
       const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      triggerAutoDownload(dataUrl, `Passport_PinkBG_${ts}.jpg`);
+      const filename = `Passport_35x45_${ts}.jpg`;
+      triggerAutoDownload(dataUrl, filename);
     } catch (err) {
       console.error(err);
       $('processing').classList.remove('show');
-      alert('AI background removal failed:\n' + (err.message || err) + '\n\nInternet connection required for first-time model download. Refresh and try again.');
+      alert('Processing failed: ' + (err.message || err));
       $('startCard').style.display = 'block';
     }
-  }
-
-  function cropToRatio(srcCanvas, targetW, targetH) {
-    const srcRatio = srcCanvas.width / srcCanvas.height;
-    const targetRatio = targetW / targetH;
-    let sx = 0, sy = 0, sw = srcCanvas.width, sh = srcCanvas.height;
-    if (srcRatio > targetRatio) {
-      sw = Math.round(srcCanvas.height * targetRatio);
-      sx = Math.round((srcCanvas.width - sw) / 2);
-    } else {
-      sh = Math.round(srcCanvas.width / targetRatio);
-      sy = Math.round((srcCanvas.height - sh) / 2);
-    }
-    const out = document.createElement('canvas');
-    out.width = targetW; out.height = targetH;
-    const ctx = out.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, targetW, targetH);
-    ctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, targetW, targetH);
-    return out;
-  }
-
-  function rawImageToCanvas(raw) {
-    const W = raw.width, H = raw.height;
-    const c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    const ctx = c.getContext('2d');
-    const imgData = ctx.createImageData(W, H);
-    const d = imgData.data;
-    if (raw.channels === 4) {
-      d.set(raw.data);
-    } else if (raw.channels === 3) {
-      for (let i = 0, j = 0; i < raw.data.length; i += 3, j += 4) {
-        d[j] = raw.data[i];
-        d[j + 1] = raw.data[i + 1];
-        d[j + 2] = raw.data[i + 2];
-        d[j + 3] = 255;
-      }
-    }
-    ctx.putImageData(imgData, 0, 0);
-    return c;
-  }
-
-  /* ============ FACE ENHANCEMENT ============ */
-  function isPink(r, g, b) {
-    return r > 235 && g > 155 && g < 210 && b > 170 && b < 215;
-  }
-
-  function enhancePortrait(canvas) {
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
-    const img = ctx.getImageData(0, 0, W, H);
-    const d = img.data;
-
-    // Auto contrast bounds on non-pink
-    let min = 255, max = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      if (isPink(d[i], d[i + 1], d[i + 2])) continue;
-      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      if (lum < min) min = lum;
-      if (lum > max) max = lum;
-    }
-    if (max - min < 10) { min = 0; max = 255; }
-
-    const copy = new Uint8ClampedArray(d);
-
-    // Mild blur + contrast stretch
-    for (let y = 1; y < H - 1; y++) {
-      for (let x = 1; x < W - 1; x++) {
-        const i = (y * W + x) * 4;
-        if (isPink(copy[i], copy[i + 1], copy[i + 2])) continue;
-
-        let r = 0, g = 0, b = 0;
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            const j = ((y + dy) * W + (x + dx)) * 4;
-            r += copy[j]; g += copy[j + 1]; b += copy[j + 2];
-          }
-        }
-        r /= 9; g /= 9; b /= 9;
-
-        let nr = copy[i] * 0.65 + r * 0.35;
-        let ng = copy[i + 1] * 0.65 + g * 0.35;
-        let nb = copy[i + 2] * 0.65 + b * 0.35;
-
-        const stretch = v => {
-          let out = ((v - min) / (max - min)) * 255;
-          out = Math.max(0, Math.min(255, out));
-          return Math.min(255, out * 1.04 + 4);
-        };
-
-        d[i] = stretch(nr);
-        d[i + 1] = stretch(ng);
-        d[i + 2] = stretch(nb);
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-
-    // Unsharp mask
-    try {
-      const sharp = ctx.getImageData(0, 0, W, H);
-      const sd = sharp.data;
-      const src = new Uint8ClampedArray(sd);
-      for (let y = 1; y < H - 1; y++) {
-        for (let x = 1; x < W - 1; x++) {
-          const i = (y * W + x) * 4;
-          if (isPink(sd[i], sd[i + 1], sd[i + 2])) continue;
-
-          for (let c = 0; c < 3; c++) {
-            const idx = i + c;
-            const blur = (
-              src[idx - W * 4 - 4] + src[idx - W * 4] + src[idx - W * 4 + 4] +
-              src[idx - 4] + src[idx] + src[idx + 4] +
-              src[idx + W * 4 - 4] + src[idx + W * 4] + src[idx + W * 4 + 4]
-            ) / 9;
-            sd[idx] = Math.max(0, Math.min(255, src[idx] + 0.45 * (src[idx] - blur)));
-          }
-        }
-      }
-      ctx.putImageData(sharp, 0, 0);
-    } catch (_) {}
   }
 
   function triggerAutoDownload(dataUrl, filename) {
@@ -687,13 +556,13 @@ else {
   $('downloadSingleBtn').addEventListener('click', () => {
     if (!window._passportDataUrl) return;
     const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    triggerAutoDownload(window._passportDataUrl, `Passport_PinkBG_${ts}.jpg`);
+    triggerAutoDownload(window._passportDataUrl, `Passport_35x45_${ts}.jpg`);
   });
 
   $('downloadSheetBtn').addEventListener('click', () => {
     if (!window._passportCanvas) return;
     const sheet = document.createElement('canvas');
-    sheet.width = 1200; sheet.height = 1800;
+    sheet.width = 1200; sheet.height = 1800; // 4×6 inch @300dpi
     const ctx = sheet.getContext('2d');
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1200, 1800);
 
@@ -716,7 +585,7 @@ else {
       }
     }
     const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    triggerAutoDownload(sheet.toDataURL('image/jpeg', 0.95), `Passport_Sheet_4x6_${ts}.jpg`);
+    triggerAutoDownload(sheet.toDataURL('image/jpeg', 0.98), `Passport_Sheet_4x6_${ts}.jpg`);
   });
 }
 </script>
