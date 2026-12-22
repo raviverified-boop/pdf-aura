@@ -1,4 +1,4 @@
-// server.js — zero-dependency Node.js server for Instant PDF
+// server.js — zero-dependency Node.js server for PDFAura
 // Run: node server.js
 // Open: http://localhost:8080
 
@@ -41,7 +41,9 @@ function getLanIP() {
 function sendJSON(res, code, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(code, {
-    'Content-Type': 'application/json',
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+    'Pragma': 'no-cache',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
@@ -66,7 +68,7 @@ const server = http.createServer((req, res) => {
       if (err) return sendJSON(res, 500, { error: 'QR generation failed' });
       res.writeHead(200, {
         'Content-Type': 'image/png',
-        'Cache-Control': 'no-store'
+        'Cache-Control': 'no-store, no-cache, must-revalidate'
       });
       res.end(buffer);
     });
@@ -89,7 +91,8 @@ const server = http.createServer((req, res) => {
     const token = crypto.randomBytes(8).toString('hex');
     sessions.set(token, { pages: [], createdAt: Date.now(), done: false });
 
-    const proto = (req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0];
+    const proto = (req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http'))
+                  .split(',')[0].trim();
     const host = req.headers.host || ('localhost:' + PORT);
     const isLocalhost = host.startsWith('localhost') || host.startsWith('127.');
     const baseHost = isLocalhost ? (getLanIP() + ':' + PORT) : host;
@@ -109,7 +112,7 @@ const server = http.createServer((req, res) => {
     let tooBig = false;
     req.on('data', chunk => {
       body += chunk;
-      if (body.length > 15 * 1024 * 1024) { tooBig = true; req.destroy(); }
+      if (body.length > 50 * 1024 * 1024) { tooBig = true; req.destroy(); }
     });
     req.on('end', () => {
       if (tooBig) return sendJSON(res, 413, { error: 'Payload too large' });
@@ -167,7 +170,10 @@ const server = http.createServer((req, res) => {
       return;
     }
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Cache-Control': 'no-cache'
+    });
     res.end(content);
   });
 });
@@ -181,8 +187,5 @@ setInterval(() => {
 }, 10 * 60 * 1000);
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log('\n✅ Instant PDF server running');
-  console.log('   Laptop:  http://localhost:' + PORT);
-  console.log('   Phone :  http://' + getLanIP() + ':' + PORT + '/');
-  console.log('\n   (Phone and laptop must be on the same Wi-Fi)\n');
+  console.log('\n✅ PDFAura server running on port ' + PORT);
 });
