@@ -12,8 +12,6 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg">
 
-<!-- ========== GOOGLE ADSENSE SCRIPT ==========
-     Approval ke baad ca-pub-XXXXXXXXXXXXXXXX ko apne Publisher ID se replace karo -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
 
 <script>
@@ -77,7 +75,6 @@
   a { color: var(--primary); text-decoration: none; }
   a:hover { text-decoration: underline; }
 
-  /* ===== HEADER ===== */
   .site-header {
     background: rgba(255,255,255,0.88);
     backdrop-filter: blur(12px);
@@ -104,7 +101,6 @@
   .header-nav a { color: #475569; transition: color .2s; }
   .header-nav a:hover { color: var(--primary); text-decoration: none; }
 
-  /* ===== HERO ===== */
   .hero { text-align: center; padding: 44px 20px 24px; max-width: 820px; margin: 0 auto; }
   .hero-badge {
     display: inline-flex; align-items: center; gap: 6px;
@@ -129,7 +125,6 @@
     padding: 5px 13px; border-radius: 999px; box-shadow: var(--shadow-sm);
   }
 
-  /* ===== PAGE & ADS ===== */
   .page { max-width: 1140px; margin: 0 auto; padding: 0 20px 50px; }
   .ad-wrap { max-width: 860px; margin: 20px auto 0; }
   .ad-label { font-size: 10px; letter-spacing: 2px; color: #94a3b8; text-align: center; margin-bottom: 6px; text-transform: uppercase; }
@@ -138,12 +133,10 @@
     border-radius: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
 
-  /* ===== DESKTOP 2-COLUMN ===== */
   .desktop-layout { display: flex; gap: 28px; align-items: flex-start; margin-top: 12px; }
   .desktop-left { flex: 0 0 520px; max-width: 520px; }
   .desktop-right { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
 
-  /* ===== APP CARD ===== */
   .app-card {
     width: 100%; border-radius: 24px; overflow: hidden;
     background: var(--surface); border: 1px solid var(--border);
@@ -228,7 +221,6 @@
 
   .footer { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; font-size: 11px; color: #94a3b8; }
 
-  /* ===== SCANNER ===== */
   #scanner { background: #000; }
   #video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
   .guide-frame {
@@ -291,7 +283,6 @@
   }
   .shutter-btn:active { transform: translateX(-50%) scale(0.92); }
 
-  /* ===== PROCESSING ===== */
   #processing { background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%); align-items: center; justify-content: center; }
   .proc-center { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 28px; }
   .spinner { width: 46px; height: 46px; border: 5px solid #dbeafe; border-top-color: #2563eb; border-right-color: #0ea5e9; border-radius: 50%; animation: spin .8s linear infinite; }
@@ -299,7 +290,6 @@
   .proc-title { font-size: 20px; font-weight: 800; color: var(--text); text-align: center; }
   .proc-caption { font-size: 14.5px; color: var(--muted); text-align: center; min-height: 22px; font-weight: 500; }
 
-  /* ===== TOAST / ERROR / FLASH ===== */
   .error-box { position: fixed; top: 20px; left: 20px; right: 20px; background: #dc2626; color: #fff; padding: 16px; border-radius: 12px; font-size: 13px; z-index: 2000; display: none; white-space: pre-wrap; }
   .error-box.show { display: block; }
   .error-box button { margin-top: 10px; background: #fff; color: #dc2626; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
@@ -308,7 +298,6 @@
   .flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 500; animation: flash .4s ease-out; }
   @keyframes flash { 0% { opacity: .92; } 100% { opacity: 0; } }
 
-  /* ===== SHARE / DOWNLOAD BAR ===== */
   .share-bar {
     position: fixed; left: 12px; right: 12px; bottom: 16px; background: #fff;
     border: 1px solid var(--border); border-radius: 20px; padding: 14px;
@@ -324,7 +313,6 @@
   .share-now-btn { border: none; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; font-weight: 700; padding: 10px 14px; cursor: pointer; font-size: 13px; white-space: nowrap; }
   .share-close { width: 32px; height: 32px; border: none; border-radius: 50%; background: #f1f5f9; cursor: pointer; flex-shrink: 0; }
 
-  /* ===== CONTENT SECTIONS (PDFAid style) ===== */
   .content-section h2 { font-size: 21px; font-weight: 800; margin-bottom: 14px; text-align: center; letter-spacing: -0.02em; }
   .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .feature-card {
@@ -355,14 +343,12 @@
   .faq-item[open] summary::after { content: '–'; }
   .faq-item p { font-size: 13.5px; color: var(--muted); line-height: 1.55; padding: 0 0 14px; }
 
-  /* ===== FOOTER ===== */
   .site-footer { margin-top: 44px; border-top: 1px solid var(--border); background: #fff; padding: 28px 20px 36px; text-align: center; }
   .footer-inner { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .footer-links { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
   .footer-links a { font-size: 13px; font-weight: 600; color: #475569; }
   .footer-copy { font-size: 12px; color: #94a3b8; }
 
-  /* ===== PHONE MODAL ===== */
   .phone-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: none; align-items: center; justify-content: center; z-index: 950; padding: 16px; backdrop-filter: blur(4px); }
   .phone-modal.show { display: flex; }
   .phone-modal-card { background: #fff; border-radius: 24px; padding: 26px 24px 22px; max-width: 420px; width: 100%; max-height: 92vh; overflow-y: auto; position: relative; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
@@ -411,7 +397,7 @@
   <section class="hero">
     <div class="hero-badge">✨ Free • No Signup • 100% Private</div>
     <h1>Scan &amp; Convert Documents to <span>PDF</span></h1>
-    <p>Point your camera, capture pages automatically, or send photos from your phone — PDFAura builds a clean high-quality PDF and saves it directly to your device.</p>
+    <p>Point your camera, capture pages, or send photos from your phone — PDFAura builds a clean high-quality PDF and saves it directly to your device.</p>
     <div class="trust-pills">
       <span>🔒 Files stay on your device</span>
       <span>⚡ Instant multi-page PDF</span>
@@ -421,7 +407,6 @@
 
   <div class="desktop-layout">
 
-    <!-- LEFT: APP -->
     <div class="desktop-left">
       <section class="app-section">
         <div class="app-card">
@@ -450,7 +435,7 @@
                 </div>
 
                 <button id="phoneScanBtn" class="phone-scan-btn">📱 Scan from your phone</button>
-                <div class="phone-scan-hint">Use your phone's gallery or camera — PDF auto-downloads here</div>
+                <div class="phone-scan-hint">Use your phone's gallery, camera or ID card — PDF auto-downloads here</div>
 
                 <div class="or-divider" id="phoneScanDivider">OR</div>
 
@@ -474,13 +459,12 @@
       </section>
     </div>
 
-    <!-- RIGHT: CONTENT -->
     <div class="desktop-right">
 
       <section class="content-section" id="features">
         <h2>Why people love PDFAura</h2>
         <div class="feature-grid">
-          <div class="feature-card"><h3>📱 Scan from your phone</h3><p>No webcam on laptop? Click "Scan from your phone", scan the QR, pick photos from gallery — PDF auto-downloads on your laptop.</p></div>
+          <div class="feature-card"><h3>📱 Scan from your phone</h3><p>No webcam on laptop? Click "Scan from your phone", scan the QR, pick photos or scan an ID card — PDF auto-downloads on your laptop.</p></div>
           <div class="feature-card"><h3>⚡ Instant Capture</h3><p>Align the page inside the A4 guide frame and tap the blue capture button.</p></div>
           <div class="feature-card"><h3>📚 Multi-page PDF</h3><p>Scan 1–5 pages or pick up to 10 gallery photos — all merged into one PDF.</p></div>
           <div class="feature-card"><h3>🪪 ID Card Mode</h3><p>Capture Front and Back of any ID card — placed side-by-side on one A4 page with rounded corners.</p></div>
@@ -525,7 +509,7 @@
 
       <section class="content-section" id="faq">
         <h2>Frequently asked questions</h2>
-        <details class="faq-item"><summary>How does "Scan from your phone" work?</summary><p>Click the button → scan the QR with your phone → choose photos from your gallery → tap Send. Once all photos reach your laptop, the multi-page PDF is created and downloaded automatically.</p></details>
+        <details class="faq-item"><summary>How does "Scan from your phone" work?</summary><p>Click the button → scan the QR with your phone → choose photos from gallery or scan an ID card → tap Send. Once all photos reach your laptop, the multi-page PDF is created and downloaded automatically.</p></details>
         <details class="faq-item"><summary>Is PDFAura free to use?</summary><p>Yes, it is completely free with no signup required. Ads may be shown to keep the service free.</p></details>
         <details class="faq-item"><summary>Are my documents uploaded to a server?</summary><p>Camera and gallery scans are processed 100% locally in your browser. For phone-scan, photos pass briefly through our server memory only to reach your laptop and are deleted automatically.</p></details>
       </section>
@@ -596,12 +580,12 @@
   <button class="share-close" id="shareCloseBtn">✕</button>
 </div>
 
-<!-- PHONE MODAL (No Create PDF button) -->
+<!-- PHONE MODAL -->
 <div class="phone-modal" id="phoneModal">
   <div class="phone-modal-card">
     <button class="phone-modal-close" id="phoneModalClose">✕</button>
     <h2 class="phone-modal-title">📱 Scan from your phone</h2>
-    <p class="phone-modal-desc">Scan the QR with your phone camera. Pick photos from your gallery — PDF will automatically create and download here.</p>
+    <p class="phone-modal-desc">Scan the QR with your phone camera. Pick photos from gallery or scan an ID card — PDF will automatically create and download here.</p>
     <div class="qr-wrap">
       <canvas id="qrCanvas" width="240" height="240"></canvas>
       <div class="qr-status" id="qrStatus">Creating session…</div>
@@ -746,12 +730,16 @@ async function startCamera(mode){
   else { totalPages=selectedPages; guideFrame.classList.remove('id-mode'); frameTag.textContent='A4'; }
   updatePageBadge();
   try{
-    let constraints={ video:{ facingMode:{exact:'environment'}, width:{ideal:4096}, height:{ideal:2160} }, audio:false };
+    const baseVideo = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 } };
+    let constraints = { video: Object.assign({ facingMode: { exact: 'environment' } }, baseVideo), audio: false };
     try{ stream=await navigator.mediaDevices.getUserMedia(constraints); }
     catch(_){
       const devices=await navigator.mediaDevices.enumerateDevices();
       const back=devices.find(d=>d.kind==='videoinput' && /back|rear|environment/i.test(d.label||''));
-      stream=await navigator.mediaDevices.getUserMedia(back ? {video:{deviceId:{exact:back.deviceId}}} : {video:{facingMode:'environment'}});
+      stream=await navigator.mediaDevices.getUserMedia({
+        video: Object.assign(back ? { deviceId: { exact: back.deviceId } } : { facingMode: 'environment' }, baseVideo),
+        audio: false
+      });
     }
     videoTrack=stream.getVideoTracks()[0];
     video.srcObject=stream; await video.play();
@@ -934,7 +922,7 @@ function triggerDownload(blob, filename, msg){
    ============================================================ */
 let currentSession=null, pollTimer=null, creatingPdf=false, pendingPhoneBuild=false;
 let lastPollCount=0, lastChangeTime=0, buildTriggered=false;
-const SILENCE_TIMEOUT = 12000; // fallback agar /api/done signal na aaye
+const SILENCE_TIMEOUT = 12000;
 
 function openPhoneModal(){
   if(/iPhone|iPod|Android.*Mobile|webOS/i.test(navigator.userAgent)){ showToast('Use device camera on mobile'); return; }
@@ -984,7 +972,6 @@ async function createSession(){
     const data=await res.json();
     currentSession=data.token;
 
-    // Always force same-origin HTTPS URL
     let phoneUrl = location.origin + '/phone.html?session=' + encodeURIComponent(currentSession);
     try{
       const u = new URL(data.phoneUrl);
