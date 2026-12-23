@@ -176,6 +176,15 @@
   .p-tag{position:absolute;top:10px;left:10px;background:rgba(219,39,119,0.92);color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 10px;border-radius:6px}
   .p-status{position:absolute;bottom:126px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.72);color:#fff;font-size:14px;font-weight:600;padding:10px 20px;border-radius:24px;max-width:88vw;text-align:center;z-index:10}
   .p-cancel{position:absolute;top:18px;right:18px;z-index:20;width:46px;height:46px;background:rgba(15,23,42,0.65);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:50%;font-size:19px;cursor:pointer}
+  .p-torch{
+    position:absolute;top:18px;right:76px;z-index:20;
+    min-height:44px;padding:0 14px;border-radius:24px;
+    background:rgba(15,23,42,.72);color:#fff;
+    border:1px solid rgba(255,255,255,.24);font-size:13px;font-weight:800;
+    cursor:pointer;backdrop-filter:blur(8px)
+  }
+  .p-torch.active{background:#db2777;border-color:#f9a8d4;box-shadow:0 0 18px rgba(219,39,119,.4)}
+  .p-torch:disabled{opacity:.55}
   .p-shutter{
     position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
     width:78px;height:78px;border-radius:50%;
@@ -371,6 +380,7 @@
   </div>
   <div class="p-status" id="pStatus">Align face inside frame and tap capture</div>
   <button class="p-cancel" id="pCancelBtn">✕</button>
+  <button class="p-torch" id="pTorchBtn" type="button" aria-pressed="false">⚡ Flash Off</button>
   <button class="p-shutter" id="pShutterBtn"><span class="p-shutter-inner"></span></button>
 </div>
 
@@ -464,6 +474,49 @@ function blobToDataUrl(blob) {
   });
 }
 
+/* Shared camera flashlight support (works on devices exposing the torch constraint). */
+let activeCameraTrack = null;
+let cameraTorchEnabled = false;
+async function setCameraTorch(enabled) {
+  const btn = document.getElementById('pTorchBtn');
+  const track = activeCameraTrack;
+  if (!track || !track.getCapabilities) {
+    if (btn) alert('Flashlight is not supported by this camera or browser.');
+    return;
+  }
+  const caps = track.getCapabilities();
+  if (!caps || !caps.torch) {
+    if (btn) alert('This device camera does not support in-camera flashlight control.');
+    return;
+  }
+  try {
+    await track.applyConstraints({ advanced: [{ torch: !!enabled }] });
+    cameraTorchEnabled = !!enabled;
+    if (btn) {
+      btn.classList.toggle('active', cameraTorchEnabled);
+      btn.textContent = cameraTorchEnabled ? '⚡ Flash On' : '⚡ Flash Off';
+      btn.setAttribute('aria-pressed', String(cameraTorchEnabled));
+    }
+  } catch (err) {
+    alert('Could not change flashlight. Try the rear camera or check device support.');
+  }
+}
+function resetCameraTorch() {
+  if (cameraTorchEnabled && activeCameraTrack && activeCameraTrack.applyConstraints) {
+    activeCameraTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+  }
+  cameraTorchEnabled = false;
+  activeCameraTrack = null;
+  const btn = document.getElementById('pTorchBtn');
+  if (btn) {
+    btn.classList.remove('active');
+    btn.textContent = '⚡ Flash Off';
+    btn.setAttribute('aria-pressed', 'false');
+  }
+}
+const torchButton = document.getElementById('pTorchBtn');
+if (torchButton) torchButton.addEventListener('click', () => setCameraTorch(!cameraTorchEnabled));
+
 /* ============================================================
    PHONE MODE
    ============================================================ */
@@ -524,6 +577,7 @@ if (sessionToken) {
         });
       }
       pVideoTrack = pStream.getVideoTracks()[0] || null;
+      activeCameraTrack = pVideoTrack;
       pVideo.srcObject = pStream;
       await pVideo.play();
     } catch (err) {
@@ -534,6 +588,7 @@ if (sessionToken) {
   function stopPhoneCamera() {
     if (pStream) { pStream.getTracks().forEach(t => t.stop()); pStream = null; }
     pVideoTrack = null;
+    resetCameraTorch();
     pVideo.srcObject = null;
   }
 
@@ -910,6 +965,7 @@ else {
         }
       });
       directVideo.srcObject = directMobileStream;
+      activeCameraTrack = directMobileStream.getVideoTracks()[0] || null;
       await directVideo.play();
     } catch (err) {
       stopDirectMobileCamera();
@@ -923,6 +979,7 @@ else {
       directMobileStream.getTracks().forEach(track => track.stop());
       directMobileStream = null;
     }
+    resetCameraTorch();
     if (directVideo) directVideo.srcObject = null;
   }
 
