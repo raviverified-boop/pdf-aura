@@ -660,6 +660,11 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
 }
 @media(prefers-reduced-motion:reduce){.home-inner .tool-action-btn{transition:none!important}}
 
+
+/* JPG to PDF tool card */
+.jpg-pdf-action{--tool-accent:linear-gradient(90deg,#f59e0b,#ea580c);--tool-glow:rgba(234,88,12,.08);--tool-color:#ea580c;--tool-bg:#fff7ed;--tool-border:#fed7aa;display:flex;align-items:center;justify-content:center;}
+.jpg-pdf-action .tool-action-icon{background:var(--tool-bg)!important;border-color:var(--tool-border)!important;color:var(--tool-color)!important}
+
 </style>
 </head>
 <body>
@@ -745,6 +750,11 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
   <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.5c.7-3.2 3-5 6.5-5s5.8 1.8 6.5 5"/><path d="M4 4h3M17 4h3M4 20h3M17 20h3"/></svg></span>
   <span class="tool-action-label">Passport Size Photo<small>Make ID-size photos</small></span>
 </button>
+<div class="or-divider">OR</div>
+<a href="./jpg-to-pdf.html" class="tool-action-btn jpg-pdf-action" style="text-decoration:none">
+  <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2.8h8l4 4v14.4H6z"/><path d="M14 2.8v4.4h4M8.5 12h7M8.5 15.5h7M8.5 19h4"/><path d="M3 6v15h12"/></svg></span>
+  <span class="tool-action-label">JPG to PDF<small>Instant • Original quality</small></span>
+</a>
                 <input type="file" id="galleryInput" accept="image/*" multiple style="display:none">
               </div>
             </div>
