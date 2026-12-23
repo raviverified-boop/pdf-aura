@@ -408,7 +408,7 @@
 <div id="phoneDone">
   <div class="pd-icon">✓</div>
   <div class="pd-title">Sent!</div>
-  <div class="pd-desc">Your adjusted photo was sent to the laptop. Review it there and click Download when you are ready.</div>
+  <div class="pd-desc">Your photo was sent to the laptop. Adjust and edit it on the desktop, then click Download when you are ready.</div>
 </div>
 
 <script>
@@ -691,7 +691,7 @@ if (sessionToken) {
     try {
       const dataUrl = await captureBestFrame();
       stopPhoneCamera();
-      openPhoneAdjust(dataUrl);
+      await sendOriginalPhotoToLaptop(dataUrl);
     } catch (err) {
       pCapturing = false;
       $('pStatus').textContent = 'Capture failed — tap to retry';
@@ -703,6 +703,37 @@ if (sessionToken) {
     $('phoneScanner').classList.remove('show');
     $('phoneDone').classList.add('show');
   });
+
+  /* Mobile is capture-and-send only. All framing and adjustments happen on desktop. */
+  async function sendOriginalPhotoToLaptop(dataUrl) {
+    $('pStatus').textContent = 'Sending original photo to laptop…';
+    $('paUploading').classList.add('show');
+    try {
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error('Could not read captured photo'));
+        img.src = dataUrl;
+      });
+      const res = await apiFetch('/api/upload?session=' + encodeURIComponent(sessionToken), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataUrl, width: img.naturalWidth, height: img.naturalHeight, kind: 'passport' })
+      }, 1);
+      if (!res.ok) throw new Error('Upload failed (HTTP ' + res.status + ')');
+      await apiFetch('/api/done?session=' + encodeURIComponent(sessionToken), { method: 'POST' }, 2);
+      $('paUploading').classList.remove('show');
+      $('phoneScanner').classList.remove('show');
+      $('phoneAdjust').classList.remove('show');
+      $('phoneDone').classList.add('show');
+    } catch (err) {
+      $('paUploading').classList.remove('show');
+      pCapturing = false;
+      $('pStatus').textContent = 'Send failed — tap capture to retry';
+      alert('Send failed: ' + err.message);
+      startPhoneCamera();
+    }
+  }
 
   $('paSendBtn').addEventListener('click', async () => {
     if (paSending) return;
@@ -736,7 +767,7 @@ if (sessionToken) {
     ctx.drawImage(paSourceImg, sx, sy, sw, sh, 0, 0, sw, sh);
     applyPhoneAdjustments(out);
 
-    // High-quality JPG transfer; laptop will auto-save the received result.
+    // Legacy mobile adjustment flow; kept for compatibility. The active phone flow sends the original photo.
     const finalDataUrl = out.toDataURL('image/jpeg', 0.98);
 
     $('paUploading').classList.add('show');
@@ -855,7 +886,7 @@ else {
 
   /* Receive the phone crop and open the same adjustment editor on laptop */
   function receivePhonePhoto(dataUrl) {
-    openLaptopAdjust(dataUrl, true);
+    openLaptopAdjust(dataUrl, false);
   }
 
   $('startPhoneBtn').addEventListener('click', () => {
