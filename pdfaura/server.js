@@ -1,6 +1,5 @@
-
 // server.js — PDFAura
-// Existing scanner, QR and phone upload APIs + PostgreSQL Reviews
+// Existing scanner, QR and phone upload APIs + PostgreSQL Reviews + Admin Delete
 
 const http = require('http');
 const fs = require('fs');
@@ -91,7 +90,7 @@ function sendJSON(res, code, obj) {
     'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
     'Pragma': 'no-cache',
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
   });
 
@@ -130,7 +129,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
     });
 
@@ -497,6 +496,94 @@ const server = http.createServer((req, res) => {
 
           sendJSON(res, 503, {
             error: 'Could not save review. Please try again.'
+          });
+        }
+      })();
+    });
+
+    return;
+  }
+
+  // ADMIN: Delete review securely using admin key
+  if (
+    req.method === 'POST' &&
+    pathname === '/api/admin/reviews/delete'
+  ) {
+    const suppliedKey = String(
+      req.headers['x-admin-key'] || ''
+    );
+
+    const expectedKey = String(
+      process.env.PDFAURA_ADMIN_KEY || ''
+    );
+
+    if (!expectedKey) {
+      return sendJSON(res, 503, {
+        error: 'Admin key is not configured on the server'
+      });
+    }
+
+    const supplied = Buffer.from(suppliedKey);
+    const expected = Buffer.from(expectedKey);
+
+    if (
+      supplied.length !== expected.length ||
+      !crypto.timingSafeEqual(supplied, expected)
+    ) {
+      return sendJSON(res, 401, {
+        error: 'Unauthorized'
+      });
+    }
+
+    let body = '';
+
+    req.on('data', chunk => {
+      body += chunk.toString();
+
+      if (body.length > 2000) {
+        sendJSON(res, 413, {
+          error: 'Request too large'
+        });
+
+        req.destroy();
+      }
+    });
+
+    req.on('end', () => {
+      (async () => {
+        try {
+          const data = JSON.parse(body || '{}');
+          const id = Number(data.id);
+
+          if (!Number.isSafeInteger(id) || id < 1) {
+            return sendJSON(res, 400, {
+              error: 'A valid review ID is required'
+            });
+          }
+
+          await ensureReviewsTable();
+
+          const result = await pool.query(
+            'DELETE FROM tool_reviews WHERE id = $1 RETURNING id',
+            [id]
+          );
+
+          if (!result.rowCount) {
+            return sendJSON(res, 404, {
+              error: 'Review not found'
+            });
+          }
+
+          return sendJSON(res, 200, {
+            ok: true,
+            deleted_id: id
+          });
+
+        } catch (error) {
+          console.error('Admin review delete:', error.message);
+
+          return sendJSON(res, 400, {
+            error: 'Could not delete review'
           });
         }
       })();
