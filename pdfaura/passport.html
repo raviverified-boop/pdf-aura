@@ -128,6 +128,15 @@
   .photo-adjust-control output{color:#db2777;font-variant-numeric:tabular-nums}
   .photo-adjust-control input{width:100%;accent-color:#db2777;cursor:pointer}
   .photo-adjust-note{font-size:10.5px;color:#64748b;line-height:1.4;margin-top:11px}
+  .bg-remove-panel{margin:14px auto;padding:14px;background:#fff;border:1px solid var(--border);border-radius:15px;text-align:left}
+  .bg-remove-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .bg-remove-row .big-btn{width:auto;flex:1;min-width:170px;height:46px;margin:0;font-size:13px}
+  .bg-remove-panel select{height:42px;min-width:145px;flex:1;border:1px solid #f9a8d4;border-radius:10px;padding:0 10px;color:#9d174d;background:#fff;font-weight:700}
+  .bg-remove-status{font-size:11px;color:#64748b;margin-top:8px;line-height:1.45}
+  .sheet-panel{margin-top:14px;padding:14px;background:#fff7fb;border:1px solid var(--border);border-radius:16px;text-align:left}
+  .sheet-panel label{display:block;font-size:13px;font-weight:800;color:#9d174d;margin-bottom:8px}
+  .sheet-panel select{width:100%;height:48px;border:1px solid #f9a8d4;border-radius:11px;padding:0 12px;background:#fff;color:#831843;font-weight:700}
+  .sheet-help{font-size:11px;color:#64748b;margin-top:7px;line-height:1.4}
   @media(max-width:420px){.photo-adjust-grid{grid-template-columns:1fr;gap:9px}.photo-adjust-panel{padding:13px}}
   .adjust-actions{display:flex;gap:10px}
   .adjust-actions .big-btn{height:50px;margin-bottom:0;font-size:15px;flex:1}
@@ -264,6 +273,288 @@
     .steps-info{grid-template-columns:1fr}
     .adjust-viewport{width:240px;height:308px}
   }
+
+  /* Desktop passport editor: large fixed preview + independently scrollable controls */
+  @media (min-width: 900px) {
+    .wrap { max-width: 1440px; }
+    #adjustCard {
+      width: min(100% - 48px, 1320px);
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(380px, .88fr);
+      grid-template-areas:
+        "heading heading"
+        "preview controls";
+      align-items: start;
+      column-gap: clamp(28px, 4vw, 64px);
+      row-gap: 18px;
+    }
+    #adjustCard > h2 {
+      grid-area: heading;
+      margin: 0 !important;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #fce7f3;
+    }
+    #adjustCard > .adjust-viewport {
+      grid-area: preview;
+      position: sticky;
+      top: 112px;
+      align-self: start;
+      width: min(100%, 440px);
+      height: auto;
+      aspect-ratio: 35 / 45;
+      margin: 0 auto;
+      border-radius: 20px;
+    }
+    #adjustCard > .adjust-controls {
+      grid-area: controls;
+      width: 100%;
+      max-width: none;
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+      padding: 0 8px 16px 0;
+      margin: 0;
+      position: sticky;
+      top: 96px;
+    }
+    #adjustCard .photo-adjust-panel { margin-top: 14px; }
+    #adjustCard .adjust-actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      padding: 12px 0 8px;
+      background: rgba(255,255,255,.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid #fce7f3;
+    }
+    #adjustCard #cancelAdjustBtn { margin-bottom: 4px; }
+  }
+
+  /* Full-screen desktop photo editor: isolated workspace after selecting an image */
+  @media (min-width: 900px) {
+    body.editor-open { overflow: hidden; }
+    #adjustCard.show {
+      position: fixed !important;
+      inset: 76px 0 0 !important;
+      z-index: 800 !important;
+      width: 100vw !important;
+      height: calc(100dvh - 76px) !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 22px clamp(22px, 3vw, 52px) 18px !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: linear-gradient(135deg,#fff 0%,#fff7fb 100%) !important;
+      display: grid !important;
+      grid-template-columns: minmax(0,1.12fr) minmax(390px,.88fr) !important;
+      grid-template-rows: auto minmax(0,1fr) !important;
+      grid-template-areas: "heading heading" "preview controls" !important;
+      gap: 16px clamp(24px,4vw,60px) !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+    }
+    #adjustCard.show > h2 { grid-area: heading !important; margin:0 !important; padding:0 0 14px !important; border-bottom:1px solid #fce7f3; }
+    #adjustCard.show > .adjust-viewport {
+      grid-area: preview !important;
+      position: relative !important;
+      top:auto !important;
+      align-self:center !important;
+      justify-self:center !important;
+      width: min(100%,  min(48vw, 560px)) !important;
+      height:auto !important;
+      aspect-ratio:35 / 45 !important;
+      max-height:calc(100% - 8px) !important;
+      margin:0 !important;
+      flex:none !important;
+    }
+    #adjustCard.show > .adjust-controls {
+      grid-area: controls !important;
+      position:relative !important;
+      top:auto !important;
+      align-self:stretch !important;
+      width:100% !important;
+      max-width:none !important;
+      max-height:none !important;
+      height:100% !important;
+      min-height:0 !important;
+      overflow-y:auto !important;
+      overflow-x:hidden !important;
+      overscroll-behavior:contain !important;
+      scrollbar-gutter:stable !important;
+      padding:0 10px 88px 0 !important;
+      margin:0 !important;
+      box-sizing:border-box !important;
+    }
+    #adjustCard.show .zoom-row { margin:0 0 16px !important; }
+    #adjustCard.show .photo-adjust-panel { margin:0 0 14px !important; }
+    #adjustCard.show .bg-remove-panel { margin:0 0 14px !important; }
+    #adjustCard.show .adjust-actions {
+      position:sticky !important;
+      bottom:0 !important;
+      z-index:10 !important;
+      display:flex !important;
+      gap:12px !important;
+      padding:14px 0 10px !important;
+      margin-top:10px !important;
+      background:rgba(255,255,255,.97) !important;
+      backdrop-filter:blur(12px) !important;
+      border-top:1px solid #fce7f3 !important;
+    }
+    #adjustCard.show .adjust-actions .big-btn { min-width:0 !important; }
+    #adjustCard.show #cancelAdjustBtn { margin:0 0 8px !important; }
+  }
+  @media (max-width:899px) {
+    #adjustCard.show { position:relative; }
+  }
+
+
+  /* Final responsive editor sizing: keep the complete 35x45 frame visible */
+  @media (min-width: 900px) {
+    #adjustCard.show {
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 0.92fr) !important;
+      grid-template-rows: 44px minmax(0, 1fr) !important;
+      gap: 14px clamp(22px, 3vw, 44px) !important;
+      padding: 16px clamp(20px, 3vw, 44px) 14px !important;
+    }
+    #adjustCard.show > .adjust-viewport {
+      width: min(100%, 360px, calc((100dvh - 190px) * 0.77778)) !important;
+      max-height: calc(100dvh - 190px) !important;
+      aspect-ratio: 35 / 45 !important;
+      height: auto !important;
+      align-self: center !important;
+    }
+    #adjustCard.show > .adjust-controls {
+      height: 100% !important;
+      max-height: 100% !important;
+      padding: 0 10px 8px 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+    }
+    #adjustCard.show .adjust-actions {
+      position: sticky !important;
+      bottom: 0 !important;
+      display: grid !important;
+      grid-template-columns: minmax(110px, .72fr) minmax(0, 1.5fr) !important;
+      gap: 10px !important;
+      flex: 0 0 auto !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      padding: 12px 0 10px !important;
+      margin: 10px 0 0 !important;
+      background: rgba(255,255,255,.98) !important;
+      border-top: 1px solid #fce7f3 !important;
+      z-index: 30 !important;
+    }
+    #adjustCard.show .adjust-actions .big-btn {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 50px !important;
+      margin: 0 !important;
+      white-space: normal !important;
+      font-size: 13px !important;
+    }
+    #adjustCard.show #cancelAdjustBtn {
+      flex: 0 0 auto !important;
+      width: 100% !important;
+      margin: 10px 0 8px !important;
+    }
+  }
+
+  @media (max-width: 899px) {
+    body.editor-open { overflow: hidden !important; }
+    #adjustCard.show {
+      position: fixed !important;
+      inset: 72px 0 0 !important;
+      z-index: 800 !important;
+      width: 100% !important;
+      height: calc(100dvh - 72px) !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 10px 14px 86px !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 10px !important;
+      overflow: hidden !important;
+      border-radius: 0 !important;
+    }
+    #adjustCard.show > h2 {
+      flex: 0 0 auto !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 0 8px !important;
+      font-size: 16px !important;
+    }
+    #adjustCard.show > .adjust-viewport {
+      flex: 0 0 auto !important;
+      width: min(42vw, 190px, calc((100dvh - 330px) * .77778)) !important;
+      min-width: 112px !important;
+      max-width: 190px !important;
+      height: auto !important;
+      aspect-ratio: 35 / 45 !important;
+      margin: 0 auto !important;
+    }
+    #adjustCard.show > .adjust-controls {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      max-width: 560px !important;
+      max-height: none !important;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      padding: 0 2px 12px !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+    }
+    #adjustCard.show .photo-adjust-panel { margin: 8px 0 !important; padding: 12px !important; }
+    #adjustCard.show .bg-remove-panel { margin: 8px 0 !important; padding: 12px !important; }
+    #adjustCard.show .adjust-actions {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      z-index: 1200 !important;
+      display: grid !important;
+      grid-template-columns: minmax(100px, .72fr) minmax(0, 1.5fr) !important;
+      gap: 9px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      padding: 9px 12px calc(9px + env(safe-area-inset-bottom)) !important;
+      margin: 0 !important;
+      background: rgba(255,255,255,.98) !important;
+      border-top: 1px solid #fbcfe8 !important;
+      box-shadow: 0 -6px 20px rgba(219,39,119,.12) !important;
+    }
+    #adjustCard.show .adjust-actions .big-btn {
+      display: flex !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 48px !important;
+      margin: 0 !important;
+      padding: 0 6px !important;
+      font-size: 12px !important;
+      line-height: 1.15 !important;
+      white-space: normal !important;
+      text-align: center !important;
+    }
+    #adjustCard.show #cancelAdjustBtn {
+      display: block !important;
+      width: 100% !important;
+      height: 40px !important;
+      margin: 8px 0 0 !important;
+      font-size: 12px !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -279,7 +570,7 @@
   <div class="wrap">
     <div class="hero-badge">📐 35×45mm · High-Quality JPG</div>
     <h1>Passport Size <span>Photo Maker</span></h1>
-    <p class="desc">Scan with your phone in a 35×45mm frame, adjust the crop on phone, and the high-quality passport-size JPG downloads on your laptop.</p>
+    <p class="desc">Send a photo from your phone, adjust it on the laptop preview, then create and download your passport photo or print sheet.</p>
 
     <div class="card" id="startCard">
       <button class="big-btn mobile-camera-btn" id="mobileCameraBtn" type="button">📷 Use Camera</button>
@@ -292,7 +583,7 @@
       <div class="steps-info">
         <div class="step-box"><strong>1. Scan QR</strong><span>Phone opens 35×45 frame</span></div>
         <div class="step-box"><strong>2. Adjust on Phone</strong><span>Drag &amp; zoom to center face</span></div>
-        <div class="step-box"><strong>3. High-Quality JPG</strong><span>Original crop quality retained</span></div>
+        <div class="step-box"><strong>3. Adjust &amp; Create</strong><span>Preview, edit, download or print on laptop</span></div>
       </div>
     </div>
 
@@ -324,6 +615,20 @@
           </div>
           <div class="photo-adjust-note">Face Smooth uses subtle skin-tone smoothing. Keep it low for a natural result.</div>
         </div>
+        <div class="bg-remove-panel">
+          <div style="font-size:14px;font-weight:800;color:#9d174d;margin-bottom:9px">✂️ AI Background Remover</div>
+          <div class="bg-remove-row">
+            <button class="big-btn secondary" id="removeBgBtn" type="button">✨ Remove Background</button>
+            <select id="bgColorSelect" aria-label="Background colour">
+              <option value="#ffffff">White Background</option>
+              <option value="#dbeafe">Light Blue</option>
+              <option value="#fce7f3">Light Pink</option>
+              <option value="#e5e7eb">Light Grey</option>
+              <option value="transparent">Transparent</option>
+            </select>
+          </div>
+          <div class="bg-remove-status" id="bgRemoveStatus">AI processing runs in your browser. First use downloads the AI model and may take some time.</div>
+        </div>
         <div class="adjust-actions">
           <button class="big-btn secondary" id="resetAdjustBtn">↺ Reset</button>
           <button class="big-btn green" id="doneAdjustBtn">✓ Done — Create Photo</button>
@@ -339,7 +644,20 @@
       </div>
       <div class="result-actions">
         <button class="big-btn green" id="downloadSingleBtn">⬇️ Download Passport Photo (JPG · High Quality)</button>
-        <button class="big-btn secondary" id="downloadSheetBtn">🖨️ Download 4×6 JPG Print Sheet (6 Copies)</button>
+        <div class="sheet-panel">
+          <label for="sheetPreset">🖨️ Passport Photo Print Sheet — Cyber Cafe Sizes</label>
+          <select id="sheetPreset">
+            <option value="4x6_6">4×6 inch — 6 Photos (35×45 mm standard)</option>
+            <option value="4x6_12">4×6 inch — 12 Photos (25×35 mm small)</option>
+            <option value="4x4_4">4×4 inch — 4 Photos (35×45 mm)</option>
+            <option value="A4_8">A4 — 8 Photos (35×45 mm)</option>
+            <option value="A4_12">A4 — 12 Photos (35×45 mm)</option>
+            <option value="A4_16">A4 — 16 Photos (30×40 mm)</option>
+            <option value="A4_24">A4 — 24 Photos (25×35 mm)</option>
+          </select>
+          <div class="sheet-help" id="sheetPresetHelp">4×6 inch photo paper · 6 standard passport photos · 300 DPI layout.</div>
+        </div>
+        <button class="big-btn secondary" id="downloadSheetBtn">⬇️ Download Selected Print Sheet</button>
         <button class="big-btn secondary" id="scanAgainBtn" style="height:46px;font-size:14px">🔄 Scan Another Photo</button>
       </div>
     </div>
@@ -921,7 +1239,12 @@ else {
 
   /* Receive the phone crop and open the same adjustment editor on laptop */
   function receivePhonePhoto(dataUrl) {
-    openLaptopAdjust(dataUrl, true);
+    // Phone transfer only loads the photo into the laptop editor. Never auto-create or auto-download.
+    openLaptopAdjust(dataUrl, false);
+    setTimeout(() => {
+      const editor = $('adjustCard');
+      if (editor) editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 180);
   }
 
   $('startPhoneBtn').addEventListener('click', () => {
@@ -1127,12 +1450,14 @@ else {
   }
 
   function showAdjustCard() {
+    document.body.classList.add('editor-open');
     $('startCard').style.display = 'none';
     $('resultCard').classList.remove('show');
     $('adjustCard').classList.add('show');
   }
   function hideAdjustCard() {
     $('adjustCard').classList.remove('show');
+    document.body.classList.remove('editor-open');
   }
 
   function openLaptopAdjust(dataUrl, autoFinish = false) {
@@ -1159,6 +1484,7 @@ else {
     adjustState = { Nw, Nh, K, rw, rh, vw, vh, Tx: 0, Ty: 0, S: 1 };
 
     adjustImg.src = adjustSourceImg.src;
+    updateBackgroundPreview();
     adjustStage.style.width = rw + 'px';
     adjustStage.style.height = rh + 'px';
     zoomSlider.value = 1;
@@ -1270,6 +1596,79 @@ else {
     buildFromLaptopAdjust();
   });
 
+  let backgroundRemoved = false;
+
+  function updateBackgroundPreview() {
+    const viewport = $('adjustViewport');
+    if (!viewport) return;
+    const selected = $('bgColorSelect')?.value || '#ffffff';
+    // The viewport itself becomes the live background behind the transparent PNG.
+    viewport.style.background = selected === 'transparent'
+      ? 'repeating-conic-gradient(#e5e7eb 0% 25%, #ffffff 0% 50%) 50% / 18px 18px'
+      : selected;
+    viewport.style.backgroundColor = selected === 'transparent' ? '#ffffff' : selected;
+  }
+
+  $('bgColorSelect').addEventListener('change', updateBackgroundPreview);
+
+  $('removeBgBtn').addEventListener('click', async () => {
+    if (!adjustSourceImg) return;
+    const btn = $('removeBgBtn');
+    const status = $('bgRemoveStatus');
+    btn.disabled = true; btn.textContent = '⏳ Processing…';
+    status.textContent = 'High-quality AI model load ho raha hai. Pehli baar model download hone mein samay lag sakta hai…';
+    try {
+      const module = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
+      // Pass the original image as a Blob; this avoids fetching a blob:null URL.
+      const sourceBlob = await new Promise((resolve, reject) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = adjustSourceImg.naturalWidth;
+        canvas.height = adjustSourceImg.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(adjustSourceImg, 0, 0);
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not prepare source image')), 'image/png');
+      });
+      // v1.7.0 exposes removeBackground as a named export (and some builds
+      // also expose a default export). Support either export shape safely.
+      const removeBackground = module.removeBackground || module.default;
+      if (typeof removeBackground !== 'function') {
+        throw new Error('AI library API load nahi hui. Page refresh karke dobara try karein.');
+      }
+      const transparentBlob = await removeBackground(sourceBlob, {
+        // Full-precision ISNet model prioritizes edge quality over download size.
+        model: 'isnet',
+        device: 'cpu',
+        output: { format: 'image/png', quality: 1, type: 'foreground' },
+        progress: (key, current, total) => {
+          if (total > 0) status.textContent = `AI model download: ${Math.round(current / total * 100)}%`;
+        }
+      });
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Could not read processed image'));
+        reader.readAsDataURL(transparentBlob);
+      });
+      const replacement = new Image();
+      await new Promise((resolve, reject) => {
+        replacement.onload = resolve;
+        replacement.onerror = () => reject(new Error('Processed image could not be opened'));
+        replacement.src = dataUrl;
+      });
+      adjustSourceImg = replacement;
+      backgroundRemoved = true;
+      setupLaptopAdjust();
+      updateBackgroundPreview();
+      status.textContent = '✓ Background removed. Ab colour choose karte hi preview turant badlega.';
+      btn.textContent = '✓ Background Removed';
+      btn.disabled = false;
+    } catch (err) {
+      console.error('Background removal failed:', err);
+      status.textContent = `Background removal fail hua: ${err.message || 'Internet/CDN issue'}. Dobara try karein.`;
+      btn.textContent = '↻ Try Again'; btn.disabled = false;
+    }
+  });
+
   /* 1:1 pixel copy of crop — zero scaling, zero re-encoding */
   function buildFromLaptopAdjust() {
     const { Nw, Nh, K, rw, rh, vw, vh, Tx, Ty, S } = adjustState;
@@ -1287,22 +1686,30 @@ else {
     const out = document.createElement('canvas');
     out.width = sw;
     out.height = sh;
-    const ctx = out.getContext('2d', { alpha: false });
+    const chosenBg = $('bgColorSelect') ? $('bgColorSelect').value : '#ffffff';
+    const ctx = out.getContext('2d', { alpha: chosenBg === 'transparent' });
     ctx.imageSmoothingEnabled = false;
+    if (chosenBg !== 'transparent') { ctx.fillStyle = chosenBg; ctx.fillRect(0, 0, sw, sh); }
     ctx.drawImage(adjustSourceImg, sx, sy, sw, sh, 0, 0, sw, sh);
     applyPhotoAdjustments(out);
 
-    const dataUrl = out.toDataURL('image/jpeg', 0.98);
+    const isTransparent = chosenBg === 'transparent';
+    const dataUrl = isTransparent ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', 0.98);
 
     hideAdjustCard();
     $('resultImg').src = dataUrl;
     $('resultCard').classList.add('show');
 
+    // After creating, move directly to the result/download/print section.
+    setTimeout(() => {
+      $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+
     window._passportCanvas = out;
     window._passportDataUrl = dataUrl;
 
     const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    triggerAutoDownload(dataUrl, `Passport_35x45_${ts}.jpg`);
+    triggerAutoDownload(dataUrl, `Passport_35x45_${ts}.${isTransparent ? 'png' : 'jpg'}`);
 
     adjustState = null;
     adjustSourceImg = null;
@@ -1314,42 +1721,63 @@ else {
     triggerAutoDownload(window._passportDataUrl, `Passport_35x45_${ts}.jpg`);
   });
 
-  /* ===== 4×6 PRINT SHEET — high-quality JPG with black borders ===== */
+  /* ===== PRINT SHEET PRESETS — 4×6, 4×4 and A4 cyber-cafe layouts ===== */
+  const sheetPresets = {
+    '4x6_6':  { w:1200, h:1800, cols:2, rows:3, photoW:413, photoH:531, size:'35×45 mm', label:'4x6_6' },
+    '4x6_12': { w:1200, h:1800, cols:3, rows:4, photoW:295, photoH:413, size:'25×35 mm', label:'4x6_12' },
+    '4x4_4':  { w:1200, h:1200, cols:2, rows:2, photoW:413, photoH:531, size:'35×45 mm', label:'4x4_4' },
+    'A4_8':   { w:2480, h:3508, cols:2, rows:4, photoW:413, photoH:531, size:'35×45 mm', label:'A4_8' },
+    'A4_12':  { w:2480, h:3508, cols:3, rows:4, photoW:413, photoH:531, size:'35×45 mm', label:'A4_12' },
+    'A4_16':  { w:2480, h:3508, cols:4, rows:4, photoW:354, photoH:472, size:'30×40 mm', label:'A4_16' },
+    'A4_24':  { w:2480, h:3508, cols:4, rows:6, photoW:295, photoH:413, size:'25×35 mm', label:'A4_24' }
+  };
+  const presetHelp = {
+    '4x6_6':'4×6 inch photo paper · 6 standard 35×45 mm passport photos · 300 DPI.',
+    '4x6_12':'4×6 inch photo paper · 12 compact 25×35 mm photos · 300 DPI.',
+    '4x4_4':'4×4 inch square paper · 4 standard-size portrait slots · 300 DPI.',
+    'A4_8':'A4 paper · 8 standard 35×45 mm passport photos · 300 DPI.',
+    'A4_12':'A4 paper · 12 standard 35×45 mm passport photos · 300 DPI.',
+    'A4_16':'A4 paper · 16 compact 30×40 mm photos · 300 DPI.',
+    'A4_24':'A4 paper · 24 small 25×35 mm photos · 300 DPI.'
+  };
+  $('sheetPreset').addEventListener('change', () => {
+    $('sheetPresetHelp').textContent = presetHelp[$('sheetPreset').value] || '';
+  });
   $('downloadSheetBtn').addEventListener('click', () => {
     if (!window._passportCanvas) return;
+    const key = $('sheetPreset').value;
+    const preset = sheetPresets[key] || sheetPresets['4x6_6'];
     const sheet = document.createElement('canvas');
-    sheet.width = 1200; sheet.height = 1800; // 4×6 inch @300dpi
+    sheet.width = preset.w; sheet.height = preset.h;
     const ctx = sheet.getContext('2d');
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1200, 1800);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-
-    const cols = 2, rows = 3;
-    const marginX = 40, marginY = 40, gap = 28;
-    const cellW = (1200 - marginX * 2 - gap * (cols - 1)) / cols;
-    const cellH = (1800 - marginY * 2 - gap * (rows - 1)) / rows;
-    const ratio = 35 / 45;
-    let pw2 = cellW, ph2 = pw2 / ratio;
-    if (ph2 > cellH) { ph2 = cellH; pw2 = ph2 * ratio; }
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const x = marginX + c * (cellW + gap) + (cellW - pw2) / 2;
-        const y = marginY + r * (cellH + gap) + (cellH - ph2) / 2;
-
-        ctx.drawImage(window._passportCanvas, x, y, pw2, ph2);
-
-        // Black stroke so every photo is clearly separated
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(x, y, pw2, ph2);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, sheet.width, sheet.height);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    const margin = Math.round(Math.min(sheet.width, sheet.height) * 0.025);
+    const gap = Math.round(Math.min(sheet.width, sheet.height) * 0.012);
+    const totalW = preset.cols*preset.photoW + (preset.cols-1)*gap;
+    const totalH = preset.rows*preset.photoH + (preset.rows-1)*gap;
+    const startX = Math.round((sheet.width-totalW)/2);
+    const startY = Math.round((sheet.height-totalH)/2);
+    if (startX < 0 || startY < 0) { alert('Selected layout does not fit this paper size.'); return; }
+    for (let r=0; r<preset.rows; r++) {
+      for (let c=0; c<preset.cols; c++) {
+        const x = startX + c*(preset.photoW+gap);
+        const y = startY + r*(preset.photoH+gap);
+        ctx.drawImage(window._passportCanvas, x, y, preset.photoW, preset.photoH);
+        ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(2, Math.round(sheet.width/1200*2));
+        ctx.strokeRect(x, y, preset.photoW, preset.photoH);
       }
     }
     const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    triggerAutoDownload(sheet.toDataURL('image/jpeg', 0.98), `Passport_Sheet_4x6_${ts}.jpg`);
+    triggerAutoDownload(sheet.toDataURL('image/jpeg', 0.98), `Passport_Print_${key}_${ts}.jpg`);
   });
 
   $('scanAgainBtn').addEventListener('click', () => {
+    backgroundRemoved = false;
+    $('removeBgBtn').disabled = false; $('removeBgBtn').textContent = '✨ Remove Background';
+    $('bgRemoveStatus').textContent = 'AI processing runs in your browser. First use downloads the AI model and may take some time.';
+    $('bgColorSelect').value = '#ffffff';
+    updateBackgroundPreview();
     $('resultCard').classList.remove('show');
     $('startCard').style.display = 'block';
     $('phoneModal').classList.remove('show');
