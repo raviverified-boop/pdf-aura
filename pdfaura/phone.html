@@ -142,7 +142,7 @@
   }
   .passport-guide-frame {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: min(70vw, 280px, calc(34vh * 35 / 45));
+    width: min(82vw, 360px, calc(58vh * 35 / 45));
     aspect-ratio: 35 / 45;
     border: 3px solid #ec4899; border-radius: 8px;
     box-shadow: 0 0 0 9999px rgba(0,0,0,.62);
@@ -158,6 +158,12 @@
     color: #fff; background: rgba(15,23,42,.75); padding: 10px 16px;
     border-radius: 22px; font-size: 13px; text-align: center; width: max-content;
     max-width: 88vw;
+  }
+  .passport-switch {
+    position: absolute; top: 18px; left: 18px; z-index: 3;
+    min-height: 46px; padding: 0 15px; border: 1px solid rgba(255,255,255,.2);
+    border-radius: 24px; color: #fff; background: rgba(15,23,42,.7);
+    font-size: 14px; font-weight: 700;
   }
   .passport-cancel {
     position: absolute; top: 18px; right: 18px; z-index: 3;
@@ -225,6 +231,7 @@
   <div class="passport-guide-frame"></div>
   <div class="passport-guide-label">PASSPORT PHOTO · 35 × 45 mm</div>
   <div class="passport-camera-hint" id="passportHint">Keep your face inside the frame and look straight</div>
+  <button class="passport-switch" id="passportSwitch" type="button">↔ Switch Camera</button>
   <button class="passport-cancel" id="passportCancel" aria-label="Close camera">✕</button>
   <button class="passport-shutter" id="passportShutter" aria-label="Capture passport photo"></button>
 </div>
@@ -518,47 +525,59 @@ async function uploadIdCardPDF(){
 
 
 /* ============================================================
-   PASSPORT SIZE CAMERA — sends original frame to laptop editor
+   PASSPORT SIZE CAMERA — one portrait photo, editor only
    ============================================================ */
 let passportStream = null;
+let passportFacing = 'user';
 const passportVideo = $('passportVideo');
 const passportScanner = $('passportScanner');
 
 $('passportCameraBtn').addEventListener('click', startPassportCamera);
 $('passportCancel').addEventListener('click', stopPassportCamera);
 $('passportShutter').addEventListener('click', capturePassportPhoto);
+$('passportSwitch').addEventListener('click', switchPassportCamera);
 
 async function startPassportCamera(){
   if(!session){ alert('Session missing — please scan the laptop QR code again.'); return; }
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    alert('Camera is not supported in this browser. Please use HTTPS and allow camera access.');
+    alert('Camera is not supported. Please use HTTPS and allow camera access.');
     return;
   }
+  passportFacing = 'user';
   passportScanner.classList.add('show');
+  await openPassportCamera();
+}
+
+async function openPassportCamera(){
+  if(passportStream) passportStream.getTracks().forEach(t=>t.stop());
+  passportStream = null;
   try{
-    try {
-      passportStream = await navigator.mediaDevices.getUserMedia({
-        video:{ facingMode:{ideal:'user'}, width:{ideal:1920}, height:{ideal:1080} },
-        audio:false
-      });
-    } catch(firstError) {
-      passportStream = await navigator.mediaDevices.getUserMedia({
-        video:{ facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080} },
-        audio:false
-      });
-    }
+    passportStream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:{ideal:passportFacing}, width:{ideal:1920}, height:{ideal:1080} },
+      audio:false
+    });
     passportVideo.srcObject = passportStream;
     await passportVideo.play();
+    $('passportHint').textContent = passportFacing === 'user'
+      ? 'Front camera · Keep your face inside the frame'
+      : 'Back camera · Keep your face inside the frame';
   }catch(err){
     stopPassportCamera();
     alert('Camera error: '+err.message+'. Please allow camera permission and use HTTPS.');
   }
 }
 
+async function switchPassportCamera(){
+  if(!passportScanner.classList.contains('show')) return;
+  passportFacing = passportFacing === 'user' ? 'environment' : 'user';
+  await openPassportCamera();
+}
+
 function stopPassportCamera(){
   passportScanner.classList.remove('show');
   if(passportStream){ passportStream.getTracks().forEach(t=>t.stop()); passportStream=null; }
   passportVideo.srcObject=null;
+  $('passportShutter').disabled=false;
 }
 
 function capturePassportCanvas(){
@@ -567,27 +586,26 @@ function capturePassportCanvas(){
   const frame=document.querySelector('.passport-guide-frame').getBoundingClientRect();
   const vr=video.getBoundingClientRect();
   const vw=video.videoWidth, vh=video.videoHeight;
-  // object-fit: cover mapping from source video to the visible viewport
   const scale=Math.max(vr.width/vw, vr.height/vh);
   const renderedW=vw*scale, renderedH=vh*scale;
   const offsetX=vr.left+(vr.width-renderedW)/2;
   const offsetY=vr.top+(vr.height-renderedH)/2;
-  const sx=Math.max(0,(frame.left-offsetX)/scale);
-  const sy=Math.max(0,(frame.top-offsetY)/scale);
-  const sw=Math.min(vw-sx,frame.width/scale);
-  const sh=Math.min(vh-sy,frame.height/scale);
-  const outW=Math.max(1,Math.round(sw)), outH=Math.max(1,Math.round(sh));
+  let sx=(frame.left-offsetX)/scale, sy=(frame.top-offsetY)/scale;
+  let sw=frame.width/scale, sh=frame.height/scale;
+  sx=Math.max(0,Math.min(vw-1,sx)); sy=Math.max(0,Math.min(vh-1,sy));
+  sw=Math.max(1,Math.min(vw-sx,sw)); sh=Math.max(1,Math.min(vh-sy,sh));
   const canvas=document.createElement('canvas');
-  canvas.width=outW; canvas.height=outH;
-  canvas.getContext('2d').drawImage(video,sx,sy,sw,sh,0,0,outW,outH);
+  canvas.width=Math.round(sw); canvas.height=Math.round(sh);
+  canvas.getContext('2d').drawImage(video,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
   return canvas;
 }
 
 async function capturePassportPhoto(){
+  if(!session) return;
   try{
     const canvas=capturePassportCanvas();
     const dataUrl=canvas.toDataURL('image/jpeg',0.98);
-    $('passportHint').textContent='Sending original-quality photo to laptop…';
+    $('passportHint').textContent='Sending photo to laptop editor…';
     $('passportShutter').disabled=true;
     const res=await apiFetch('/api/upload?session='+encodeURIComponent(session),{
       method:'POST',
@@ -595,19 +613,18 @@ async function capturePassportPhoto(){
       body:JSON.stringify({image:dataUrl,width:canvas.width,height:canvas.height,kind:'passport'})
     });
     if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
-    const doneRes=await apiFetch('/api/done?session='+encodeURIComponent(session),{method:'POST'});
-    if(!doneRes.ok) throw new Error('Could not finish upload');
+
+    // Do NOT call /api/done: that flag is used by the auto-PDF flow.
     stopPassportCamera();
     $('cardPick').classList.add('hidden');
     $('cardDone').classList.remove('hidden');
-    $('cardDone').querySelector('h1').textContent='Photo Sent!';
-    $('cardDone').querySelector('.desc').textContent='Your passport photo has been sent to the laptop. It should appear in the Passport Editor. Adjust it there, then click Create Photo manually to generate or download it.';
+    $('cardDone').querySelector('h1').textContent='Passport Photo Sent!';
+    $('cardDone').querySelector('.desc').textContent='Photo sent to your laptop. Edit it in Passport Editor, then press Create Photo yourself. No PDF is created or downloaded automatically.';
   }catch(err){
     $('passportHint').textContent='Could not send photo: '+err.message;
     $('passportShutter').disabled=false;
   }
 }
-
 
 function fileToCanvas(file){
   return new Promise((resolve,reject)=>{
