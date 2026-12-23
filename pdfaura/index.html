@@ -1,1867 +1,1264 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Passport Size Photo Maker — PDFAura</title>
-<meta name="theme-color" content="#db2777">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Free Online PDF Scanner, ID Card &amp; Passport Photo Maker | PDFAura</title>
+<meta name="description" content="Use PDFAura free online PDF scanner to scan documents, create multi-page PDFs, scan ID cards and make passport-size photos. No signup required.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://pdfaura.in/">
+<meta name="author" content="PDFAura">
+<meta name="application-name" content="PDFAura">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PDFAura">
+<meta property="og:title" content="Free Online PDF Scanner, ID Card &amp; Passport Photo Maker | PDFAura">
+<meta property="og:description" content="Scan documents, create PDFs, scan ID cards and make passport-size photos online for free with PDFAura.">
+<meta property="og:url" content="https://pdfaura.in/">
+<meta property="og:image" content="https://pdfaura.in/favicon.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Free Online PDF Tools | PDFAura">
+<meta name="twitter:description" content="Free online PDF scanner, ID card scanner and passport photo maker. No signup required.">
+<meta name="twitter:image" content="https://pdfaura.in/favicon.png">
+<meta name="theme-color" content="#ec4899">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://pdfaura.in/#organization",
+      "name": "PDFAura",
+      "url": "https://pdfaura.in/",
+      "logo": {"@type": "ImageObject", "url": "https://pdfaura.in/favicon.png", "width": 512, "height": 512}
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://pdfaura.in/#website",
+      "url": "https://pdfaura.in/",
+      "name": "PDFAura",
+      "publisher": {"@id": "https://pdfaura.in/#organization"},
+      "inLanguage": "en-IN"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "PDFAura Online PDF Tools",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "url": "https://pdfaura.in/",
+      "image": "https://pdfaura.in/favicon.png",
+      "description": "Free browser-based document scanner, PDF creator, ID card scanner and passport-size photo maker.",
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}
+    }
+  ]
+}
+</script>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
+<script>
+  (function loadJsPDF(tries){
+    tries = tries || 0;
+    if (window.jspdf && window.jspdf.jsPDF) return;
+    var urls = [
+      'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+      'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js',
+      'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+    ];
+    if (tries >= urls.length) return;
+    var s = document.createElement('script');
+    s.src = urls[tries];
+    s.onerror = function(){ loadJsPDF(tries + 1); };
+    document.head.appendChild(s);
+  })();
+</script>
+
+<script>
+  (function loadQR(tries){
+    tries = tries || 0;
+    if (window.QRCode) return;
+    var urls = [
+      'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js',
+      'https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js'
+    ];
+    if (tries >= urls.length) return;
+    var s = document.createElement('script');
+    s.src = urls[tries];
+    s.onload = function(){ if (!window.QRCode) loadQR(tries + 1); };
+    s.onerror = function(){ loadQR(tries + 1); };
+    document.head.appendChild(s);
+  })();
+</script>
 
 <style>
-  :root{
-    --bg:#fdf2f8; --surface:#fff; --text:#0f172a; --muted:#64748b;
-    --border:#fbcfe8; --primary:#db2777; --green:#10b981;
-    --shadow:0 12px 32px rgba(219,39,119,0.14);
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #0ea5e9;
+    --purple: #7c3aed;
+    --green: #10b981;
+    --shadow-sm: 0 1px 3px rgba(15,23,42,0.06);
+    --shadow: 0 12px 32px -6px rgba(15,23,42,0.10), 0 4px 12px -2px rgba(15,23,42,0.05);
   }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{
-    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
-    background:linear-gradient(180deg,#fff 0%,#fdf2f8 100%);
-    min-height:100vh;color:var(--text);overflow-x:hidden;
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+    overflow-x: hidden;
   }
-  a{color:var(--primary);text-decoration:none}
-  a:hover{text-decoration:underline}
+  body.scan-active { overflow: hidden; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
 
-  .site-header{background:rgba(255,255,255,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
-  .header-inner{max-width:1060px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--text);text-decoration:none}
-  .brand-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#db2777,#f472b6);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;box-shadow:0 4px 12px rgba(219,39,119,0.3)}
-  .back-link{font-size:13.5px;font-weight:700;color:#64748b}
-
-  .wrap{max-width:860px;margin:0 auto;padding:34px 18px 70px;text-align:center}
-  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:#fce7f3;color:var(--primary);border:1px solid #f9a8d4;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:14px}
-  h1{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-0.03em;margin-bottom:10px}
-  h1 span{background:linear-gradient(135deg,#db2777,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  p.desc{font-size:15px;color:var(--muted);max-width:580px;margin:0 auto 24px;line-height:1.6}
-
-  .card{background:#fff;border:1px solid var(--border);border-radius:24px;padding:28px 24px;box-shadow:var(--shadow);max-width:520px;margin:0 auto}
-  .big-btn{
-    width:100%;height:58px;border:none;border-radius:16px;
-    background:linear-gradient(135deg,#db2777,#f472b6);
-    color:#fff;font-size:17px;font-weight:700;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;gap:10px;
-    box-shadow:0 10px 24px rgba(219,39,119,0.35);margin-bottom:12px;
+  .site-header {
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
   }
-  .big-btn:active{transform:scale(.98)}
-  .big-btn.secondary{background:#fff;color:var(--primary);border:2px solid var(--primary);box-shadow:none}
-  .big-btn.green{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 10px 24px rgba(16,185,129,0.3)}
-  .mobile-camera-btn{display:none}
-  .mobile-camera-hint{display:none;font-size:11.5px;color:#64748b;margin:-3px 0 12px;line-height:1.4}
-  @media(max-width:640px){.mobile-camera-btn{display:flex}.mobile-camera-hint{display:block}}
-
-  .steps-info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;text-align:center}
-  .step-box{background:#fdf2f8;border:1px solid var(--border);border-radius:14px;padding:12px 8px}
-  .step-box strong{display:block;font-size:13px;color:var(--primary);margin-bottom:3px}
-  .step-box span{font-size:11.5px;color:#64748b;line-height:1.4}
-
-  .phone-modal{position:fixed;inset:0;background:rgba(15,23,42,0.78);display:none;align-items:center;justify-content:center;z-index:950;padding:16px;backdrop-filter:blur(4px)}
-  .phone-modal.show{display:flex}
-  .phone-modal-card{background:#fff;border-radius:24px;padding:26px 24px 22px;max-width:420px;width:100%;max-height:92vh;overflow-y:auto;position:relative;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.35)}
-  .phone-modal-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border:none;border-radius:50%;background:#f1f5f9;cursor:pointer;font-size:15px}
-  .phone-modal-title{font-size:19px;font-weight:800;margin-bottom:6px}
-  .phone-modal-desc{font-size:13.5px;color:var(--muted);margin-bottom:18px;line-height:1.55}
-  .qr-wrap{position:relative;width:250px;height:250px;margin:0 auto 16px;background:#fff;border:2px solid var(--border);border-radius:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  #qrCanvas{max-width:100%;max-height:100%;display:block}
-  .qr-status{position:absolute;bottom:8px;left:8px;right:8px;background:rgba(15,23,42,0.86);color:#fff;font-size:11.5px;padding:6px 10px;border-radius:8px;font-weight:600}
-  .phone-url-row{background:#fdf2f8;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:14px;text-align:left;font-size:12px}
-  .phone-url-row code{display:block;background:#fff;border:1px solid var(--border);padding:8px 10px;margin-top:6px;border-radius:6px;font-size:11px;word-break:break-all;user-select:all}
-
-  #processing{position:fixed;inset:0;background:linear-gradient(180deg,#fff,#fdf2f8);z-index:900;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;text-align:center}
-  #processing.show{display:flex}
-  .spinner{width:48px;height:48px;border:5px solid #fbcfe8;border-top-color:#db2777;border-right-color:#f472b6;border-radius:50%;animation:spin .8s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .proc-title{font-size:20px;font-weight:800}
-  .proc-step{font-size:14px;color:#64748b;min-height:22px;font-weight:500}
-
-  #resultCard{display:none;margin-top:22px;background:#fff;border:1px solid var(--border);border-radius:24px;padding:24px;box-shadow:var(--shadow);max-width:520px;margin-left:auto;margin-right:auto}
-  #resultCard.show{display:block}
-  .result-preview-box{display:flex;justify-content:center;margin-bottom:16px}
-  #resultImg{width:200px;aspect-ratio:35/45;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 10px 26px rgba(219,39,119,0.22);background:#f1f5f9;image-rendering:auto}
-  .result-actions{display:flex;flex-direction:column;gap:10px}
-
-  #adjustCard{display:none;margin-top:22px}
-  #adjustCard.show{display:block}
-  .adjust-viewport{
-    position:relative;width:280px;height:360px;
-    margin:0 auto 16px;background:#0f172a;border-radius:16px;overflow:hidden;
-    touch-action:none;box-shadow:0 12px 32px rgba(15,23,42,0.25);
-    cursor:grab;user-select:none;
+  .header-inner {
+    max-width: 1140px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
   }
-  .adjust-viewport:active{cursor:grabbing}
-  .adjust-stage{position:absolute;left:0;top:0;transform-origin:center center;will-change:transform,left,top}
-  .adjust-stage img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
-  .adjust-grid{
-    position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .12s ease;
-    background:
-      linear-gradient(to right, transparent 33.15%, rgba(255,255,255,0.62) 33.15%, rgba(255,255,255,0.62) 33.55%, transparent 33.55%, transparent 66.45%, rgba(255,255,255,0.62) 66.45%, rgba(255,255,255,0.62) 66.85%, transparent 66.85%),
-      linear-gradient(to bottom, transparent 33.15%, rgba(255,255,255,0.62) 33.15%, rgba(255,255,255,0.62) 33.55%, transparent 33.55%, transparent 66.45%, rgba(255,255,255,0.62) 66.45%, rgba(255,255,255,0.62) 66.85%, transparent 66.85%);
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 19px; color: var(--text);
   }
-  .adjust-viewport.is-dragging .adjust-grid{opacity:1}
-  .adjust-viewport.is-dragging .adjust-face-guide{opacity:.9}
-  .adjust-viewport.is-dragging::after{
-    content:"＋";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    color:#fff;font-size:28px;font-weight:300;text-shadow:0 1px 5px #000;
-    pointer-events:none;opacity:.95
+  .brand-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #fff;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.3);
   }
-  .adjust-face-guide{
-    position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);
-    width:56%;height:52%;border:2px dashed rgba(244,114,182,0.95);
-    border-radius:50% 50% 46% 46% / 55% 55% 45% 45%;
-    pointer-events:none;opacity:0;transition:opacity .12s ease;
+  .header-nav { display: flex; gap: 24px; font-size: 14px; font-weight: 600; }
+  .header-nav a { color: #475569; transition: color .2s; }
+  .header-nav a:hover { color: var(--primary); text-decoration: none; }
+
+  .hero { text-align: center; padding: 44px 20px 24px; max-width: 820px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #eff6ff; color: var(--primary);
+    border: 1px solid #bfdbfe;
+    padding: 5px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; margin-bottom: 16px;
   }
-  .adjust-hint{
-    position:absolute;bottom:10px;left:10px;right:10px;
-    background:rgba(15,23,42,0.72);color:#fff;font-size:11.5px;
-    padding:6px 10px;border-radius:8px;text-align:center;font-weight:600;
-    pointer-events:none;
+  .hero h1 {
+    font-size: clamp(28px, 4.5vw, 44px); font-weight: 800;
+    letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 14px;
   }
-  .adjust-controls{max-width:340px;margin:0 auto 12px}
-  .zoom-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-  .zoom-row label{font-size:12px;font-weight:700;color:#64748b;white-space:nowrap}
-  .zoom-slider{flex:1;accent-color:#db2777}
-  .photo-adjust-panel{margin:18px auto 14px;padding:16px;background:#fff7fb;border:1px solid var(--border);border-radius:16px;text-align:left}
-  .photo-adjust-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-  .photo-adjust-heading strong{font-size:14px;color:#9d174d}
-  .photo-adjust-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
-  .photo-adjust-control{min-width:0}
-  .photo-adjust-control label{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:5px}
-  .photo-adjust-control output{color:#db2777;font-variant-numeric:tabular-nums}
-  .photo-adjust-control input{width:100%;accent-color:#db2777;cursor:pointer}
-  .photo-adjust-note{font-size:10.5px;color:#64748b;line-height:1.4;margin-top:11px}
-  .bg-remove-panel{margin:14px auto;padding:14px;background:#fff;border:1px solid var(--border);border-radius:15px;text-align:left}
-  .bg-remove-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .bg-remove-row .big-btn{width:auto;flex:1;min-width:170px;height:46px;margin:0;font-size:13px}
-  .bg-remove-panel select{height:42px;min-width:145px;flex:1;border:1px solid #f9a8d4;border-radius:10px;padding:0 10px;color:#9d174d;background:#fff;font-weight:700}
-  .bg-remove-status{font-size:11px;color:#64748b;margin-top:8px;line-height:1.45}
-  .sheet-panel{margin-top:14px;padding:14px;background:#fff7fb;border:1px solid var(--border);border-radius:16px;text-align:left}
-  .sheet-panel label{display:block;font-size:13px;font-weight:800;color:#9d174d;margin-bottom:8px}
-  .sheet-panel select{width:100%;height:48px;border:1px solid #f9a8d4;border-radius:11px;padding:0 12px;background:#fff;color:#831843;font-weight:700}
-  .sheet-help{font-size:11px;color:#64748b;margin-top:7px;line-height:1.4}
-  @media(max-width:420px){.photo-adjust-grid{grid-template-columns:1fr;gap:9px}.photo-adjust-panel{padding:13px}}
-  .adjust-actions{display:flex;gap:10px}
-  .adjust-actions .big-btn{height:50px;margin-bottom:0;font-size:15px;flex:1}
-  .adjust-actions .big-btn.secondary{flex:0 0 auto;padding:0 16px;min-width:96px}
-  @media(max-width:640px){
-    #adjustCard{padding-bottom:118px}
-    #adjustCard .adjust-viewport{width:min(78vw,280px);height:auto;aspect-ratio:35/45}
-    #adjustCard .adjust-actions{
-      position:fixed;left:0;right:0;bottom:0;z-index:120;
-      width:100%;max-width:none;box-sizing:border-box;
-      display:grid;grid-template-columns:minmax(0, 0.78fr) minmax(0, 1.22fr);
-      gap:10px;
-      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-      background:rgba(255,255,255,.98);backdrop-filter:blur(12px);
-      border-top:1px solid #fbcfe8;box-shadow:0 -8px 24px rgba(219,39,119,.12);
-    }
-    #adjustCard .adjust-actions .big-btn{
-      display:flex;width:100%;min-width:0;max-width:100%;height:54px;
-      box-sizing:border-box;margin:0;padding:0 8px;
-      font-size:13px;line-height:1.15;white-space:normal;
-      overflow-wrap:anywhere;text-align:center;
-    }
-    #adjustCard .adjust-actions .big-btn.secondary{
-      min-width:0;flex:initial;padding:0 8px
-    }
-    #adjustCard .adjust-actions #doneAdjustBtn{font-size:13px}
-    #adjustCard .adjust-controls{padding-bottom:8px}
+  .hero h1 span {
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p { font-size: 16.5px; color: var(--muted); max-width: 600px; margin: 0 auto 20px; }
+  .trust-pills { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .trust-pills span {
+    font-size: 12px; font-weight: 600; color: #334155;
+    background: #fff; border: 1px solid var(--border);
+    padding: 5px 13px; border-radius: 999px; box-shadow: var(--shadow-sm);
   }
 
-  #phoneScanner{position:fixed;inset:0;background:#000;z-index:9999;display:none;flex-direction:column}
-  #phoneScanner.show{display:flex}
-  #pVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-  .p-guide-frame{
-    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-    width:min(88vw, calc(78vh * 35 / 45), 460px);
-    aspect-ratio:35 / 45;
-    border:3px solid #f472b6;border-radius:14px;
-    box-shadow:0 0 0 9999px rgba(0,0,0,0.65);
-    pointer-events:none;
-  }
-  .p-corner{position:absolute;width:34px;height:34px;border:4px solid #fff;pointer-events:none}
-  .p-corner.tl{top:-6px;left:-6px;border-right:none;border-bottom:none;border-radius:10px 0 0 0}
-  .p-corner.tr{top:-6px;right:-6px;border-left:none;border-bottom:none;border-radius:0 10px 0 0}
-  .p-corner.bl{bottom:-6px;left:-6px;border-right:none;border-top:none;border-radius:0 0 0 10px}
-  .p-corner.br{bottom:-6px;right:-6px;border-left:none;border-top:none;border-radius:0 0 10px 0}
-  .p-tag{position:absolute;top:10px;left:10px;background:rgba(219,39,119,0.92);color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 10px;border-radius:6px}
-  .p-status{position:absolute;bottom:126px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.72);color:#fff;font-size:14px;font-weight:600;padding:10px 20px;border-radius:24px;max-width:88vw;text-align:center;z-index:10}
-  .p-cancel{position:absolute;top:18px;right:18px;z-index:20;width:46px;height:46px;background:rgba(15,23,42,0.65);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:50%;font-size:19px;cursor:pointer}
-  .p-switch{
-    position:absolute;top:18px;left:18px;z-index:20;min-height:46px;
-    padding:0 14px;border-radius:24px;background:rgba(15,23,42,.72);
-    color:#fff;border:1px solid rgba(255,255,255,.24);
-    font-size:13px;font-weight:800;cursor:pointer;backdrop-filter:blur(8px)
-  }
-  .p-switch:disabled{opacity:.55;cursor:wait}
-  .p-torch{
-    position:absolute;top:18px;right:76px;z-index:20;
-    min-height:44px;padding:0 14px;border-radius:24px;
-    background:rgba(15,23,42,.72);color:#fff;
-    border:1px solid rgba(255,255,255,.24);font-size:13px;font-weight:800;
-    cursor:pointer;backdrop-filter:blur(8px)
-  }
-  .p-torch.active{background:#db2777;border-color:#f9a8d4;box-shadow:0 0 18px rgba(219,39,119,.4)}
-  .p-torch:disabled{opacity:.55}
-  .p-shutter{
-    position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
-    width:78px;height:78px;border-radius:50%;
-    background:rgba(255,255,255,0.94);border:4px solid rgba(255,255,255,0.45);
-    box-shadow:0 6px 24px rgba(0,0,0,0.5);z-index:25;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .p-shutter-inner{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#db2777,#f472b6);border:3px solid #fff}
-  .p-shutter:active{transform:translateX(-50%) scale(0.92)}
-  .p-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9998;animation:pflash .35s ease-out}
-  @keyframes pflash{0%{opacity:.9}100%{opacity:0}}
-
-  #phoneAdjust{
-    position:fixed;inset:0;background:#0f172a;z-index:10001;
-    display:none;flex-direction:column;align-items:center;justify-content:flex-start;
-    padding:16px 16px 22px;color:#fff;text-align:center;overflow-y:auto;
-  }
-  #phoneAdjust.show{display:flex}
-  .pa-title{font-size:18px;font-weight:800;margin-bottom:4px}
-  .pa-sub{font-size:12.5px;color:#94a3b8;margin-bottom:14px}
-  .pa-viewport{
-    position:relative;width:min(78vw,300px);aspect-ratio:35 / 45;
-    background:#1e293b;border-radius:16px;overflow:hidden;
-    touch-action:none;box-shadow:0 12px 32px rgba(0,0,0,0.5);
-    user-select:none;margin-bottom:14px;
-  }
-  .pa-stage{position:absolute;left:0;top:0;transform-origin:center center;will-change:transform,left,top}
-  .pa-stage img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
-  .pa-grid{
-    position:absolute;inset:0;pointer-events:none;
-    background:
-      linear-gradient(to right, transparent 33.33%, rgba(255,255,255,0.3) 33.33%, rgba(255,255,255,0.3) 33.66%, transparent 33.66%, transparent 66.66%, rgba(255,255,255,0.3) 66.66%, rgba(255,255,255,0.3) 67%, transparent 67%),
-      linear-gradient(to bottom, transparent 33.33%, rgba(255,255,255,0.3) 33.33%, rgba(255,255,255,0.3) 33.66%, transparent 33.66%, transparent 66.66%, rgba(255,255,255,0.3) 66.66%, rgba(255,255,255,0.3) 67%, transparent 67%);
-  }
-  .pa-face-guide{
-    position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);
-    width:56%;height:52%;border:2px dashed rgba(244,114,182,0.95);
-    border-radius:50% 50% 46% 46% / 55% 55% 45% 45%;
-    pointer-events:none;opacity:0;transition:opacity .12s ease;
-  }
-  .pa-viewport.is-dragging .pa-grid{opacity:1}
-  .pa-grid{opacity:0;transition:opacity .12s ease}
-  .pa-viewport.is-dragging .pa-face-guide{opacity:.9}
-  .pa-viewport.is-dragging::after{
-    content:"＋";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    color:#fff;font-size:28px;font-weight:300;text-shadow:0 1px 5px #000;pointer-events:none
-  }
-  .pa-zoom-row{display:flex;align-items:center;gap:10px;width:min(92vw,360px);margin-bottom:12px}
-  .pa-zoom-row label{font-size:12px;font-weight:700;color:#cbd5e1}
-  .pa-zoom-slider{flex:1;accent-color:#f472b6}
-  .pa-adjust-panel{width:min(92vw,390px);background:#1e293b;border:1px solid #475569;border-radius:15px;padding:13px;margin:0 auto 14px;text-align:left}
-  .pa-adjust-title{font-size:14px;font-weight:800;color:#f9a8d4;margin-bottom:10px}
-  .pa-adjust-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 13px}
-  .pa-adjust-control label{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;color:#e2e8f0;margin-bottom:4px}
-  .pa-adjust-control output{color:#f9a8d4}
-  .pa-adjust-control input{width:100%;accent-color:#f472b6}
-  .pa-actions{display:flex;gap:10px;width:min(92vw,390px);flex-shrink:0}
-  @media(max-width:380px){.pa-adjust-grid{grid-template-columns:1fr}}
-  .pa-btn{
-    flex:1;height:52px;border:none;border-radius:14px;
-    font-size:15px;font-weight:700;cursor:pointer;
-  }
-  .pa-btn.retake{background:rgba(255,255,255,0.12);color:#fff;border:1.5px solid rgba(255,255,255,0.25)}
-  .pa-btn.send{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 8px 20px rgba(16,185,129,0.35)}
-  .pa-btn:active{transform:scale(.97)}
-  .pa-btn:disabled{opacity:0.5;cursor:not-allowed}
-  .pa-uploading{position:fixed;inset:0;background:rgba(15,23,42,0.88);z-index:10002;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-weight:600}
-  .pa-uploading.show{display:flex}
-
-  #phoneDone{position:fixed;inset:0;background:linear-gradient(180deg,#fff,#fdf2f8);z-index:10000;display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center}
-  #phoneDone.show{display:flex}
-  .pd-icon{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:16px;box-shadow:0 12px 28px rgba(16,185,129,0.35)}
-  .pd-title{font-size:22px;font-weight:800;margin-bottom:8px}
-  .pd-desc{font-size:14px;color:#64748b;max-width:300px;line-height:1.55}
-
-  @media(max-width:640px){
-    .steps-info{grid-template-columns:1fr}
-    .adjust-viewport{width:240px;height:308px}
+  .page { max-width: 1140px; margin: 0 auto; padding: 0 20px 50px; }
+  .ad-wrap { max-width: 860px; margin: 20px auto 0; }
+  .ad-label { font-size: 10px; letter-spacing: 2px; color: #94a3b8; text-align: center; margin-bottom: 6px; text-transform: uppercase; }
+  .ad-slot {
+    min-height: 90px; background: #f1f5f9; border: 1px dashed #cbd5e1;
+    border-radius: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
 
-  /* Desktop passport editor: large fixed preview + independently scrollable controls */
-  @media (min-width: 900px) {
-    .wrap { max-width: 1440px; }
-    #adjustCard {
-      width: min(100% - 48px, 1320px);
-      max-width: 1320px;
-      margin: 24px auto;
-      padding: 28px 32px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.12fr) minmax(380px, .88fr);
-      grid-template-areas:
-        "heading heading"
-        "preview controls";
-      align-items: start;
-      column-gap: clamp(28px, 4vw, 64px);
-      row-gap: 18px;
-    }
-    #adjustCard > h2 {
-      grid-area: heading;
-      margin: 0 !important;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #fce7f3;
-    }
-    #adjustCard > .adjust-viewport {
-      grid-area: preview;
-      position: sticky;
-      top: 112px;
-      align-self: start;
-      width: min(100%, 440px);
-      height: auto;
-      aspect-ratio: 35 / 45;
-      margin: 0 auto;
-      border-radius: 20px;
-    }
-    #adjustCard > .adjust-controls {
-      grid-area: controls;
-      width: 100%;
-      max-width: none;
-      max-height: calc(100vh - 150px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-gutter: stable;
-      padding: 0 8px 16px 0;
-      margin: 0;
-      position: sticky;
-      top: 96px;
-    }
-    #adjustCard .photo-adjust-panel { margin-top: 14px; }
-    #adjustCard .adjust-actions {
-      position: sticky;
-      bottom: 0;
-      z-index: 5;
-      padding: 12px 0 8px;
-      background: rgba(255,255,255,.97);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid #fce7f3;
-    }
-    #adjustCard #cancelAdjustBtn { margin-bottom: 4px; }
+  .desktop-layout { display: flex; gap: 28px; align-items: flex-start; margin-top: 12px; }
+  .desktop-left { flex: 0 0 520px; max-width: 520px; }
+  .desktop-right { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+
+  .app-card {
+    width: 100%; border-radius: 24px; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; }
+  #scanner.screen, #processing.screen { position: fixed; inset: 0; z-index: 800; }
+
+  #home { position: relative; min-height: 540px; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); }
+  .home-content { flex: 1; display: flex; flex-direction: column; padding: 24px 24px 54px; }
+  .home-inner { margin: auto 0; display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .app-icon {
+    width: 60px; height: 60px; border-radius: 18px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin-bottom: 10px; box-shadow: 0 10px 24px rgba(37,99,235,0.3);
+  }
+  .title { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+  .subtitle { font-size: 12.5px; color: var(--muted); text-align: center; margin-bottom: 14px; }
+
+  .trust-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+  .trust-row span {
+    font-size: 11px; font-weight: 700; color: #475569;
+    background: #f1f5f9; border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 20px;
   }
 
-  /* Full-screen desktop photo editor: isolated workspace after selecting an image */
-  @media (min-width: 900px) {
-    body.editor-open { overflow: hidden; }
-    #adjustCard.show {
-      position: fixed !important;
-      inset: 76px 0 0 !important;
-      z-index: 800 !important;
-      width: 100vw !important;
-      height: calc(100dvh - 76px) !important;
-      max-width: none !important;
-      margin: 0 !important;
-      padding: 22px clamp(22px, 3vw, 52px) 18px !important;
-      border: 0 !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      background: linear-gradient(135deg,#fff 0%,#fff7fb 100%) !important;
-      display: grid !important;
-      grid-template-columns: minmax(0,1.12fr) minmax(390px,.88fr) !important;
-      grid-template-rows: auto minmax(0,1fr) !important;
-      grid-template-areas: "heading heading" "preview controls" !important;
-      gap: 16px clamp(24px,4vw,60px) !important;
-      overflow: hidden !important;
-      box-sizing: border-box !important;
-    }
-    #adjustCard.show > h2 { grid-area: heading !important; margin:0 !important; padding:0 0 14px !important; border-bottom:1px solid #fce7f3; }
-    #adjustCard.show > .adjust-viewport {
-      grid-area: preview !important;
-      position: relative !important;
-      top:auto !important;
-      align-self:center !important;
-      justify-self:center !important;
-      width: min(100%,  min(48vw, 560px)) !important;
-      height:auto !important;
-      aspect-ratio:35 / 45 !important;
-      max-height:calc(100% - 8px) !important;
-      margin:0 !important;
-      flex:none !important;
-    }
-    #adjustCard.show > .adjust-controls {
-      grid-area: controls !important;
-      position:relative !important;
-      top:auto !important;
-      align-self:stretch !important;
-      width:100% !important;
-      max-width:none !important;
-      max-height:none !important;
-      height:100% !important;
-      min-height:0 !important;
-      overflow-y:auto !important;
-      overflow-x:hidden !important;
-      overscroll-behavior:contain !important;
-      scrollbar-gutter:stable !important;
-      padding:0 10px 88px 0 !important;
-      margin:0 !important;
-      box-sizing:border-box !important;
-    }
-    #adjustCard.show .zoom-row { margin:0 0 16px !important; }
-    #adjustCard.show .photo-adjust-panel { margin:0 0 14px !important; }
-    #adjustCard.show .bg-remove-panel { margin:0 0 14px !important; }
-    #adjustCard.show .adjust-actions {
-      position:sticky !important;
-      bottom:0 !important;
-      z-index:10 !important;
-      display:flex !important;
-      gap:12px !important;
-      padding:14px 0 10px !important;
-      margin-top:10px !important;
-      background:rgba(255,255,255,.97) !important;
-      backdrop-filter:blur(12px) !important;
-      border-top:1px solid #fce7f3 !important;
-    }
-    #adjustCard.show .adjust-actions .big-btn { min-width:0 !important; }
-    #adjustCard.show #cancelAdjustBtn { margin:0 0 8px !important; }
+  .page-card {
+    width: 100%; max-width: 380px; background: #f8fafc;
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px 16px 14px; margin-bottom: 14px;
   }
-  @media (max-width:899px) {
-    #adjustCard.show { position:relative; }
+  .page-label { font-size: 12px; color: #475569; font-weight: 700; text-align: center; margin-bottom: 8px; }
+  .page-row { display: flex; gap: 8px; justify-content: center; }
+  .page-num {
+    flex: 1; max-width: 54px; height: 42px; border-radius: 11px;
+    border: 1.5px solid #cbd5e1; background: #fff; color: #334155;
+    font-size: 16px; font-weight: 700; cursor: pointer; transition: all .15s;
+  }
+  .page-num.selected {
+    background: var(--primary); border-color: var(--primary); color: #fff;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.35);
   }
 
+  .scan-btn {
+    width: 100%; max-width: 350px; height: 54px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37,99,235,0.32);
+    transition: transform .15s;
+  }
+  .scan-btn:active { transform: scale(.98); }
+  .privacy-note { font-size: 11px; color: #94a3b8; margin-top: 7px; text-align: center; }
 
-  /* Final responsive editor sizing: keep the complete 35x45 frame visible */
-  @media (min-width: 900px) {
-    #adjustCard.show {
-      grid-template-columns: minmax(0, 1fr) minmax(360px, 0.92fr) !important;
-      grid-template-rows: 44px minmax(0, 1fr) !important;
-      gap: 14px clamp(22px, 3vw, 44px) !important;
-      padding: 16px clamp(20px, 3vw, 44px) 14px !important;
-    }
-    #adjustCard.show > .adjust-viewport {
-      width: min(100%, 360px, calc((100dvh - 190px) * 0.77778)) !important;
-      max-height: calc(100dvh - 190px) !important;
-      aspect-ratio: 35 / 45 !important;
-      height: auto !important;
-      align-self: center !important;
-    }
-    #adjustCard.show > .adjust-controls {
-      height: 100% !important;
-      max-height: 100% !important;
-      padding: 0 10px 8px 0 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      overflow-y: auto !important;
-      min-height: 0 !important;
-    }
-    #adjustCard.show .adjust-actions {
-      position: sticky !important;
-      bottom: 0 !important;
-      display: grid !important;
-      grid-template-columns: minmax(110px, .72fr) minmax(0, 1.5fr) !important;
-      gap: 10px !important;
-      flex: 0 0 auto !important;
-      width: 100% !important;
-      box-sizing: border-box !important;
-      padding: 12px 0 10px !important;
-      margin: 10px 0 0 !important;
-      background: rgba(255,255,255,.98) !important;
-      border-top: 1px solid #fce7f3 !important;
-      z-index: 30 !important;
-    }
-    #adjustCard.show .adjust-actions .big-btn {
-      width: 100% !important;
-      min-width: 0 !important;
-      height: 50px !important;
-      margin: 0 !important;
-      white-space: normal !important;
-      font-size: 13px !important;
-    }
-    #adjustCard.show #cancelAdjustBtn {
-      flex: 0 0 auto !important;
-      width: 100% !important;
-      margin: 10px 0 8px !important;
-    }
+  .or-divider {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; max-width: 300px; margin: 10px 0;
+    color: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  }
+  .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .phone-scan-btn {
+    width: 100%; max-width: 350px; height: 54px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #7c3aed, #9333ea);
+    color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 8px 20px rgba(124,58,237,0.3);
+  }
+  .phone-scan-hint { font-size: 11px; color: var(--purple); margin-top: 6px; text-align: center; font-weight: 600; }
+
+  .gallery-btn, .id-btn, .install-btn {
+    width: 100%; max-width: 350px; height: 50px; border-radius: 14px;
+    background: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .gallery-btn { border: 1.5px solid #2563eb; color: #2563eb; }
+  .gallery-btn:active { background: #eff6ff; }
+  .id-btn { border: 1.5px solid #7c3aed; color: #7c3aed; }
+  .id-btn:active { background: #f5f3ff; }
+  .install-btn { border: 1.5px solid #10b981; color: #10b981; }
+
+  .footer { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; font-size: 11px; color: #94a3b8; }
+
+  #scanner { background: #000; }
+  #video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+  .guide-frame {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: min(92vw, calc(78vh * 210 / 297), 660px); aspect-ratio: 210 / 297;
+    border: 3px solid #3b82f6; border-radius: 12px;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,0.62); pointer-events: none;
+  }
+  .guide-frame.id-mode {
+    width: min(90vw, calc(56vh * 85.6 / 53.98), 600px); aspect-ratio: 85.6 / 53.98;
+    border-color: #a855f7; border-radius: 12px;
+  }
+  .corner { position: absolute; width: 40px; height: 40px; pointer-events: none; overflow: visible; }
+  .corner.tl { top: -6px; left: -6px; } .corner.tr { top: -6px; right: -6px; }
+  .corner.bl { bottom: -6px; left: -6px; } .corner.br { bottom: -6px; right: -6px; }
+  .corner-bg { fill: none; stroke: #000; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .corner-fg { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+  .frame-tag {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(37,99,235,0.92); color: #fff;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 6px;
+  }
+  .guide-frame.id-mode .frame-tag { background: rgba(124,58,237,0.95); }
+  .page-badge {
+    position: absolute; top: 78px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.82); color: #fff; padding: 8px 18px;
+    border-radius: 20px; font-size: 13.5px; font-weight: 700; z-index: 15; display: none;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .page-badge.show { display: block; }
+  .scanner-status {
+    position: absolute; bottom: 126px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.72); color: #fff; font-size: 14px; font-weight: 600;
+    padding: 10px 20px; border-radius: 24px; max-width: 88vw; text-align: center; z-index: 10;
+  }
+  .cancel-btn {
+    position: absolute; top: 18px; right: 18px; z-index: 20;
+    width: 46px; height: 46px; background: rgba(15,23,42,0.65); color: #fff;
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 50%; font-size: 19px; cursor: pointer;
+  }
+  .torch-btn {
+    position: absolute; top: 18px; left: 18px; z-index: 20;
+    width: 46px; height: 46px; background: rgba(15,23,42,0.65); color: #fff;
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .torch-btn svg { width: 22px; height: 22px; }
+  .torch-btn.on { background: #f59e0b; color: #111; border-color: #fbbf24; }
+
+  .shutter-btn {
+    position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+    width: 78px; height: 78px; border-radius: 50%;
+    background: rgba(255,255,255,0.94); border: 4px solid rgba(255,255,255,0.45);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.5); z-index: 25; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: transform .12s;
+  }
+  .shutter-btn .shutter-inner {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9); border: 3px solid #fff;
+  }
+  .shutter-btn:active { transform: translateX(-50%) scale(0.92); }
+
+  #processing { background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%); align-items: center; justify-content: center; }
+  .proc-center { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 28px; }
+  .spinner { width: 46px; height: 46px; border: 5px solid #dbeafe; border-top-color: #2563eb; border-right-color: #0ea5e9; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .proc-title { font-size: 20px; font-weight: 800; color: var(--text); text-align: center; }
+  .proc-caption { font-size: 14.5px; color: var(--muted); text-align: center; min-height: 22px; font-weight: 500; }
+
+  .error-box { position: fixed; top: 20px; left: 20px; right: 20px; background: #dc2626; color: #fff; padding: 16px; border-radius: 12px; font-size: 13px; z-index: 2000; display: none; white-space: pre-wrap; }
+  .error-box.show { display: block; }
+  .error-box button { margin-top: 10px; background: #fff; color: #dc2626; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .toast { position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(15,23,42,0.94); color: #fff; padding: 14px 24px; border-radius: 28px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: .3s; z-index: 1000; text-align: center; white-space: pre-line; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 500; animation: flash .4s ease-out; }
+  @keyframes flash { 0% { opacity: .92; } 100% { opacity: 0; } }
+
+  .share-bar {
+    position: fixed; left: 12px; right: 12px; bottom: 16px; background: #fff;
+    border: 1px solid var(--border); border-radius: 20px; padding: 14px;
+    display: flex; align-items: center; gap: 10px; box-shadow: 0 14px 36px rgba(15,23,42,0.22);
+    transform: translateY(140%); opacity: 0; transition: .32s; z-index: 900;
+    max-width: 520px; margin: 0 auto;
+  }
+  .share-bar.show { transform: translateY(0); opacity: 1; }
+  .share-info { flex: 1; min-width: 0; }
+  .share-name { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .share-sub { font-size: 12px; color: var(--green); font-weight: 600; }
+  .share-dl-btn { border: none; border-radius: 12px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; padding: 10px 14px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+  .share-now-btn { border: none; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; font-weight: 700; padding: 10px 14px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+  .share-close { width: 32px; height: 32px; border: none; border-radius: 50%; background: #f1f5f9; cursor: pointer; flex-shrink: 0; }
+
+  .content-section h2 { font-size: 21px; font-weight: 800; margin-bottom: 14px; text-align: center; letter-spacing: -0.02em; }
+  .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .feature-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    box-shadow: var(--shadow-sm); transition: transform .15s, box-shadow .15s;
+  }
+  .feature-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .feature-card h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+  .feature-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .step-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px 12px; text-align: center; box-shadow: var(--shadow-sm);
+  }
+  .step-num {
+    width: 32px; height: 32px; margin: 0 auto 10px; border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+  }
+  .step-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .step-card p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+  .faq-item { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 0 16px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+  .faq-item summary { padding: 14px 0; font-size: 14px; font-weight: 700; cursor: pointer; list-style: none; position: relative; padding-right: 24px; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: '+'; position: absolute; right: 2px; top: 11px; font-size: 19px; color: var(--primary); font-weight: 700; }
+  .faq-item[open] summary::after { content: '–'; }
+  .faq-item p { font-size: 13.5px; color: var(--muted); line-height: 1.55; padding: 0 0 14px; }
+
+  .site-footer { margin-top: 44px; border-top: 1px solid var(--border); background: #fff; padding: 28px 20px 36px; text-align: center; }
+  .footer-inner { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .footer-links { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+  .footer-links a { font-size: 13px; font-weight: 600; color: #475569; }
+  .footer-copy { font-size: 12px; color: #94a3b8; }
+
+  .phone-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: none; align-items: center; justify-content: center; z-index: 950; padding: 16px; backdrop-filter: blur(4px); }
+  .phone-modal.show { display: flex; }
+  .phone-modal-card { background: #fff; border-radius: 24px; padding: 26px 24px 22px; max-width: 420px; width: 100%; max-height: 92vh; overflow-y: auto; position: relative; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+  .phone-modal-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: none; border-radius: 50%; background: #f1f5f9; cursor: pointer; font-size: 15px; }
+  .phone-modal-title { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+  .phone-modal-desc { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; line-height: 1.55; }
+  .qr-wrap { position: relative; width: 250px; height: 250px; margin: 0 auto 16px; background: #fff; border: 2px solid var(--border); border-radius: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #qrCanvas { max-width: 100%; max-height: 100%; display: block; }
+  .qr-status { position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(15,23,42,0.86); color: #fff; font-size: 11.5px; padding: 6px 10px; border-radius: 8px; font-weight: 600; }
+  .phone-url-row { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; text-align: left; font-size: 12px; }
+  .phone-url-row code { display: block; background: #fff; border: 1px solid var(--border); padding: 8px 10px; margin-top: 6px; border-radius: 6px; font-size: 11px; word-break: break-all; user-select: all; }
+  .phone-pages-count { font-size: 13px; font-weight: 700; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 10px; margin-bottom: 14px; }
+  .phone-modal-actions { display: flex; gap: 10px; }
+  .phone-cancel-btn { flex: 1; height: 46px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; cursor: pointer; font-weight: 700; color: #475569; }
+
+  @media (max-width: 900px) {
+    .desktop-layout { flex-direction: column; gap: 20px; }
+    .desktop-left, .desktop-right { flex: 1 1 auto; max-width: 100%; width: 100%; }
+    .desktop-right .feature-grid { grid-template-columns: repeat(2, 1fr); }
+    .desktop-right .steps { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .feature-grid, .steps, .desktop-right .feature-grid, .desktop-right .steps { grid-template-columns: 1fr; }
+    .header-nav { display: none; }
+    .phone-scan-btn, .phone-scan-hint, #phoneScanDivider { display: none; }
+    .hero { padding: 28px 16px 18px; }
+    .page { padding: 0 12px 40px; }
+    .ad-wrap { padding: 0 12px; }
   }
 
-  @media (max-width: 899px) {
-    body.editor-open { overflow: hidden !important; }
-    #adjustCard.show {
-      position: fixed !important;
-      inset: 72px 0 0 !important;
-      z-index: 800 !important;
-      width: 100% !important;
-      height: calc(100dvh - 72px) !important;
-      max-width: none !important;
-      margin: 0 !important;
-      padding: 10px 14px 86px !important;
-      box-sizing: border-box !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      gap: 10px !important;
-      overflow: hidden !important;
-      border-radius: 0 !important;
-    }
-    #adjustCard.show > h2 {
-      flex: 0 0 auto !important;
-      width: 100% !important;
-      margin: 0 !important;
-      padding: 0 0 8px !important;
-      font-size: 16px !important;
-    }
-    #adjustCard.show > .adjust-viewport {
-      flex: 0 0 auto !important;
-      width: min(42vw, 190px, calc((100dvh - 330px) * .77778)) !important;
-      min-width: 112px !important;
-      max-width: 190px !important;
-      height: auto !important;
-      aspect-ratio: 35 / 45 !important;
-      margin: 0 auto !important;
-    }
-    #adjustCard.show > .adjust-controls {
-      flex: 1 1 auto !important;
-      width: 100% !important;
-      max-width: 560px !important;
-      max-height: none !important;
-      height: auto !important;
-      min-height: 0 !important;
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
-      padding: 0 2px 12px !important;
-      margin: 0 !important;
-      box-sizing: border-box !important;
-    }
-    #adjustCard.show .photo-adjust-panel { margin: 8px 0 !important; padding: 12px !important; }
-    #adjustCard.show .bg-remove-panel { margin: 8px 0 !important; padding: 12px !important; }
-    #adjustCard.show .adjust-actions {
-      position: fixed !important;
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
-      z-index: 1200 !important;
-      display: grid !important;
-      grid-template-columns: minmax(100px, .72fr) minmax(0, 1.5fr) !important;
-      gap: 9px !important;
-      width: 100% !important;
-      box-sizing: border-box !important;
-      padding: 9px 12px calc(9px + env(safe-area-inset-bottom)) !important;
-      margin: 0 !important;
-      background: rgba(255,255,255,.98) !important;
-      border-top: 1px solid #fbcfe8 !important;
-      box-shadow: 0 -6px 20px rgba(219,39,119,.12) !important;
-    }
-    #adjustCard.show .adjust-actions .big-btn {
-      display: flex !important;
-      width: 100% !important;
-      min-width: 0 !important;
-      height: 48px !important;
-      margin: 0 !important;
-      padding: 0 6px !important;
-      font-size: 12px !important;
-      line-height: 1.15 !important;
-      white-space: normal !important;
-      text-align: center !important;
-    }
-    #adjustCard.show #cancelAdjustBtn {
-      display: block !important;
-      width: 100% !important;
-      height: 40px !important;
-      margin: 8px 0 0 !important;
-      font-size: 12px !important;
-    }
-  }
+/* ============== PDFAURA PINK HOMEPAGE: VISUAL-ONLY REDESIGN ============== */
+:root{--bg:#fff1f7;--surface:#fff;--text:#291525;--muted:#806b7b;--border:#f3cddd;--primary:#ec4899;--primary-dark:#be185d;--accent:#f472b6;--purple:#db2777;--green:#059669;--shadow-sm:0 2px 10px rgba(190,24,93,.06);--shadow:0 14px 38px -10px rgba(190,24,93,.14),0 5px 16px rgba(190,24,93,.06)}
+html{background:#fff1f7}
+body{background:radial-gradient(ellipse at 12% 8%,rgba(251,207,232,.68),transparent 34%),radial-gradient(ellipse at 90% 25%,rgba(252,231,243,.9),transparent 36%),linear-gradient(180deg,#fff7fb 0%,#fff0f6 52%,#fff7fb 100%);color:var(--text)}
+.site-header{background:rgba(255,247,251,.94);border-bottom:1px solid #f4cadd;box-shadow:0 4px 18px rgba(190,24,93,.045)}
+.header-inner{max-width:1180px;padding-top:8px;padding-bottom:8px}
+.brand{gap:9px;color:#281522;text-decoration:none}.brand-logo{width:40px;height:40px;object-fit:cover;border-radius:11px;box-shadow:0 4px 12px rgba(219,39,119,.18)}
+.header-nav a:hover{color:#be185d}
+.hero{padding:17px 18px 9px;max-width:900px}.hero-badge{background:#ffe4f0;color:#be185d;border-color:#f9b8d4;margin-bottom:7px;padding:4px 12px}.hero h1{font-size:clamp(25px,3.7vw,37px);margin-bottom:6px}.hero h1 span{background:linear-gradient(135deg,#ec4899,#be185d);-webkit-background-clip:text;background-clip:text}.hero p{font-size:14px;max-width:700px;margin-bottom:9px}.trust-pills{gap:7px}.trust-pills span{background:rgba(255,255,255,.85);border-color:#f4cadd;color:#75435c;padding:4px 11px}
+.page{max-width:1180px;padding:0 20px 42px}.desktop-layout{display:flex;flex-direction:column;gap:19px;align-items:stretch;margin-top:5px}.desktop-left,.desktop-right{flex:1 1 auto;width:100%;max-width:100%;min-width:0}.desktop-right{gap:18px}
+.app-card{border-color:#f1bfd4;box-shadow:0 14px 38px rgba(190,24,93,.10)}#home.screen{min-height:0;background:linear-gradient(135deg,#fff 0%,#fff5fa 55%,#ffeaf4 100%)}.home-content{padding:12px 16px 36px}.home-inner{margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-items:stretch;gap:9px 12px;max-width:900px}.app-icon,.home-inner>.title,.home-inner>.subtitle{display:none}.trust-row{grid-column:1/-1;margin:0 0 1px}.trust-row span{color:#934568;background:#ffe8f2;border-color:#f6c5da}
+.page-card{grid-column:1/-1;max-width:none;margin:0;padding:8px 13px 9px;background:#fff;border-color:#f3c7da}.page-label{color:#75435c;margin-bottom:5px}.page-num{border-color:#f0bfd3;color:#75435c}.page-num.selected{background:linear-gradient(135deg,#ec4899,#be185d);border-color:#db2777;box-shadow:0 4px 12px rgba(219,39,119,.25)}
+.scan-btn,.phone-scan-btn,.gallery-btn,.id-btn,.install-btn{width:100%;max-width:none;min-width:0;border-radius:13px;height:48px;font-size:14px}.phone-scan-btn{grid-column:1/-1;background:linear-gradient(135deg,#ec4899,#be185d);box-shadow:0 7px 18px rgba(219,39,119,.22)}.phone-scan-hint{grid-column:1/-1;margin-top:-5px;color:#a13d70}.scan-btn{background:linear-gradient(135deg,#ec4899,#be185d);box-shadow:0 7px 18px rgba(219,39,119,.22)}.gallery-btn{border:1.5px solid #ec78ad;color:#be185d;background:#fff}.gallery-btn:active{background:#fff0f6}.id-btn{border:1.5px solid #d879aa;color:#a51c60;background:#fff}.id-btn:active{background:#fff0f6}.privacy-note{grid-column:1/-1;margin-top:-5px;color:#a17b90}.or-divider{display:none}.home-inner>input{display:none}.footer{bottom:9px;color:#a17b90}
+.content-section h2{color:#351b2b;margin-bottom:12px}.feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.feature-card,.step-card,.faq-item{background:rgba(255,255,255,.94);border-color:#f2c7d9;box-shadow:0 4px 14px rgba(190,24,93,.055)}.feature-card h3,.step-card h3{color:#482238}.step-num{background:linear-gradient(135deg,#ec4899,#be185d)}.faq-item summary::after{color:#db2777}.site-footer{background:#fce7f1;border-top-color:#f1bfd4}.footer-links a{color:#8d315d}.footer-copy{color:#a16b86}.ad-slot{background:#fff7fb;border-color:#efbfd4}
+@media(min-width:901px){.home-inner{grid-template-columns:repeat(4,minmax(0,1fr))}.page-card,.phone-scan-btn,.phone-scan-hint,.privacy-note{grid-column:1/-1}.feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.desktop-layout{flex-direction:column}.desktop-left,.desktop-right{width:100%;max-width:100%}.desktop-right .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.desktop-right .steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.hero{padding:14px 12px 8px}.hero h1{font-size:26px}.hero p{font-size:13px;line-height:1.45}.page{padding:0 10px 30px}.home-content{padding:10px 10px 34px}.home-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.trust-row{gap:5px}.trust-row span{font-size:10px;padding:3px 8px}.page-num{height:38px}.scan-btn,.gallery-btn,.id-btn{height:46px;font-size:12px;padding:0 4px}.phone-scan-btn,.phone-scan-hint,#phoneScanDivider{display:none}.desktop-right .feature-grid,.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.desktop-right .steps,.steps{grid-template-columns:1fr}.header-inner{padding:7px 12px}.brand-logo{width:35px;height:35px}.ad-wrap{padding:0 8px}}
+
+
+
+/* ===== PDFAURA PREMIUM PINK: LARGE TOOL ACTION CARDS ===== */
+.home-inner{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:14px;
+  max-width:900px;
+}
+.home-inner .app-icon,.home-inner>.title,.home-inner>.subtitle{display:none!important}
+.home-inner .trust-row,.home-inner .page-card,.home-inner .phone-scan-btn,
+.home-inner .phone-scan-hint,.home-inner .privacy-note,.home-inner input{
+  grid-column:1/-1;
+}
+.home-inner .page-card{margin:0 0 2px;padding:12px 16px;background:#fff;border:1px solid #f3cddd;border-radius:17px}
+.home-inner .page-label{font-weight:750;color:#5e2945}
+.home-inner .page-num{height:42px;min-width:48px;border-radius:12px}
+.home-inner .or-divider{display:none!important}
+.tool-action-btn{
+  width:100%;min-width:0;min-height:112px;height:auto!important;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;padding:15px 12px!important;border-radius:19px!important;
+  white-space:normal!important;text-align:center;font-size:15px!important;
+  font-weight:800;line-height:1.25;border:1.5px solid #f2b8d2!important;
+  color:#9d174d!important;background:linear-gradient(145deg,#fff 0%,#fff1f7 100%)!important;
+  box-shadow:0 7px 18px rgba(190,24,93,.09);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.tool-action-btn:hover{transform:translateY(-2px);border-color:#ec4899!important;box-shadow:0 12px 24px rgba(190,24,93,.16)}
+.tool-action-icon{display:flex;align-items:center;justify-content:center;width:46px;height:46px;
+  border-radius:15px;background:linear-gradient(135deg,#fce7f3,#fbcfe8);font-size:25px;line-height:1}
+.tool-action-label{display:block;color:#702044}
+.tool-action-label small{display:block;margin-top:3px;font-size:11px;font-weight:650;color:#a45b7d}
+.phone-scan-btn{min-height:54px;border-radius:16px;background:linear-gradient(135deg,#ec4899,#be185d)!important;box-shadow:0 8px 20px rgba(219,39,119,.22)}
+.phone-scan-hint{font-size:12px;color:#9d5677;text-align:center;margin-top:-7px}
+.privacy-note{font-size:11px;color:#9a7890;text-align:center;margin-top:0}
+/* The local-device camera action is intentionally mobile-only. */
+#scanBtn{display:none!important}
+@media(max-width:640px){
+  .home-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 2px}
+  .home-inner .phone-scan-btn,.home-inner .phone-scan-hint{display:none!important}
+  #scanBtn{display:flex!important}
+  .tool-action-btn{min-height:116px;padding:13px 8px!important;font-size:13px!important;border-radius:17px!important}
+  .tool-action-icon{width:43px;height:43px;font-size:23px}
+  .tool-action-label{max-width:100%}
+  .home-inner .page-card{padding:10px 8px}
+  .home-inner .page-num{min-width:38px;height:38px}
+}
+@media(min-width:641px){
+  #scanBtn{display:none!important}
+  .home-inner{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-inner .phone-scan-btn,.home-inner .phone-scan-hint{display:block}
+}
+
+
+
+/* ===== PDFAURA FINAL DESKTOP + MOBILE HOMEPAGE POLISH ===== */
+:root{
+  --bg:#fff5fa;--surface:#fff;--text:#2b1724;--muted:#806879;
+  --border:#f1c9da;--primary:#ec4899;--primary-dark:#be185d;
+  --accent:#f472b6;--purple:#db2777;
+  --shadow-sm:0 2px 9px rgba(190,24,93,.06);
+  --shadow:0 12px 30px rgba(190,24,93,.10);
+}
+html,body{background:#fff5fa;color:#2b1724}
+body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
+.site-header{background:rgba(255,250,253,.96);border-bottom:1px solid #f2cddd}
+.brand{color:#321b2b}
+.brand-logo{display:block;width:40px;height:40px;object-fit:contain;border-radius:10px}
+.hero{padding:13px 16px 8px;max-width:1000px}
+.hero-badge{margin-bottom:5px;padding:3px 11px;background:#ffe5f1;color:#ad245f;border-color:#f6c1d8}
+.hero h1{display:block!important;font-size:clamp(25px,3.1vw,35px);line-height:1.12;margin:0 0 5px;color:#2b1724}
+.hero h1 span{background:linear-gradient(135deg,#ec4899,#be185d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:13px;line-height:1.45;max-width:760px;margin:0 auto 7px;color:#806879}
+.trust-pills{gap:6px}
+.trust-pills span{padding:3px 10px;font-size:11px;background:#fff;border-color:#f1c9da;color:#75445d}
+.page{max-width:1180px;padding:0 18px 38px}
+.desktop-layout{display:flex;flex-direction:column;gap:18px;align-items:stretch;margin-top:5px}
+.desktop-left,.desktop-right{width:100%;max-width:100%;min-width:0;flex:1 1 auto}
+.desktop-right{gap:18px}
+.app-card{border-color:#f0c3d7;box-shadow:0 10px 28px rgba(190,24,93,.09);border-radius:22px}
+#home.screen{min-height:0;background:linear-gradient(135deg,#fff 0%,#fff7fb 60%,#ffedf5 100%)}
+.home-content{padding:14px 18px 38px}
+.home-inner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;justify-items:stretch;width:100%;max-width:1000px;margin:0 auto}
+.home-inner .app-icon,.home-inner>.title,.home-inner>.subtitle{display:none!important}
+.home-inner .trust-row,.home-inner .page-card,.home-inner .phone-scan-btn,.home-inner .phone-scan-hint,.home-inner .privacy-note,.home-inner input{grid-column:1/-1}
+.home-inner .trust-row{display:flex;justify-content:center;gap:7px;margin:0 0 1px}
+.home-inner .trust-row span{background:#ffe8f2;border:1px solid #f5c6da;color:#914466;padding:4px 10px;border-radius:99px;font-size:11px}
+.home-inner .page-card{margin:0;padding:8px 12px;background:#fff;border:1px solid #f1c9da;border-radius:15px}
+.home-inner .page-label{font-size:12px;color:#75435c;margin-bottom:5px}
+.home-inner .page-num{height:38px;min-width:44px;border-radius:11px;border-color:#efc2d5}
+.home-inner .page-num.selected{background:linear-gradient(135deg,#ec4899,#be185d);border-color:#db2777;box-shadow:0 4px 11px rgba(219,39,119,.2)}
+.home-inner .phone-scan-btn{width:100%;max-width:none;min-height:48px;height:48px;border-radius:13px;font-size:14px;background:linear-gradient(110deg,#ec4899,#be185d)!important;box-shadow:0 6px 15px rgba(219,39,119,.2)}
+.home-inner .phone-scan-hint{margin-top:-7px;font-size:11px;color:#9d5677}
+.home-inner .privacy-note{font-size:10px;margin:0;color:#9a7890}
+.home-inner .or-divider{display:none!important}
+.tool-action-btn{width:100%;min-width:0;min-height:112px;height:auto!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 9px!important;border-radius:17px!important;white-space:normal!important;text-align:center;font-size:14px!important;font-weight:800;line-height:1.25;border:1.5px solid #f0bad2!important;color:#9d174d!important;background:linear-gradient(145deg,#fff 0%,#fff0f7 100%)!important;box-shadow:0 6px 16px rgba(190,24,93,.08);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.tool-action-btn:hover{transform:translateY(-2px);border-color:#ec4899!important;box-shadow:0 11px 22px rgba(190,24,93,.15)}
+.tool-action-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#fce7f3,#fbcfe8);font-size:24px;line-height:1}
+.tool-action-label{display:block;color:#702044}
+.tool-action-label small{display:block;margin-top:3px;font-size:10px;font-weight:650;color:#a45b7d}
+/* Local-device camera is only shown on mobile; desktop uses phone QR/gallery/ID/passport actions. */
+#scanBtn{display:none!important}
+.content-section h2{color:#3a2030}
+.feature-card,.step-card,.faq-item{background:#fff;border-color:#f1c9da;box-shadow:0 4px 14px rgba(190,24,93,.05)}
+.step-num{background:linear-gradient(135deg,#ec4899,#be185d)}
+.site-footer{background:#fce7f1;border-top-color:#f1bfd4}
+@media(min-width:641px){
+  .home-inner{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .home-inner .phone-scan-btn,.home-inner .phone-scan-hint{display:block}
+  .home-inner .page-card,.home-inner .phone-scan-btn,.home-inner .phone-scan-hint,.home-inner .trust-row,.home-inner .privacy-note{grid-column:1/-1}
+  .home-inner .tool-action-btn{min-height:112px}
+  .desktop-right .feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .hero{padding:12px 12px 8px}
+  .hero h1{font-size:25px}
+  .hero p{font-size:12px}
+  .page{padding:0 10px 30px}
+  .home-content{padding:12px 12px 36px}
+  .home-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .home-inner .phone-scan-btn,.home-inner .phone-scan-hint{display:none!important}
+  #scanBtn{display:flex!important}
+  .tool-action-btn{min-height:106px;padding:10px 6px!important;font-size:12px!important}
+  .tool-action-icon{width:40px;height:40px;font-size:22px}
+  .home-inner .page-card{padding:9px 7px}
+  .home-inner .page-num{min-width:36px;height:36px}
+  .header-inner{padding:8px 12px}
+  .brand-logo{width:36px;height:36px}
+  .header-nav{gap:12px;font-size:12px}
+}
 
 </style>
 </head>
 <body>
 
-<div id="laptopView">
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="./"><span class="brand-icon">🪪</span> PDFAura · Passport Photo</a>
-      <a class="back-link" href="./">← Main Scanner</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="./" aria-label="PDFAura home"><img class="brand-logo" src="./favicon.png" alt="PDFAura pink logo" width="40" height="40"> <span>PDFAura</span></a>
+    <nav class="header-nav">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div class="hero-badge">✨ Free • No Signup • 100% Private</div>
+    <h1>Scan &amp; Convert Documents to <span>PDF</span></h1>
+    <p>Point your camera, capture pages, or send photos from your phone — PDFAura builds a clean high-quality PDF and saves it directly to your device.</p>
+    <div class="trust-pills">
+      <span>🔒 Files stay on your device</span>
+      <span>⚡ Instant multi-page PDF</span>
+      <span>🪪 ID Card front &amp; back</span>
     </div>
-  </header>
+  </section>
 
-  <div class="wrap">
-    <div class="hero-badge">📐 35×45mm · High-Quality JPG</div>
-    <h1>Passport Size <span>Photo Maker</span></h1>
-    <p class="desc">Send a photo from your phone, adjust it on the laptop preview, then create and download your passport photo or print sheet.</p>
+  <div class="desktop-layout">
 
-    <div class="card" id="startCard">
-      <button class="big-btn mobile-camera-btn" id="mobileCameraBtn" type="button">📷 Use Camera</button>
-      <div class="mobile-camera-hint">Take a photo with your phone camera, then crop and adjust it here.</div>
-      <input type="file" id="cameraFileInput" accept="image/*" capture="environment" style="display:none">
-      <button class="big-btn" id="startPhoneBtn">📱 Scan Passport Photo from Phone</button>
-      <button class="big-btn secondary" id="pickLocalBtn">🖼️ Or Upload Photo from Device</button>
-      <input type="file" id="localFileInput" accept="image/*" style="display:none">
+    <div class="desktop-left">
+      <section class="app-section">
+        <div class="app-card">
+          <div id="home" class="screen active">
+            <div class="home-content">
+              <div class="home-inner">
+                <div class="app-icon">📄</div>
+                <div class="title">PDFAura</div>
+                <div class="subtitle">High Quality PDF • Auto-Download</div>
 
-      <div class="steps-info">
-        <div class="step-box"><strong>1. Scan QR</strong><span>Phone opens 35×45 frame</span></div>
-        <div class="step-box"><strong>2. Adjust on Phone</strong><span>Drag &amp; zoom to center face</span></div>
-        <div class="step-box"><strong>3. Adjust &amp; Create</strong><span>Preview, edit, download or print on laptop</span></div>
-      </div>
-    </div>
+                <div class="trust-row">
+                  <span>🔒 100% private</span>
+                  <span>⚡ No signup</span>
+                  <span>💯 Free</span>
+                </div>
 
-    <div class="card" id="adjustCard">
-      <h2 style="font-size:19px;font-weight:800;margin-bottom:14px">✂️ Adjust Passport Crop</h2>
-      <div class="adjust-viewport" id="adjustViewport">
-        <div class="adjust-stage" id="adjustStage">
-          <img id="adjustImg" alt="Adjust">
-        </div>
-        <div class="adjust-grid"></div>
-        <div class="adjust-face-guide"></div>
-        <div class="adjust-hint">Drag to move · Scroll / Pinch to zoom</div>
-      </div>
-      <div class="adjust-controls">
-        <div class="zoom-row">
-          <label>Zoom</label>
-          <input type="range" class="zoom-slider" id="zoomSlider" min="1" max="4" step="0.01" value="1">
-        </div>
-        <div class="photo-adjust-panel" id="photoAdjustPanel">
-          <div class="photo-adjust-heading"><strong>✨ Photo Adjustments</strong><span style="font-size:11px;color:#64748b">Live preview</span></div>
-          <div class="photo-adjust-grid">
-            <div class="photo-adjust-control"><label for="adjBrightness">Brightness <output id="valBrightness">0</output></label><input id="adjBrightness" data-adjust="brightness" type="range" min="-100" max="100" value="0"></div>
-            <div class="photo-adjust-control"><label for="adjContrast">Contrast <output id="valContrast">0</output></label><input id="adjContrast" data-adjust="contrast" type="range" min="-100" max="100" value="0"></div>
-            <div class="photo-adjust-control"><label for="adjSaturation">Saturation <output id="valSaturation">0</output></label><input id="adjSaturation" data-adjust="saturation" type="range" min="-100" max="100" value="0"></div>
-            <div class="photo-adjust-control"><label for="adjShadows">Shadows <output id="valShadows">0</output></label><input id="adjShadows" data-adjust="shadows" type="range" min="-100" max="100" value="0"></div>
-            <div class="photo-adjust-control"><label for="adjBlacks">Blacks <output id="valBlacks">0</output></label><input id="adjBlacks" data-adjust="blacks" type="range" min="-100" max="100" value="0"></div>
-            <div class="photo-adjust-control"><label for="adjWhites">Whites <output id="valWhites">0</output></label><input id="adjWhites" data-adjust="whites" type="range" min="-100" max="100" value="0"></div>
-            <div class="photo-adjust-control"><label for="adjSmooth">Face Smooth <output id="valSmooth">0</output></label><input id="adjSmooth" data-adjust="smooth" type="range" min="0" max="100" value="0"></div>
+                <div class="page-card">
+                  <div class="page-label">How many pages to scan?</div>
+                  <div class="page-row">
+                    <button class="page-num selected" data-n="1">1</button>
+                    <button class="page-num" data-n="2">2</button>
+                    <button class="page-num" data-n="3">3</button>
+                    <button class="page-num" data-n="4">4</button>
+                    <button class="page-num" data-n="5">5</button>
+                  </div>
+                </div>
+
+                <button id="phoneScanBtn" class="phone-scan-btn">📱 Scan from your phone</button>
+                <div class="phone-scan-hint">Use your phone's gallery, camera or ID card — PDF auto-downloads here</div>
+
+                <div class="or-divider" id="phoneScanDivider">OR</div>
+
+                <button id="scanBtn" class="scan-btn tool-action-btn"><span class="tool-action-icon" aria-hidden="true">📷</span><span class="tool-action-label">Use this device camera</span></button>
+                <div class="privacy-note">Files never leave your device</div>
+
+                <div class="or-divider">OR</div>
+
+                <button id="galleryBtn" class="gallery-btn tool-action-btn"><span class="tool-action-icon" aria-hidden="true">🖼️</span><span class="tool-action-label">Choose from Gallery</span></button>
+
+                <div class="or-divider">OR</div>
+
+                <button id="idCardBtn" class="id-btn tool-action-btn"><span class="tool-action-icon" aria-hidden="true">🪪</span><span class="tool-action-label">Scan ID Card <small>Front &amp; Back</small></span></button>
+<div class="or-divider">OR</div>
+<button onclick="location.href='./passport.html'" class="id-btn tool-action-btn passport-action-btn">
+  <span class="tool-action-icon" aria-hidden="true">🧑‍💼</span><span class="tool-action-label">Passport Size Photo</span>
+</button>
+                <input type="file" id="galleryInput" accept="image/*" multiple style="display:none">
+              </div>
+            </div>
+            <div class="footer">PDFs are saved automatically to Downloads</div>
           </div>
-          <div class="photo-adjust-note">Face Smooth uses subtle skin-tone smoothing. Keep it low for a natural result.</div>
         </div>
-        <div class="bg-remove-panel">
-          <div style="font-size:14px;font-weight:800;color:#9d174d;margin-bottom:9px">✂️ AI Background Remover</div>
-          <div class="bg-remove-row">
-            <button class="big-btn secondary" id="removeBgBtn" type="button">✨ Remove Background</button>
-            <select id="bgColorSelect" aria-label="Background colour">
-              <option value="#ffffff">White Background</option>
-              <option value="#dbeafe">Light Blue</option>
-              <option value="#fce7f3">Light Pink</option>
-              <option value="#e5e7eb">Light Grey</option>
-              <option value="transparent">Transparent</option>
-            </select>
+      </section>
+    </div>
+
+    <div class="desktop-right">
+
+      <section class="content-section" id="features">
+        <h2>Why people love PDFAura</h2>
+        <div class="feature-grid">
+          <div class="feature-card"><h3>📱 Scan from your phone</h3><p>No webcam on laptop? Click "Scan from your phone", scan the QR, pick photos or scan an ID card — PDF auto-downloads on your laptop.</p></div>
+          <div class="feature-card"><h3>⚡ Instant Capture</h3><p>Align the page inside the A4 guide frame and tap the blue capture button.</p></div>
+          <div class="feature-card"><h3>📚 Multi-page PDF</h3><p>Scan 1–5 pages or pick up to 10 gallery photos — all merged into one PDF.</p></div>
+          <div class="feature-card"><h3>🪪 ID Card Mode</h3><p>Capture Front and Back of any ID card — placed side-by-side on one A4 page with rounded corners.</p></div>
+          <div class="feature-card"><h3>🔦 Flashlight</h3><p>Built-in torch toggle for low-light document scanning.</p></div>
+          <div class="feature-card"><h3>🔒 100% Private</h3><p>All scanning and PDF creation runs locally in your browser.</p></div>
+        </div>
+      </section>
+
+      <section class="content-section" id="how-it-works">
+        <h2>How it works</h2>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Open Scanner</h3>
+            <p>Tap "Scan from your phone" on laptop or "Use this device camera" on mobile.</p>
           </div>
-          <div class="bg-remove-status" id="bgRemoveStatus">AI processing runs in your browser. First use downloads the AI model and may take some time.</div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Align &amp; Capture</h3>
+            <p>Place the document inside the frame and tap the capture button.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>PDF Auto-Saves</h3>
+            <p>The PDF is created automatically and downloaded to your Downloads folder.</p>
+          </div>
         </div>
-        <div class="adjust-actions">
-          <button class="big-btn secondary" id="resetAdjustBtn">↺ Reset</button>
-          <button class="big-btn green" id="doneAdjustBtn">✓ Done — Create Photo</button>
-        </div>
-        <button class="big-btn secondary" id="cancelAdjustBtn" style="height:44px;font-size:13px;margin-top:10px">← Back</button>
-      </div>
-    </div>
+      </section>
 
-    <div id="resultCard">
-      <h2 style="font-size:19px;font-weight:800;margin-bottom:14px">✅ Passport Photo Ready</h2>
-      <div class="result-preview-box">
-        <img id="resultImg" alt="Passport Photo">
-      </div>
-      <div class="result-actions">
-        <button class="big-btn green" id="downloadSingleBtn">⬇️ Download Passport Photo (JPG · High Quality)</button>
-        <div class="sheet-panel">
-          <label for="sheetPreset">🖨️ Passport Photo Print Sheet — Cyber Cafe Sizes</label>
-          <select id="sheetPreset">
-            <option value="4x6_6">4×6 inch — 6 Photos (35×45 mm standard)</option>
-            <option value="4x6_12">4×6 inch — 12 Photos (25×35 mm small)</option>
-            <option value="4x4_4">4×4 inch — 4 Photos (35×45 mm)</option>
-            <option value="A4_8">A4 — 8 Photos (35×45 mm)</option>
-            <option value="A4_12">A4 — 12 Photos (35×45 mm)</option>
-            <option value="A4_16">A4 — 16 Photos (30×40 mm)</option>
-            <option value="A4_24">A4 — 24 Photos (25×35 mm)</option>
-          </select>
-          <div class="sheet-help" id="sheetPresetHelp">4×6 inch photo paper · 6 standard passport photos · 300 DPI layout.</div>
+      <div class="ad-wrap" style="margin:0; padding:0; max-width:100%;">
+        <div class="ad-label">Advertisement</div>
+        <div class="ad-slot" style="display:block;">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="0987654321"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
         </div>
-        <button class="big-btn secondary" id="downloadSheetBtn">⬇️ Download Selected Print Sheet</button>
-        <button class="big-btn secondary" id="scanAgainBtn" style="height:46px;font-size:14px">🔄 Scan Another Photo</button>
       </div>
-    </div>
-  </div>
 
-  <div class="phone-modal" id="phoneModal">
-    <div class="phone-modal-card">
-      <button class="phone-modal-close" id="phoneModalClose">✕</button>
-      <h2 class="phone-modal-title">📱 Scan Passport Photo</h2>
-      <p class="phone-modal-desc">Scan this QR with your phone camera. Capture, adjust the crop on phone, then send to laptop.</p>
-      <div class="qr-wrap">
-        <canvas id="qrCanvas" width="240" height="240"></canvas>
-        <div class="qr-status" id="qrStatus">Creating session…</div>
-      </div>
-      <div class="phone-url-row" id="phoneUrlRow" style="display:none">
-        <span>Or open this link on your phone:</span>
-        <code id="phoneUrlText"></code>
-      </div>
-      <button class="big-btn secondary" id="cancelSessionBtn" style="margin-top:8px;height:46px;font-size:14px">Cancel</button>
+      <section class="content-section" id="faq">
+        <h2>Frequently asked questions</h2>
+        <details class="faq-item"><summary>How does "Scan from your phone" work?</summary><p>Click the button → scan the QR with your phone → choose photos from gallery or scan an ID card → tap Send. Once all photos reach your laptop, the multi-page PDF is created and downloaded automatically.</p></details>
+        <details class="faq-item"><summary>Is PDFAura free to use?</summary><p>Yes, it is completely free with no signup required. Ads may be shown to keep the service free.</p></details>
+        <details class="faq-item"><summary>Are my documents uploaded to a server?</summary><p>Camera and gallery scans are processed 100% locally in your browser. For phone-scan, photos pass briefly through our server memory only to reach your laptop and are deleted automatically.</p></details>
+      </section>
+
     </div>
   </div>
 
-  <div id="processing">
+  <div class="ad-wrap">
+    <div class="ad-label">Advertisement</div>
+    <div class="ad-slot" style="display:block;">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="1234567890"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <nav class="footer-links">
+      <a href="./privacy.html">Privacy Policy</a>
+      <a href="./terms.html">Terms of Service</a>
+      <a href="./about.html">About</a>
+      <a href="./contact.html">Contact</a>
+    </nav>
+    <p class="footer-copy">PDFAura — free, private online PDF scanner. © <span id="year"></span> PDFAura. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- SCANNER -->
+<div id="scanner" class="screen">
+  <video id="video" autoplay playsinline muted></video>
+  <div class="guide-frame" id="guideFrame">
+    <span class="frame-tag" id="frameTag">A4</span>
+    <svg class="corner tl" viewBox="0 0 40 40"><path class="corner-bg" d="M30 4 H14 A10 10 0 0 0 4 14 V30"/><path class="corner-fg" d="M30 4 H14 A10 10 0 0 0 4 14 V30"/></svg>
+    <svg class="corner tr" viewBox="0 0 40 40"><path class="corner-bg" d="M10 4 H26 A10 10 0 0 1 36 14 V30"/><path class="corner-fg" d="M10 4 H26 A10 10 0 0 1 36 14 V30"/></svg>
+    <svg class="corner bl" viewBox="0 0 40 40"><path class="corner-bg" d="M4 10 V26 A10 10 0 0 0 14 36 H30"/><path class="corner-fg" d="M4 10 V26 A10 10 0 0 0 14 36 H30"/></svg>
+    <svg class="corner br" viewBox="0 0 40 40"><path class="corner-bg" d="M36 10 V26 A10 10 0 0 1 26 36 H10"/><path class="corner-fg" d="M36 10 V26 A10 10 0 0 1 26 36 H10"/></svg>
+  </div>
+  <button class="torch-btn" id="torchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l-1.5 5h-9L6 2z"/><path d="M8.5 7h7v3l-2 2v9h-3v-9l-2-2V7z"/></svg></button>
+  <div class="page-badge" id="pageBadge">Page 1 / 1</div>
+  <div class="scanner-status" id="status">Align document inside frame and tap capture</div>
+  <button class="cancel-btn" id="cancelBtn">✕</button>
+  <button class="shutter-btn" id="shutterBtn" aria-label="Capture"><span class="shutter-inner"></span></button>
+</div>
+
+<!-- PROCESSING -->
+<div id="processing" class="screen">
+  <div class="proc-center">
     <div class="spinner"></div>
-    <div class="proc-title">Creating Passport Photo…</div>
-    <div class="proc-step" id="procStep">Cropping to 35×45mm…</div>
+    <div class="proc-title" id="processingText">Working on PDF…</div>
+    <div class="proc-caption" id="procCaption">Mixing some art and science…</div>
   </div>
 </div>
 
-<div id="phoneScanner">
-  <video id="pVideo" autoplay playsinline muted></video>
-  <div class="p-guide-frame">
-    <span class="p-tag">PASSPORT 35×45</span>
-    <div class="p-corner tl"></div>
-    <div class="p-corner tr"></div>
-    <div class="p-corner bl"></div>
-    <div class="p-corner br"></div>
+<!-- SHARE / DOWNLOAD BAR -->
+<div class="share-bar" id="shareBar">
+  <div class="share-info">
+    <div class="share-name" id="shareFileName">PDFAura.pdf</div>
+    <div class="share-sub" id="shareSub">✓ Saved to Downloads</div>
   </div>
-  <div class="p-status" id="pStatus">Align your face inside the 35×45 frame and tap capture</div>
-  <button class="p-switch" id="pSwitchBtn" type="button">🔄 Switch to Front</button>
-  <button class="p-cancel" id="pCancelBtn">✕</button>
-  <button class="p-torch" id="pTorchBtn" type="button" aria-pressed="false">⚡ Flash Off</button>
-  <button class="p-shutter" id="pShutterBtn"><span class="p-shutter-inner"></span></button>
+  <button class="share-dl-btn" id="shareDlBtn">⬇️ Download</button>
+  <button class="share-now-btn" id="shareNowBtn">📤</button>
+  <button class="share-close" id="shareCloseBtn">✕</button>
 </div>
 
-<div id="phoneAdjust">
-  <div class="pa-title">✂️ Adjust Crop</div>
-  <div class="pa-sub">Drag &amp; pinch to center your face</div>
-
-  <div class="pa-viewport" id="paViewport">
-    <div class="pa-stage" id="paStage">
-      <img id="paImg" alt="Adjust">
+<!-- PHONE MODAL -->
+<div class="phone-modal" id="phoneModal">
+  <div class="phone-modal-card">
+    <button class="phone-modal-close" id="phoneModalClose">✕</button>
+    <h2 class="phone-modal-title">📱 Scan from your phone</h2>
+    <p class="phone-modal-desc">Scan the QR with your phone camera. Pick photos from gallery or scan an ID card — PDF will automatically create and download here.</p>
+    <div class="qr-wrap">
+      <canvas id="qrCanvas" width="240" height="240"></canvas>
+      <div class="qr-status" id="qrStatus">Creating session…</div>
     </div>
-    <div class="pa-grid"></div>
-    <div class="pa-face-guide"></div>
-  </div>
-
-  <div class="pa-zoom-row">
-    <label>Zoom</label>
-    <input type="range" class="pa-zoom-slider" id="paZoomSlider" min="1" max="4" step="0.01" value="1">
-  </div>
-
-  <div class="pa-adjust-panel">
-    <div class="pa-adjust-title">✨ Adjust Photo</div>
-    <div class="pa-adjust-grid">
-      <div class="pa-adjust-control"><label>Brightness <output id="paValBrightness">0</output></label><input data-phone-adjust="brightness" type="range" min="-100" max="100" value="0"></div>
-      <div class="pa-adjust-control"><label>Contrast <output id="paValContrast">0</output></label><input data-phone-adjust="contrast" type="range" min="-100" max="100" value="0"></div>
-      <div class="pa-adjust-control"><label>Saturation <output id="paValSaturation">0</output></label><input data-phone-adjust="saturation" type="range" min="-100" max="100" value="0"></div>
-      <div class="pa-adjust-control"><label>Shadows <output id="paValShadows">0</output></label><input data-phone-adjust="shadows" type="range" min="-100" max="100" value="0"></div>
-      <div class="pa-adjust-control"><label>Blacks <output id="paValBlacks">0</output></label><input data-phone-adjust="blacks" type="range" min="-100" max="100" value="0"></div>
-      <div class="pa-adjust-control"><label>Whites <output id="paValWhites">0</output></label><input data-phone-adjust="whites" type="range" min="-100" max="100" value="0"></div>
-      <div class="pa-adjust-control"><label>Face Smooth <output id="paValSmooth">0</output></label><input data-phone-adjust="smooth" type="range" min="0" max="100" value="0"></div>
+    <div class="phone-url-row" id="phoneUrlRow" style="display:none;">
+      <span>Or open this link on your phone:</span>
+      <code id="phoneUrlText"></code>
+    </div>
+    <div class="phone-pages-count" id="phonePagesCount" style="display:none;"></div>
+    <div class="phone-modal-actions">
+      <button class="phone-cancel-btn" id="phoneCancelBtn">Cancel</button>
     </div>
   </div>
-
-  <div class="pa-actions">
-    <button class="pa-btn retake" id="paResetBtn" type="button">↺ Reset</button>
-    <button class="pa-btn retake" id="paRetakeBtn">↺ Retake</button>
-    <button class="pa-btn send" id="paSendBtn">Send to Laptop →</button>
-  </div>
-
-  <div class="pa-uploading" id="paUploading">
-    <div class="spinner"></div>
-    <div>Uploading to laptop…</div>
-  </div>
 </div>
 
-<div id="phoneDone">
-  <div class="pd-icon">✓</div>
-  <div class="pd-title">Sent!</div>
-  <div class="pd-desc">Your photo was sent to the laptop. Edit it there and click “Create Photo” when you are ready. No file is created automatically.</div>
-</div>
+<div class="toast" id="toast"></div>
+<div class="error-box" id="errorBox"><span id="errorText"></span><br><button onclick="hideError()">Dismiss</button></div>
 
 <script>
 const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
-const sessionToken = params.get('session');
+const video = $('video');
+const guideFrame = $('guideFrame');
+const frameTag = $('frameTag');
+const statusText = $('status');
+const toast = $('toast');
+const pageBadge = $('pageBadge');
+const processingText = $('processingText');
+const procCaption = $('procCaption');
+const torchBtn = $('torchBtn');
+const shutterBtn = $('shutterBtn');
+const galleryBtn = $('galleryBtn');
+const galleryInput = $('galleryInput');
+const idCardBtn = $('idCardBtn');
+const shareBar = $('shareBar');
+const shareFileName = $('shareFileName');
+const shareSub = $('shareSub');
+const shareDlBtn = $('shareDlBtn');
+const shareNowBtn = $('shareNowBtn');
+const shareCloseBtn = $('shareCloseBtn');
+const phoneScanBtn = $('phoneScanBtn');
+const phoneModal = $('phoneModal');
+const phoneModalClose = $('phoneModalClose');
+const phoneCancelBtn = $('phoneCancelBtn');
+const qrCanvas = $('qrCanvas');
+const qrStatus = $('qrStatus');
+const phoneUrlRow = $('phoneUrlRow');
+const phoneUrlText = $('phoneUrlText');
+const phonePagesCount = $('phonePagesCount');
 
-/* Retry only for transient network errors */
-async function apiFetch(url, options, retries) {
-  retries = retries === undefined ? 2 : retries;
-  let lastErr;
-  for (let i = 0; i < retries; i++) {
-    try {
-      const res = await fetch(url, Object.assign({ cache: 'no-store' }, options || {}));
-      return res;
-    } catch (e) {
-      lastErr = e;
-      if (i < retries - 1) await new Promise(r => setTimeout(r, 400));
-    }
-  }
-  throw lastErr;
+window.showError = function(msg){ console.error(msg); $('errorText').textContent = msg; $('errorBox').classList.add('show'); };
+window.hideError = function(){ $('errorBox').classList.remove('show'); };
+window.addEventListener('error', e => window.showError('JS Error: ' + e.message));
+
+let stream=null, videoTrack=null, scannerOpen=false, torchOn=false, wakeLock=null;
+let captureBusy=false;
+let lastPdfBlob=null, lastPdfName=null;
+let scanMode='document', idStep='front', idFrontCanvas=null, idBackCanvas=null;
+let selectedPages=1, totalPages=1, capturedPages=[];
+const PDF_JPEG_QUALITY=0.92, MAX_GALLERY_IMAGES=10, MAX_GALLERY_DIM=3000, FILE_PREFIX='PDFAura';
+
+function initAudio(){ try{ if(!window._ac) window._ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){} }
+function playShutterSound(){ try{ if(!window._ac) return; const c=window._ac, t=c.currentTime; const o=c.createOscillator(), g=c.createGain(); o.type='square'; o.frequency.setValueAtTime(900,t); o.frequency.exponentialRampToValueAtTime(300,t+0.05); g.gain.setValueAtTime(0.22,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.05); o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.07); }catch(_){} }
+
+const captions=["Mixing some art and science…","Keep patience — almost there…","Polishing every pixel…"];
+let captionTimer=null, captionIdx=0;
+function startCaptions(){ captionIdx=0; procCaption.textContent=captions[0]; clearInterval(captionTimer); captionTimer=setInterval(()=>{ captionIdx=(captionIdx+1)%captions.length; procCaption.textContent=captions[captionIdx]; },1500); }
+function stopCaptions(){ clearInterval(captionTimer); captionTimer=null; }
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(name).classList.add('active');
+  document.body.classList.toggle('scan-active', name==='scanner'||name==='processing');
+  if(name==='home') window.scrollTo(0,0);
 }
+function showToast(msg){ toast.textContent=msg; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),3200); }
 
-function triggerAutoDownload(dataUrl, filename) {
-  try {
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = filename;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { try { document.body.removeChild(a); } catch (_) {} }, 1500);
-  } catch (e) { console.warn('Auto download failed', e); }
+function clearShareBar(){ shareBar.classList.remove('show'); lastPdfBlob=null; lastPdfName=null; }
+shareCloseBtn.addEventListener('click', clearShareBar);
+
+function downloadBlobManually(){
+  if(!lastPdfBlob || !lastPdfName){ showToast('No PDF yet'); return; }
+  const url=URL.createObjectURL(lastPdfBlob);
+  const a=document.createElement('a'); a.href=url; a.download=lastPdfName; a.style.display='none';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ try{document.body.removeChild(a); URL.revokeObjectURL(url);}catch(_){} }, 2000);
+  showToast('⬇️ Downloading ' + lastPdfName);
 }
+shareDlBtn.addEventListener('click', downloadBlobManually);
 
-function blobToDataUrl(blob) {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result));
-    r.onerror = () => reject(new Error('blob read failed'));
-    r.readAsDataURL(blob);
+shareNowBtn.addEventListener('click', async ()=>{
+  if(!lastPdfBlob||!lastPdfName){ showToast('No PDF'); return; }
+  try{
+    const file=new File([lastPdfBlob], lastPdfName, {type:'application/pdf'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:lastPdfName}); return; }
+    if(navigator.share){ await navigator.share({title:lastPdfName}); return; }
+    downloadBlobManually();
+  }catch(_){}
+});
+
+function updateTorchUI(){ torchBtn.classList.toggle('on', torchOn); }
+async function toggleTorch(){
+  if(!videoTrack||!stream) return;
+  const target=!torchOn;
+  try{ await videoTrack.applyConstraints({advanced:[{torch:target}]}); torchOn=target; updateTorchUI(); }
+  catch(_){ try{ await videoTrack.applyConstraints({torch:target}); torchOn=target; updateTorchUI(); }catch(__){ showToast('Torch not supported'); } }
+}
+torchBtn.addEventListener('click', toggleTorch);
+
+async function acquireWakeLock(){ try{ if('wakeLock' in navigator && !wakeLock) wakeLock=await navigator.wakeLock.request('screen'); }catch(_){} }
+function releaseWakeLock(){ try{ if(wakeLock){ wakeLock.release(); wakeLock=null; } }catch(_){} }
+
+document.querySelectorAll('.page-num').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.page-num').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedPages=parseInt(btn.dataset.n,10);
   });
+});
+
+function resetScannerUI(){
+  statusText.textContent = scanMode==='idcard'
+    ? (idStep==='front' ? 'Align FRONT of ID card inside frame and tap capture' : 'Align BACK of ID card inside frame and tap capture')
+    : 'Align document inside frame and tap capture';
 }
 
-/* Shared camera flashlight support (works on devices exposing the torch constraint). */
-let activeCameraTrack = null;
-let cameraTorchEnabled = false;
-async function setCameraTorch(enabled) {
-  const btn = document.getElementById('pTorchBtn');
-  const track = activeCameraTrack;
-  if (!track || !track.getCapabilities) {
-    if (btn) alert('Flashlight is not supported by this camera or browser.');
-    return;
+function updatePageBadge(){
+  if(scanMode==='idcard'){
+    pageBadge.classList.add('show');
+    pageBadge.textContent = idStep==='front' ? 'FRONT SIDE' : 'BACK SIDE';
+  } else if(totalPages>1){
+    pageBadge.classList.add('show');
+    pageBadge.textContent = `Page ${Math.min(capturedPages.length+1, totalPages)} / ${totalPages}`;
+  } else {
+    pageBadge.classList.remove('show');
   }
-  const caps = track.getCapabilities();
-  if (!caps || !caps.torch) {
-    if (btn) alert('This device camera does not support in-camera flashlight control.');
-    return;
-  }
-  try {
-    await track.applyConstraints({ advanced: [{ torch: !!enabled }] });
-    cameraTorchEnabled = !!enabled;
-    if (btn) {
-      btn.classList.toggle('active', cameraTorchEnabled);
-      btn.textContent = cameraTorchEnabled ? '⚡ Flash On' : '⚡ Flash Off';
-      btn.setAttribute('aria-pressed', String(cameraTorchEnabled));
+}
+
+async function startCamera(mode){
+  initAudio(); if(stream) stopScanner();
+  scanMode=mode; capturedPages=[]; torchOn=false; captureBusy=false; updateTorchUI();
+  if(mode==='idcard'){ idStep='front'; idFrontCanvas=null; idBackCanvas=null; totalPages=2; guideFrame.classList.add('id-mode'); frameTag.textContent='ID CARD'; }
+  else { totalPages=selectedPages; guideFrame.classList.remove('id-mode'); frameTag.textContent='A4'; }
+  updatePageBadge();
+  try{
+    const baseVideo = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 } };
+    let constraints = { video: Object.assign({ facingMode: { exact: 'environment' } }, baseVideo), audio: false };
+    try{ stream=await navigator.mediaDevices.getUserMedia(constraints); }
+    catch(_){
+      const devices=await navigator.mediaDevices.enumerateDevices();
+      const back=devices.find(d=>d.kind==='videoinput' && /back|rear|environment/i.test(d.label||''));
+      stream=await navigator.mediaDevices.getUserMedia({
+        video: Object.assign(back ? { deviceId: { exact: back.deviceId } } : { facingMode: 'environment' }, baseVideo),
+        audio: false
+      });
     }
-  } catch (err) {
-    alert('Could not change flashlight. Try the rear camera or check device support.');
+    videoTrack=stream.getVideoTracks()[0];
+    video.srcObject=stream; await video.play();
+    scannerOpen=true; showScreen('scanner'); acquireWakeLock(); resetScannerUI();
+  }catch(err){
+    scanMode='document'; guideFrame.classList.remove('id-mode'); frameTag.textContent='A4'; showScreen('home');
+    const noCam = err && (err.name==='NotFoundError' || /not found|no.*camera|requested device/i.test(err.message||''));
+    if(noCam && !/iPhone|iPod|Android.*Mobile|webOS/i.test(navigator.userAgent)){ setTimeout(openPhoneModal, 300); }
+    else window.showError('Camera error: ' + err.message);
   }
 }
-function resetCameraTorch() {
-  if (cameraTorchEnabled && activeCameraTrack && activeCameraTrack.applyConstraints) {
-    activeCameraTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
-  }
-  cameraTorchEnabled = false;
-  activeCameraTrack = null;
-  const btn = document.getElementById('pTorchBtn');
-  if (btn) {
-    btn.classList.remove('active');
-    btn.textContent = '⚡ Flash Off';
-    btn.setAttribute('aria-pressed', 'false');
-  }
+
+$('scanBtn').addEventListener('click', ()=>startCamera('document'));
+idCardBtn.addEventListener('click', ()=>startCamera('idcard'));
+
+function exitScannerToHome(){
+  stopScanner(); capturedPages=[]; idFrontCanvas=null; idBackCanvas=null; idStep='front';
+  scanMode='document'; guideFrame.classList.remove('id-mode'); frameTag.textContent='A4';
+  pageBadge.classList.remove('show'); showScreen('home');
 }
-const torchButton = document.getElementById('pTorchBtn');
-if (torchButton) torchButton.addEventListener('click', () => setCameraTorch(!cameraTorchEnabled));
+$('cancelBtn').addEventListener('click', exitScannerToHome);
 
-/* ============================================================
-   PHONE MODE
-   ============================================================ */
-if (sessionToken) {
-  $('laptopView').style.display = 'none';
-  $('phoneScanner').classList.add('show');
+galleryBtn.addEventListener('click', ()=>{ initAudio(); if(stream) stopScanner(); galleryInput.value=''; galleryInput.click(); });
+galleryInput.addEventListener('change', async e=>{
+  const files=Array.from(e.target.files||[]); if(!files.length) return;
+  const useFiles=files.slice(0, MAX_GALLERY_IMAGES);
+  scanMode='document'; showScreen('processing'); processingText.textContent=`Loading ${useFiles.length} image(s)…`; startCaptions(); capturedPages=[];
+  try{
+    for(let i=0;i<useFiles.length;i++){ const c=await loadFileToCanvas(useFiles[i]); capturedPages.push(c); }
+    processingText.textContent=`Building ${capturedPages.length}-page PDF…`; setTimeout(()=>buildAndSavePDF(),200);
+  }catch(err){ stopCaptions(); window.showError('Gallery error: '+err.message); capturedPages=[]; showScreen('home'); }
+});
 
-  const pVideo = $('pVideo');
-  let pStream = null, pVideoTrack = null, pCapturing = false;
-  let paSending = false;
-  const phoneAdjustments = { brightness:0, contrast:0, saturation:0, shadows:0, blacks:0, whites:0, smooth:0 };
-  function resetPhoneAdjustments() {
-    Object.keys(phoneAdjustments).forEach(k => phoneAdjustments[k] = 0);
-    document.querySelectorAll('[data-phone-adjust]').forEach(el => { el.value = 0; const out = $('paVal' + kTitle(el.dataset.phoneAdjust)); if (out) out.value = '0'; });
-    renderPhoneAdjustments();
-  }
-  function kTitle(k){ return k.charAt(0).toUpperCase()+k.slice(1); }
-  function renderPhoneAdjustments() {
-    const a=phoneAdjustments;
-    const brightness=1+(a.brightness+a.shadows*.35+a.whites*.18)/160;
-    const contrast=1+(a.contrast+a.blacks*.25+a.whites*.2)/160;
-    const saturation=Math.max(0,1+a.saturation/100);
-    paImg.style.filter=`brightness(${Math.max(.25,brightness)}) contrast(${Math.max(.25,contrast)}) saturate(${saturation}) blur(${Math.min(.6,a.smooth/160)}px)`;
-  }
-  document.querySelectorAll('[data-phone-adjust]').forEach(el=>el.addEventListener('input',()=>{
-    const k=el.dataset.phoneAdjust; phoneAdjustments[k]=Number(el.value);
-    const out=$('paVal'+kTitle(k)); if(out) out.value=el.value; renderPhoneAdjustments();
-  }));
-  function applyPhoneAdjustments(canvas) {
-    const a=phoneAdjustments; if(!Object.values(a).some(v=>v!==0)) return canvas;
-    const ctx=canvas.getContext('2d',{willReadFrequently:true}); const im=ctx.getImageData(0,0,canvas.width,canvas.height),d=im.data;
-    const brightness=a.brightness*1.15, contrast=(259*(a.contrast*2+255))/(255*(259-a.contrast*2)), sat=1+a.saturation/100;
-    const shadow=a.shadows/100, black=a.blacks/100, white=a.whites/100;
-    for(let i=0;i<d.length;i+=4){ let r=d[i],g=d[i+1],b=d[i+2],lum=.2126*r+.7152*g+.0722*b;
-      const sw=Math.pow(1-lum/255,2), hw=Math.pow(lum/255,2), bw=Math.max(0,1-lum/100);
-      const lift=brightness+shadow*55*sw+white*48*hw+black*35*bw; r+=lift;g+=lift;b+=lift;
-      r=contrast*(r-128)+128;g=contrast*(g-128)+128;b=contrast*(b-128)+128;
-      const gray=.299*r+.587*g+.114*b; r=gray+(r-gray)*sat;g=gray+(g-gray)*sat;b=gray+(b-gray)*sat;
-      d[i]=Math.max(0,Math.min(255,r));d[i+1]=Math.max(0,Math.min(255,g));d[i+2]=Math.max(0,Math.min(255,b));
-    } ctx.putImageData(im,0,0);
-    if(a.smooth>0){const blur=document.createElement('canvas');blur.width=canvas.width;blur.height=canvas.height;const bc=blur.getContext('2d');bc.filter=`blur(${Math.max(.35,a.smooth/28)}px)`;bc.drawImage(canvas,0,0);bc.filter='none';const soft=bc.getImageData(0,0,canvas.width,canvas.height),orig=ctx.getImageData(0,0,canvas.width,canvas.height),strength=a.smooth/100*.42;
-      for(let i=0;i<orig.data.length;i+=4){const r=orig.data[i],g=orig.data[i+1],b=orig.data[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(r>70&&g>35&&b>20&&r>g*1.04&&r>b*1.08&&mx-mn>12){orig.data[i]=r*(1-strength)+soft.data[i]*strength;orig.data[i+1]=g*(1-strength)+soft.data[i+1]*strength;orig.data[i+2]=b*(1-strength)+soft.data[i+2]*strength;}}ctx.putImageData(orig,0,0);}
-    return canvas;
-  }
-
-  let currentFacingMode = 'environment';
-  let cameraSwitching = false;
-
-  async function startPhoneCamera(requestedFacingMode = currentFacingMode) {
-    try {
-      const baseVideo = {
-        width: { ideal: 1920, max: 1920 },
-        height: { ideal: 1080, max: 1080 },
-        frameRate: { ideal: 24, max: 30 }
+function loadFileToCanvas(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onerror=()=>reject(new Error('Read failed'));
+    r.onload=ev=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('Decode failed'));
+      img.onload=()=>{
+        let w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+        const s=Math.min(1, MAX_GALLERY_DIM/Math.max(w,h));
+        w=Math.round(w*s); h=Math.round(h*s);
+        const c=document.createElement('canvas'); c.width=w; c.height=h;
+        const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        resolve(c);
       };
-      try {
-        pStream = await navigator.mediaDevices.getUserMedia({
-          video: Object.assign({ facingMode: { exact: requestedFacingMode } }, baseVideo),
-          audio: false
-        });
-      } catch (_) {
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        const labelPattern = requestedFacingMode === 'user'
-          ? /front|user|facetime|selfie/i
-          : /back|rear|environment/i;
-        const matching = devices.find(d =>
-          d.kind === 'videoinput' && labelPattern.test(d.label || '')
-        );
-        pStream = await navigator.mediaDevices.getUserMedia({
-          video: Object.assign(
-            matching ? { deviceId: { exact: matching.deviceId } } : { facingMode: { ideal: requestedFacingMode } },
-            baseVideo
-          ),
-          audio: false
-        });
-      }
-      currentFacingMode = requestedFacingMode;
-      pVideoTrack = pStream.getVideoTracks()[0] || null;
-      activeCameraTrack = pVideoTrack;
-      pVideo.srcObject = pStream;
-      await pVideo.play();
-      const switchBtn = $('pSwitchBtn');
-      if (switchBtn) switchBtn.textContent = currentFacingMode === 'environment'
-        ? '🔄 Switch to Front' : '🔄 Switch to Back';
-      return true;
-    } catch (err) {
-      alert('Camera error: ' + err.message + '\n\nPlease allow camera permission on HTTPS.');
-      return false;
-    }
-  }
-
-  $('pSwitchBtn').addEventListener('click', async () => {
-    if (cameraSwitching) return;
-    cameraSwitching = true;
-    const btn = $('pSwitchBtn');
-    btn.disabled = true;
-    btn.textContent = 'Switching…';
-    const nextMode = currentFacingMode === 'environment' ? 'user' : 'environment';
-    stopPhoneCamera();
-    await startPhoneCamera(nextMode);
-    btn.disabled = false;
-    cameraSwitching = false;
-  });
-
-  function stopPhoneCamera() {
-    if (pStream) { pStream.getTracks().forEach(t => t.stop()); pStream = null; }
-    pVideoTrack = null;
-    resetCameraTorch();
-    pVideo.srcObject = null;
-  }
-
-  /* Best quality capture — ImageCapture.takePhoto() first (native sensor), fallback canvas PNG */
-  async function captureBestFrame() {
-    if ('ImageCapture' in window && pVideoTrack) {
-      try {
-        const ic = new ImageCapture(pVideoTrack);
-        const blob = await ic.takePhoto();
-        return await blobToDataUrl(blob);
-      } catch (e) {
-        console.warn('ImageCapture.takePhoto failed, fallback to canvas:', e);
-      }
-    }
-    // Fallback: draw full-res video frame to canvas, output lossless PNG
-    const c = document.createElement('canvas');
-    c.width = pVideo.videoWidth;
-    c.height = pVideo.videoHeight;
-    const ctx = c.getContext('2d', { alpha: false });
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(pVideo, 0, 0, c.width, c.height);
-    return c.toDataURL('image/png');
-  }
-
-  const paViewport = $('paViewport');
-  const paStage = $('paStage');
-  const paImg = $('paImg');
-  const paZoomSlider = $('paZoomSlider');
-
-  let paSourceImg = null;
-  let paState = null;
-  const paPointers = new Map();
-  let paLastPinchDist = 0;
-
-  function openPhoneAdjust(dataUrl) {
-    const img = new Image();
-    img.onload = () => {
-      paSourceImg = img;
-      $('phoneScanner').classList.remove('show');
-      $('phoneAdjust').classList.add('show');
-      setupPhoneAdjust();
+      img.src=ev.target.result;
     };
-    img.onerror = () => alert('Cannot load captured photo');
-    img.src = dataUrl;
+    r.readAsDataURL(file);
+  });
+}
+
+function stopScanner(){
+  scannerOpen=false;
+  if(videoTrack && torchOn){ try{ videoTrack.applyConstraints({advanced:[{torch:false}]}); }catch(_){} }
+  torchOn=false; updateTorchUI();
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  videoTrack=null; video.srcObject=null; releaseWakeLock();
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && scannerOpen) exitScannerToHome(); });
+
+function getGuideSourceRect(){
+  const vr=video.getBoundingClientRect(), gr=guideFrame.getBoundingClientRect();
+  const vw=video.videoWidth, vh=video.videoHeight;
+  if(!vw||!vh||!vr.width||!vr.height) return null;
+  const scale=Math.max(vr.width/vw, vr.height/vh);
+  const rw=vw*scale, rh=vh*scale;
+  const rl=vr.left+(vr.width-rw)/2, rt=vr.top+(vr.height-rh)/2;
+  let sx=(gr.left-rl)/scale, sy=(gr.top-rt)/scale, sw=gr.width/scale, sh=gr.height/scale;
+  sx=Math.max(0,Math.min(vw-1,sx)); sy=Math.max(0,Math.min(vh-1,sy));
+  sw=Math.max(10,Math.min(vw-sx,sw)); sh=Math.max(10,Math.min(vh-sy,sh));
+  return {sx,sy,sw,sh};
+}
+
+function capture(){
+  if(captureBusy) return;
+  if(!stream || video.readyState < 2){ showToast('Camera not ready'); return; }
+  const rect=getGuideSourceRect(); if(!rect){ showToast('Align document in frame'); return; }
+  captureBusy=true; setTimeout(()=>{ captureBusy=false; },400);
+  playShutterSound();
+  const flash=document.createElement('div'); flash.className='flash'; document.body.appendChild(flash); setTimeout(()=>flash.remove(),400);
+  if(navigator.vibrate) navigator.vibrate(60);
+
+  const outW=Math.max(1,Math.round(rect.sw)), outH=Math.max(1,Math.round(rect.sh));
+  const pageCanvas=document.createElement('canvas'); pageCanvas.width=outW; pageCanvas.height=outH;
+  pageCanvas.getContext('2d').drawImage(video, rect.sx, rect.sy, rect.sw, rect.sh, 0,0,outW,outH);
+
+  if(scanMode==='idcard'){
+    if(idStep==='front'){ idFrontCanvas=pageCanvas; idStep='back'; showToast('✅ FRONT captured — now capture BACK'); updatePageBadge(); resetScannerUI(); return; }
+    else { idBackCanvas=pageCanvas; stopScanner(); showScreen('processing'); processingText.textContent='Creating ID Card PDF…'; startCaptions(); setTimeout(()=>buildAndSaveIdPDF(),200); return; }
   }
 
-  function setupPhoneAdjust() {
-    const vw = paViewport.clientWidth;
-    const vh = paViewport.clientHeight;
-    const Nw = paSourceImg.naturalWidth;
-    const Nh = paSourceImg.naturalHeight;
-    const K = Math.max(vw / Nw, vh / Nh);
-    const rw = Nw * K;
-    const rh = Nh * K;
+  capturedPages.push(pageCanvas);
+  if(capturedPages.length<totalPages){ showToast(`✅ Page ${capturedPages.length} captured — place next page`); updatePageBadge(); resetScannerUI(); }
+  else { stopScanner(); showScreen('processing'); processingText.textContent=`Building ${capturedPages.length}-page PDF…`; startCaptions(); setTimeout(()=>buildAndSavePDF(),200); }
+}
+shutterBtn.addEventListener('click', capture);
 
-    paState = { Nw, Nh, K, rw, rh, vw, vh, Tx: 0, Ty: 0, S: 1 };
-
-    paImg.src = paSourceImg.src;
-    resetPhoneAdjustments();
-    paStage.style.width = rw + 'px';
-    paStage.style.height = rh + 'px';
-    paZoomSlider.value = 1;
-    renderPhoneAdjust();
+function placeCard(pdf, canvas, x, y, w, h){
+  const targetRatio=w/h, srcRatio=canvas.width/canvas.height; let src=canvas;
+  if(Math.abs(srcRatio-targetRatio)/targetRatio>0.03){
+    let sx=0,sy=0,sw=canvas.width,sh=canvas.height;
+    if(srcRatio>targetRatio){ sw=Math.round(canvas.height*targetRatio); sx=Math.round((canvas.width-sw)/2); }
+    else { sh=Math.round(canvas.width/targetRatio); sy=Math.round((canvas.height-sh)/2); }
+    const c=document.createElement('canvas'); c.width=sw; c.height=sh;
+    c.getContext('2d').drawImage(canvas,sx,sy,sw,sh,0,0,sw,sh); src=c;
   }
-
-  function clampPhoneAdjust() {
-    if (!paState) return;
-    const { rw, rh, vw, vh, S } = paState;
-    const maxTx = Math.max(0, (rw * S - vw) / 2);
-    const maxTy = Math.max(0, (rh * S - vh) / 2);
-    paState.Tx = Math.max(-maxTx, Math.min(maxTx, paState.Tx));
-    paState.Ty = Math.max(-maxTy, Math.min(maxTy, paState.Ty));
+  const W=src.width, H=src.height;
+  const rounded=document.createElement('canvas'); rounded.width=W; rounded.height=H;
+  const rctx=rounded.getContext('2d');
+  rctx.fillStyle='#fff'; rctx.fillRect(0,0,W,H);
+  const minDim=Math.min(W,H), strokeW=Math.max(4, Math.round(minDim*0.01)), cornerR=Math.max(strokeW*3, Math.round(minDim*0.045));
+  function roundRectPath(ctx,rx,ry,rw,rh,r){
+    ctx.beginPath(); ctx.moveTo(rx+r,ry); ctx.lineTo(rx+rw-r,ry);
+    ctx.arcTo(rx+rw,ry,rx+rw,ry+r,r); ctx.lineTo(rx+rw,ry+rh-r);
+    ctx.arcTo(rx+rw,ry+rh,rx+rw-r,ry+rh,r); ctx.lineTo(rx+r,ry+rh);
+    ctx.arcTo(rx,ry+rh,rx,ry+rh-r,r); ctx.lineTo(rx,ry+r);
+    ctx.arcTo(rx,ry,rx+r,ry,r); ctx.closePath();
   }
+  const inset=strokeW/2, rw=W-strokeW, rh=H-strokeW;
+  rctx.save(); roundRectPath(rctx,inset,inset,rw,rh,cornerR); rctx.clip(); rctx.drawImage(src,0,0,W,H); rctx.restore();
+  rctx.lineWidth=strokeW; rctx.strokeStyle='#000'; roundRectPath(rctx,inset,inset,rw,rh,cornerR); rctx.stroke();
+  pdf.addImage(rounded.toDataURL('image/jpeg', PDF_JPEG_QUALITY), 'JPEG', x, y, w, h);
+}
 
-  function renderPhoneAdjust() {
-    if (!paState) return;
-    const { rw, rh, vw, vh, Tx, Ty, S } = paState;
-    const left = (vw - rw) / 2 + Tx;
-    const top = (vh - rh) / 2 + Ty;
-    paStage.style.left = left + 'px';
-    paStage.style.top = top + 'px';
-    paStage.style.transform = `scale(${S})`;
-  }
+function buildAndSaveIdPDF(){
+  if(!window.jspdf||!window.jspdf.jsPDF){ stopCaptions(); showError('jsPDF not loaded'); showScreen('home'); return; }
+  if(!idFrontCanvas||!idBackCanvas){ stopCaptions(); showError('Missing ID images'); showScreen('home'); return; }
+  const pdf=new window.jspdf.jsPDF({orientation:'p', unit:'mm', format:'a4', compress:true});
+  const marginX=12, gap=8, topY=18, cardW=(210-marginX*2-gap)/2, cardH=cardW/(85.6/53.98);
+  placeCard(pdf, idFrontCanvas, marginX, topY, cardW, cardH);
+  placeCard(pdf, idBackCanvas, marginX+cardW+gap, topY, cardW, cardH);
+  const blob=pdf.output('blob');
+  const ts=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+  stopCaptions(); idFrontCanvas=null; idBackCanvas=null;
+  triggerDownload(blob, `IDCard_${ts}.pdf`, 'ID Card PDF saved');
+}
 
-  paViewport.addEventListener('pointerdown', (e) => {
-    if (!paState) return;
-    paViewport.classList.add('is-dragging');
-    paViewport.setPointerCapture(e.pointerId);
-    paPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (paPointers.size === 2) {
-      const pts = Array.from(paPointers.values());
-      paLastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    }
-  });
+function buildAndSavePDF(){
+  if(!window.jspdf||!window.jspdf.jsPDF){ stopCaptions(); showError('jsPDF not loaded'); showScreen('home'); return; }
+  if(!capturedPages.length){ stopCaptions(); showScreen('home'); return; }
+  try{
+    const first=capturedPages[0], orientation=(first.width||1)>(first.height||1)?'l':'p';
+    const pdf=new window.jspdf.jsPDF({orientation, unit:'mm', format:'a4', compress:true});
+    const pageW=orientation==='l'?297:210, pageH=orientation==='l'?210:297, margin=2, maxW=pageW-margin*2, maxH=pageH-margin*2;
+    capturedPages.forEach((p, idx)=>{
+      if(idx>0) pdf.addPage();
+      const imgW=p.width||p.naturalWidth||1, imgH=p.height||p.naturalHeight||1;
+      const ratio=Math.min(maxW/imgW, maxH/imgH), drawW=imgW*ratio, drawH=imgH*ratio, x=(pageW-drawW)/2, y=(pageH-drawH)/2;
+      const jpegData = p.isBase64 ? p.base64 : p.toDataURL('image/jpeg', PDF_JPEG_QUALITY);
+      pdf.addImage(jpegData, 'JPEG', x, y, drawW, drawH);
+    });
+    const blob=pdf.output('blob');
+    const ts=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+    const count=capturedPages.length;
+    stopCaptions(); capturedPages=[];
+    triggerDownload(blob, `${FILE_PREFIX}_${ts}.pdf`, `${count}-page PDF saved`);
+  }catch(e){ stopCaptions(); showError('PDF build failed: '+e.message); showScreen('home'); }
+}
 
-  paViewport.addEventListener('pointermove', (e) => {
-    if (!paState || !paPointers.has(e.pointerId)) return;
-    const prev = paPointers.get(e.pointerId);
-    const dx = e.clientX - prev.x;
-    const dy = e.clientY - prev.y;
-    paPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    if (paPointers.size === 1) {
-      paState.Tx += dx;
-      paState.Ty += dy;
-      clampPhoneAdjust();
-      renderPhoneAdjust();
-    } else if (paPointers.size === 2) {
-      const pts = Array.from(paPointers.values());
-      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      if (paLastPinchDist > 0) {
-        const factor = dist / paLastPinchDist;
-        paState.S = Math.max(1, Math.min(4, paState.S * factor));
-        paZoomSlider.value = paState.S;
-        clampPhoneAdjust();
-        renderPhoneAdjust();
-      }
-      paLastPinchDist = dist;
-    }
-  });
-
-  function paEndPointer(e) {
-    paPointers.delete(e.pointerId);
-    if (paPointers.size < 2) {
-      paLastPinchDist = 0;
-      paViewport.classList.remove('is-dragging');
-    }
-  }
-  paViewport.addEventListener('pointerup', paEndPointer);
-  paViewport.addEventListener('pointercancel', paEndPointer);
-  paViewport.addEventListener('pointerleave', paEndPointer);
-
-  paZoomSlider.addEventListener('input', () => {
-    if (!paState) return;
-    paState.S = parseFloat(paZoomSlider.value);
-    clampPhoneAdjust();
-    renderPhoneAdjust();
-  });
-
-  $('paResetBtn').addEventListener('click', () => { if(!paState) return; paState.Tx=0; paState.Ty=0; paState.S=1; paZoomSlider.value=1; resetPhoneAdjustments(); clampPhoneAdjust(); renderPhoneAdjust(); });
-
-  $('paRetakeBtn').addEventListener('click', () => {
-    if (paSending) return;
-    $('phoneAdjust').classList.remove('show');
-    $('phoneScanner').classList.add('show');
-    paState = null; paSourceImg = null; pCapturing = false;
-    if (!pStream) startPhoneCamera();
-  });
-
-  $('pShutterBtn').addEventListener('click', async () => {
-    if (pCapturing) return;
-    if (!pStream || pVideo.readyState < 2 || !pVideo.videoWidth) {
-      $('pStatus').textContent = 'Camera loading… wait a second';
-      return;
-    }
-    pCapturing = true;
-
-    const fl = document.createElement('div');
-    fl.className = 'p-flash';
-    document.body.appendChild(fl);
-    setTimeout(() => fl.remove(), 380);
-    if (navigator.vibrate) navigator.vibrate(60);
-
-    $('pStatus').textContent = 'Capturing full quality…';
-
-    try {
-      const dataUrl = await captureBestFrame();
-      stopPhoneCamera();
-      openPhoneAdjust(dataUrl);
-    } catch (err) {
-      pCapturing = false;
-      $('pStatus').textContent = 'Capture failed — tap to retry';
-    }
-  });
-
-  $('pCancelBtn').addEventListener('click', () => {
-    stopPhoneCamera();
-    $('phoneScanner').classList.remove('show');
-    $('phoneDone').classList.add('show');
-  });
-
-  $('paSendBtn').addEventListener('click', async () => {
-    if (paSending) return;
-    if (!paState || !paSourceImg) return;
-
-    paSending = true;
-    const sendBtn = $('paSendBtn');
-    sendBtn.disabled = true;
-    sendBtn.textContent = 'Sending…';
-
-    const { Nw, Nh, K, rw, rh, vw, vh, Tx, Ty, S } = paState;
-
-    // Compute crop in source pixels — round to integers for 1:1 pixel copy
-    let sx = Math.round((rw * S / 2 - vw / 2 - Tx) / (K * S));
-    let sy = Math.round((rh * S / 2 - vh / 2 - Ty) / (K * S));
-    let sw = Math.round(vw / (K * S));
-    let sh = Math.round(vh / (K * S));
-
-    // Clamp to source bounds without scaling
-    sx = Math.max(0, Math.min(Nw - sw, sx));
-    sy = Math.max(0, Math.min(Nh - sh, sy));
-    sw = Math.min(sw, Nw - sx);
-    sh = Math.min(sh, Nh - sy);
-
-    // 1:1 pixel copy — no downscale, no smoothing
-    const out = document.createElement('canvas');
-    out.width = sw;
-    out.height = sh;
-    const ctx = out.getContext('2d', { alpha: false });
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(paSourceImg, sx, sy, sw, sh, 0, 0, sw, sh);
-    applyPhoneAdjustments(out);
-
-    // High-quality JPG transfer; laptop will auto-save the received result.
-    const finalDataUrl = out.toDataURL('image/jpeg', 0.98);
-
-    $('paUploading').classList.add('show');
-
-    try {
-      const res = await apiFetch('/api/upload?session=' + encodeURIComponent(sessionToken), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          image: finalDataUrl,
-          width: out.width,
-          height: out.height,
-          kind: 'passport'
-        })
-      }, 2);
-      if (!res.ok) throw new Error('Upload failed (HTTP ' + res.status + ')');
-
-      // Passport transfer only uploads the image. Never call /api/done here.
-      $('paUploading').classList.remove('show');
-      $('phoneAdjust').classList.remove('show');
-      $('phoneDone').classList.add('show');
-    } catch (err) {
-      $('paUploading').classList.remove('show');
-      paSending = false;
-      sendBtn.disabled = false;
-      sendBtn.textContent = 'Send to Laptop →';
-      alert('Send failed: ' + err.message);
-    }
-  });
-
-  startPhoneCamera();
+function triggerDownload(blob, filename, msg){
+  showScreen('home');
+  try{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=filename; a.style.display='none';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ try{document.body.removeChild(a); URL.revokeObjectURL(url);}catch(_){} }, 2000);
+    lastPdfBlob=blob; lastPdfName=filename;
+    shareFileName.textContent=filename; shareSub.textContent='✓ Saved to Downloads';
+    shareBar.classList.add('show');
+    showToast('✅ ' + msg);
+  }catch(e){ showError('Download failed: '+e.message); }
 }
 
 /* ============================================================
-   LAPTOP MODE
+   PHONE SCAN — AUTO MULTI-PAGE PDF (No Create Button, HTTPS safe)
    ============================================================ */
-else {
-  let currentSession = null;
-  let pollTimer = null;
-  let pollInFlight = false;
-  let buildTriggered = false;
-  let lastPollCount = 0, lastChangeTime = 0;
-  const SILENCE_TIMEOUT = 12000;
+let currentSession=null, pollTimer=null, creatingPdf=false, pendingPhoneBuild=false;
+let lastPollCount=0, lastChangeTime=0, buildTriggered=false;
+const SILENCE_TIMEOUT = 12000;
 
-  function renderQR(url) {
-    const qrCanvas = $('qrCanvas');
-    qrCanvas.width = 240; qrCanvas.height = 240;
-    $('qrStatus').textContent = 'Generating QR code...';
-    const img = new Image();
-    img.onload = () => {
-      const ctx = qrCanvas.getContext('2d');
-      ctx.clearRect(0, 0, 240, 240);
-      ctx.drawImage(img, 0, 0, 240, 240);
-      $('qrStatus').textContent = 'Scan with your phone';
-    };
-    img.onerror = () => { $('qrStatus').textContent = 'QR failed — copy link below'; };
-    img.src = '/api/qr?text=' + encodeURIComponent(url) + '&t=' + Date.now();
-  }
-
-  async function createSession() {
-    $('qrStatus').textContent = 'Creating session…';
-    $('phoneUrlRow').style.display = 'none';
-    lastPollCount = 0; lastChangeTime = 0; buildTriggered = false; pollInFlight = false;
-    try {
-      const res = await fetch('/api/session', { method: 'POST', cache: 'no-store' });
-      if (!res.ok) throw new Error('Server not running (HTTP ' + res.status + ')');
-      const data = await res.json();
-      currentSession = data.token;
-
-      const phoneUrl = location.origin + '/passport.html?session=' + encodeURIComponent(currentSession);
-      $('phoneUrlRow').style.display = 'block';
-      $('phoneUrlText').textContent = phoneUrl;
-      renderQR(phoneUrl);
-      schedulePoll(100);
-    } catch (err) {
-      $('qrStatus').textContent = 'Server error: ' + err.message;
-    }
-  }
-
-  function schedulePoll(delay) {
-    clearTimeout(pollTimer);
-    pollTimer = setTimeout(pollPagesOnce, delay);
-  }
-
-  async function pollPagesOnce() {
-    if (!currentSession || buildTriggered || pollInFlight) return;
-    pollInFlight = true;
-    try {
-      const res = await fetch('/api/pages?session=' + encodeURIComponent(currentSession) + '&t=' + Date.now(), { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (buildTriggered) return;
-
-        const pages = Array.isArray(data.pages) ? data.pages : [];
-        const passportPage = [...pages].reverse().find(page =>
-          page && page.kind === 'passport' &&
-          typeof page.image === 'string' &&
-          page.image.startsWith('data:image/')
-        );
-
-        if (pages.length > lastPollCount) {
-          lastPollCount = pages.length;
-          lastChangeTime = Date.now();
-        }
-
-        // Ignore document uploads. Only a passport-tagged photo enters this editor.
-        if (passportPage) {
-          if (document.hidden) {
-            schedulePoll(800);
-            return;
-          }
-          buildTriggered = true;
-          clearTimeout(pollTimer); pollTimer = null;
-          $('phoneModal').classList.remove('show');
-          receivePhonePhoto(passportPage.image);
-          return;
-        }
-      }
-    } catch (_) {}
-    finally {
-      pollInFlight = false;
-      if (!buildTriggered && currentSession) schedulePoll(600);
-    }
-  }
-
-  /* Receive the phone crop and open the same adjustment editor on laptop */
-  function receivePhonePhoto(dataUrl) {
-    // Phone transfer only loads the photo into the laptop editor. Never auto-create or auto-download.
-    openLaptopAdjust(dataUrl, false);
-    setTimeout(() => {
-      const editor = $('adjustCard');
-      if (editor) editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 180);
-  }
-
-  $('startPhoneBtn').addEventListener('click', () => {
-    $('phoneModal').classList.add('show');
-    createSession();
-  });
-
-  $('phoneModalClose').addEventListener('click', () => {
-    $('phoneModal').classList.remove('show');
-    clearTimeout(pollTimer); pollTimer = null;
-    currentSession = null;
-  });
-
-  $('cancelSessionBtn').addEventListener('click', () => {
-    $('phoneModal').classList.remove('show');
-    clearTimeout(pollTimer); pollTimer = null;
-    if (currentSession) {
-      fetch('/api/end?session=' + encodeURIComponent(currentSession), { method: 'POST' }).catch(() => {});
-      currentSession = null;
-    }
-  });
-
-  let directMobileStream = null;
-  let directMobileBusy = false;
-  let directFacingMode = 'environment';
-  let directCameraSwitching = false;
-  const directVideo = $('pVideo');
-
-  async function openDirectMobileCamera() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      $('cameraFileInput').value = '';
-      $('cameraFileInput').click();
-      return;
-    }
-    try {
-      $('phoneScanner').classList.add('show');
-      $('pStatus').textContent = 'Align your face inside the 35×45 frame';
-      directMobileStream = await navigator.mediaDevices.getUserMedia({
-        audio:false,
-        video:{
-          facingMode:{ideal:directFacingMode},
-          width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:24,max:30}
-        }
-      });
-      directVideo.srcObject = directMobileStream;
-      activeCameraTrack = directMobileStream.getVideoTracks()[0] || null;
-      await directVideo.play();
-      $('pSwitchBtn').textContent = directFacingMode === 'environment'
-        ? '🔄 Switch to Front' : '🔄 Switch to Back';
-    } catch (err) {
-      stopDirectMobileCamera();
-      $('phoneScanner').classList.remove('show');
-      alert('Camera could not open. Please allow camera permission and try again.\n\n' + err.message);
-    }
-  }
-
-  function stopDirectMobileCamera() {
-    if (directMobileStream) {
-      directMobileStream.getTracks().forEach(track => track.stop());
-      directMobileStream = null;
-    }
-    resetCameraTorch();
-    if (directVideo) directVideo.srcObject = null;
-  }
-
-  $('pSwitchBtn').addEventListener('click', async () => {
-    if (directCameraSwitching || !directMobileStream) return;
-    directCameraSwitching = true;
-    const btn = $('pSwitchBtn');
-    btn.disabled = true;
-    btn.textContent = 'Switching…';
-    stopDirectMobileCamera();
-    directFacingMode = directFacingMode === 'environment' ? 'user' : 'environment';
-    await openDirectMobileCamera();
-    btn.disabled = false;
-    directCameraSwitching = false;
-  });
-
-  $('mobileCameraBtn').addEventListener('click', openDirectMobileCamera);
-
-  $('pShutterBtn').addEventListener('click', () => {
-    if (directMobileBusy) return;
-    if (!directMobileStream || directVideo.readyState < 2 || !directVideo.videoWidth) {
-      $('pStatus').textContent = 'Camera loading… please wait';
-      return;
-    }
-    directMobileBusy = true;
-    const canvas = document.createElement('canvas');
-    canvas.width = directVideo.videoWidth;
-    canvas.height = directVideo.videoHeight;
-    const ctx = canvas.getContext('2d', {alpha:false});
-    ctx.drawImage(directVideo, 0, 0, canvas.width, canvas.height);
-    const photoUrl = canvas.toDataURL('image/jpeg', 0.98);
-    stopDirectMobileCamera();
-    $('phoneScanner').classList.remove('show');
-    directMobileBusy = false;
-    openLaptopAdjust(photoUrl);
-  });
-
-  $('pCancelBtn').addEventListener('click', () => {
-    stopDirectMobileCamera();
-    $('phoneScanner').classList.remove('show');
-    directMobileBusy = false;
-  });
-
-  $('cameraFileInput').addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (!file.type || !file.type.startsWith('image/')) {
-      alert('Please capture a valid photo.');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = ev => openLaptopAdjust(ev.target.result);
-    reader.onerror = () => alert('Could not load the captured photo. Please try again.');
-    reader.readAsDataURL(file);
-  });
-
-  $('pickLocalBtn').addEventListener('click', () => {
-    $('localFileInput').value = '';
-    $('localFileInput').click();
-  });
-
-  $('localFileInput').addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => openLaptopAdjust(ev.target.result);
-    reader.readAsDataURL(file);
-  });
-
-  const adjustViewport = $('adjustViewport');
-  const adjustStage = $('adjustStage');
-  const adjustImg = $('adjustImg');
-  const zoomSlider = $('zoomSlider');
-
-  let adjustState = null;
-  let adjustSourceImg = null;
-  const pointers = new Map();
-  let lastPinchDist = 0;
-  const photoAdjustments = { brightness:0, contrast:0, saturation:0, shadows:0, blacks:0, whites:0, smooth:0 };
-
-  function resetPhotoAdjustments() {
-    Object.keys(photoAdjustments).forEach(key => photoAdjustments[key] = 0);
-    document.querySelectorAll('[data-adjust]').forEach(input => {
-      input.value = 0;
-      const output = $('val' + input.dataset.adjust.charAt(0).toUpperCase() + input.dataset.adjust.slice(1));
-      if (output) output.value = '0';
-    });
-    updateAdjustPreview();
-  }
-
-  function updateAdjustPreview() {
-    if (!adjustImg) return;
-    const a = photoAdjustments;
-    const brightness = 1 + (a.brightness + a.shadows * 0.35 + a.whites * 0.18) / 160;
-    const contrast = 1 + (a.contrast + a.blacks * 0.25 + a.whites * 0.2) / 160;
-    const saturation = Math.max(0, 1 + a.saturation / 100);
-    adjustImg.style.filter = `brightness(${Math.max(.25, brightness)}) contrast(${Math.max(.25, contrast)}) saturate(${saturation}) blur(${Math.min(.6, a.smooth/160)}px)`;
-    adjustImg.style.opacity = '1';
-  }
-
-  document.querySelectorAll('[data-adjust]').forEach(input => {
-    input.addEventListener('input', () => {
-      const key = input.dataset.adjust;
-      photoAdjustments[key] = Number(input.value);
-      const output = $('val' + key.charAt(0).toUpperCase() + key.slice(1));
-      if (output) output.value = input.value;
-      updateAdjustPreview();
-    });
-  });
-
-  function applyPhotoAdjustments(canvas) {
-    const a = photoAdjustments;
-    if (!Object.values(a).some(v => v !== 0)) return canvas;
-    const ctx = canvas.getContext('2d', { willReadFrequently:true });
-    const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const data = image.data;
-    const brightness = a.brightness * 1.15;
-    const contrast = (259 * (a.contrast * 2.0 + 255)) / (255 * (259 - a.contrast * 2.0));
-    const sat = 1 + a.saturation / 100;
-    const shadow = a.shadows / 100;
-    const black = a.blacks / 100;
-    const white = a.whites / 100;
-    for (let i = 0; i < data.length; i += 4) {
-      let r=data[i], g=data[i+1], b=data[i+2];
-      const lum = 0.2126*r + 0.7152*g + 0.0722*b;
-      const shadowWeight = Math.pow(1 - lum/255, 2);
-      const highlightWeight = Math.pow(lum/255, 2);
-      const blackWeight = Math.max(0, 1 - lum/100);
-      r += brightness + shadow * 55 * shadowWeight + white * 48 * highlightWeight + black * 35 * blackWeight;
-      g += brightness + shadow * 55 * shadowWeight + white * 48 * highlightWeight + black * 35 * blackWeight;
-      b += brightness + shadow * 55 * shadowWeight + white * 48 * highlightWeight + black * 35 * blackWeight;
-      r = contrast * (r - 128) + 128; g = contrast * (g - 128) + 128; b = contrast * (b - 128) + 128;
-      const gray = 0.299*r + 0.587*g + 0.114*b;
-      r = gray + (r-gray)*sat; g = gray + (g-gray)*sat; b = gray + (b-gray)*sat;
-      data[i]=Math.max(0,Math.min(255,r)); data[i+1]=Math.max(0,Math.min(255,g)); data[i+2]=Math.max(0,Math.min(255,b));
-    }
-    ctx.putImageData(image,0,0);
-
-    // Gentle skin-tone-only smoothing; preserves edges and non-skin details.
-    if (a.smooth > 0) {
-      const blur = document.createElement('canvas'); blur.width=canvas.width; blur.height=canvas.height;
-      const bctx=blur.getContext('2d');
-      bctx.filter=`blur(${Math.max(.35, a.smooth/28)}px)`;
-      bctx.drawImage(canvas,0,0);
-      bctx.filter='none';
-      const soft=bctx.getImageData(0,0,canvas.width,canvas.height);
-      const original=ctx.getImageData(0,0,canvas.width,canvas.height);
-      const strength=(a.smooth/100)*0.48;
-      for(let i=0;i<original.data.length;i+=4){
-        const r=original.data[i],g=original.data[i+1],b=original.data[i+2];
-        const max=Math.max(r,g,b), min=Math.min(r,g,b);
-        const skin=(r>70 && g>35 && b>20 && r>g*1.04 && r>b*1.08 && max-min>12 && r-g>8 && (r-b)>10);
-        if(skin){ original.data[i]=r*(1-strength)+soft.data[i]*strength; original.data[i+1]=g*(1-strength)+soft.data[i+1]*strength; original.data[i+2]=b*(1-strength)+soft.data[i+2]*strength; }
-      }
-      ctx.putImageData(original,0,0);
-    }
-    return canvas;
-  }
-
-  function showAdjustCard() {
-    document.body.classList.add('editor-open');
-    $('startCard').style.display = 'none';
-    $('resultCard').classList.remove('show');
-    $('adjustCard').classList.add('show');
-  }
-  function hideAdjustCard() {
-    $('adjustCard').classList.remove('show');
-    document.body.classList.remove('editor-open');
-  }
-
-  function openLaptopAdjust(dataUrl, autoFinish = false) {
-    showAdjustCard();
-    const img = new Image();
-    img.onload = () => {
-      adjustSourceImg = img;
-      setupLaptopAdjust();
-      if (autoFinish) setTimeout(() => { if (adjustState && adjustSourceImg) buildFromLaptopAdjust(); }, 80);
-    };
-    img.onerror = () => alert('Cannot load image');
-    img.src = dataUrl;
-  }
-
-  function setupLaptopAdjust() {
-    const vw = adjustViewport.clientWidth;
-    const vh = adjustViewport.clientHeight;
-    const Nw = adjustSourceImg.naturalWidth;
-    const Nh = adjustSourceImg.naturalHeight;
-    const K = Math.max(vw / Nw, vh / Nh);
-    const rw = Nw * K;
-    const rh = Nh * K;
-
-    adjustState = { Nw, Nh, K, rw, rh, vw, vh, Tx: 0, Ty: 0, S: 1 };
-
-    adjustImg.src = adjustSourceImg.src;
-    updateBackgroundPreview();
-    adjustStage.style.width = rw + 'px';
-    adjustStage.style.height = rh + 'px';
-    zoomSlider.value = 1;
-    resetPhotoAdjustments();
-    renderLaptopAdjust();
-  }
-
-  function clampLaptopAdjust() {
-    if (!adjustState) return;
-    const { rw, rh, vw, vh, S } = adjustState;
-    const maxTx = Math.max(0, (rw * S - vw) / 2);
-    const maxTy = Math.max(0, (rh * S - vh) / 2);
-    adjustState.Tx = Math.max(-maxTx, Math.min(maxTx, adjustState.Tx));
-    adjustState.Ty = Math.max(-maxTy, Math.min(maxTy, adjustState.Ty));
-  }
-
-  function renderLaptopAdjust() {
-    if (!adjustState) return;
-    const { rw, rh, vw, vh, Tx, Ty, S } = adjustState;
-    const left = (vw - rw) / 2 + Tx;
-    const top = (vh - rh) / 2 + Ty;
-    adjustStage.style.left = left + 'px';
-    adjustStage.style.top = top + 'px';
-    adjustStage.style.transform = `scale(${S})`;
-  }
-
-  adjustViewport.addEventListener('pointerdown', (e) => {
-    if (!adjustState) return;
-    adjustViewport.classList.add('is-dragging');
-    adjustViewport.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2) {
-      const pts = Array.from(pointers.values());
-      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    }
-  });
-
-  adjustViewport.addEventListener('pointermove', (e) => {
-    if (!adjustState || !pointers.has(e.pointerId)) return;
-    const prev = pointers.get(e.pointerId);
-    const dx = e.clientX - prev.x;
-    const dy = e.clientY - prev.y;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    if (pointers.size === 1) {
-      adjustState.Tx += dx;
-      adjustState.Ty += dy;
-      clampLaptopAdjust();
-      renderLaptopAdjust();
-    } else if (pointers.size === 2) {
-      const pts = Array.from(pointers.values());
-      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      if (lastPinchDist > 0) {
-        const factor = dist / lastPinchDist;
-        adjustState.S = Math.max(1, Math.min(4, adjustState.S * factor));
-        zoomSlider.value = adjustState.S;
-        clampLaptopAdjust();
-        renderLaptopAdjust();
-      }
-      lastPinchDist = dist;
-    }
-  });
-
-  function endPointer(e) {
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) {
-      lastPinchDist = 0;
-      adjustViewport.classList.remove('is-dragging');
-    }
-  }
-  adjustViewport.addEventListener('pointerup', endPointer);
-  adjustViewport.addEventListener('pointercancel', endPointer);
-  adjustViewport.addEventListener('pointerleave', endPointer);
-
-  adjustViewport.addEventListener('wheel', (e) => {
-    if (!adjustState) return;
-    e.preventDefault();
-    const factor = Math.exp(-e.deltaY * 0.0015);
-    adjustState.S = Math.max(1, Math.min(4, adjustState.S * factor));
-    zoomSlider.value = adjustState.S;
-    clampLaptopAdjust();
-    renderLaptopAdjust();
-  }, { passive: false });
-
-  zoomSlider.addEventListener('input', () => {
-    if (!adjustState) return;
-    adjustState.S = parseFloat(zoomSlider.value);
-    clampLaptopAdjust();
-    renderLaptopAdjust();
-  });
-
-  $('resetAdjustBtn').addEventListener('click', () => {
-    if (!adjustState) return;
-    adjustState.Tx = 0; adjustState.Ty = 0; adjustState.S = 1;
-    zoomSlider.value = 1;
-    resetPhotoAdjustments();
-    renderLaptopAdjust();
-  });
-
-  $('cancelAdjustBtn').addEventListener('click', () => {
-    hideAdjustCard();
-    $('startCard').style.display = 'block';
-    adjustState = null;
-    adjustSourceImg = null;
-  });
-
-  $('doneAdjustBtn').addEventListener('click', () => {
-    if (!adjustState || !adjustSourceImg) return;
-    buildFromLaptopAdjust();
-  });
-
-  let backgroundRemoved = false;
-
-  function updateBackgroundPreview() {
-    const viewport = $('adjustViewport');
-    if (!viewport) return;
-    const selected = $('bgColorSelect')?.value || '#ffffff';
-    // The viewport itself becomes the live background behind the transparent PNG.
-    viewport.style.background = selected === 'transparent'
-      ? 'repeating-conic-gradient(#e5e7eb 0% 25%, #ffffff 0% 50%) 50% / 18px 18px'
-      : selected;
-    viewport.style.backgroundColor = selected === 'transparent' ? '#ffffff' : selected;
-  }
-
-  $('bgColorSelect').addEventListener('change', updateBackgroundPreview);
-
-  $('removeBgBtn').addEventListener('click', async () => {
-    if (!adjustSourceImg) return;
-    const btn = $('removeBgBtn');
-    const status = $('bgRemoveStatus');
-    btn.disabled = true; btn.textContent = '⏳ Processing…';
-    status.textContent = 'High-quality AI model load ho raha hai. Pehli baar model download hone mein samay lag sakta hai…';
-    try {
-      const module = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
-      // Pass the original image as a Blob; this avoids fetching a blob:null URL.
-      const sourceBlob = await new Promise((resolve, reject) => {
-        const canvas = document.createElement('canvas');
-        canvas.width = adjustSourceImg.naturalWidth;
-        canvas.height = adjustSourceImg.naturalHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(adjustSourceImg, 0, 0);
-        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not prepare source image')), 'image/png');
-      });
-      // v1.7.0 exposes removeBackground as a named export (and some builds
-      // also expose a default export). Support either export shape safely.
-      const removeBackground = module.removeBackground || module.default;
-      if (typeof removeBackground !== 'function') {
-        throw new Error('AI library API load nahi hui. Page refresh karke dobara try karein.');
-      }
-      const transparentBlob = await removeBackground(sourceBlob, {
-        // Full-precision ISNet model prioritizes edge quality over download size.
-        model: 'isnet',
-        device: 'cpu',
-        output: { format: 'image/png', quality: 1, type: 'foreground' },
-        progress: (key, current, total) => {
-          if (total > 0) status.textContent = `AI model download: ${Math.round(current / total * 100)}%`;
-        }
-      });
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Could not read processed image'));
-        reader.readAsDataURL(transparentBlob);
-      });
-      const replacement = new Image();
-      await new Promise((resolve, reject) => {
-        replacement.onload = resolve;
-        replacement.onerror = () => reject(new Error('Processed image could not be opened'));
-        replacement.src = dataUrl;
-      });
-      adjustSourceImg = replacement;
-      backgroundRemoved = true;
-      setupLaptopAdjust();
-      updateBackgroundPreview();
-      status.textContent = '✓ Background removed. Ab colour choose karte hi preview turant badlega.';
-      btn.textContent = '✓ Background Removed';
-      btn.disabled = false;
-    } catch (err) {
-      console.error('Background removal failed:', err);
-      status.textContent = `Background removal fail hua: ${err.message || 'Internet/CDN issue'}. Dobara try karein.`;
-      btn.textContent = '↻ Try Again'; btn.disabled = false;
-    }
-  });
-
-  /* 1:1 pixel copy of crop — zero scaling, zero re-encoding */
-  function buildFromLaptopAdjust() {
-    const { Nw, Nh, K, rw, rh, vw, vh, Tx, Ty, S } = adjustState;
-
-    let sx = Math.round((rw * S / 2 - vw / 2 - Tx) / (K * S));
-    let sy = Math.round((rh * S / 2 - vh / 2 - Ty) / (K * S));
-    let sw = Math.round(vw / (K * S));
-    let sh = Math.round(vh / (K * S));
-
-    sx = Math.max(0, Math.min(Nw - sw, sx));
-    sy = Math.max(0, Math.min(Nh - sh, sy));
-    sw = Math.min(sw, Nw - sx);
-    sh = Math.min(sh, Nh - sy);
-
-    const out = document.createElement('canvas');
-    out.width = sw;
-    out.height = sh;
-    const chosenBg = $('bgColorSelect') ? $('bgColorSelect').value : '#ffffff';
-    const ctx = out.getContext('2d', { alpha: chosenBg === 'transparent' });
-    ctx.imageSmoothingEnabled = false;
-    if (chosenBg !== 'transparent') { ctx.fillStyle = chosenBg; ctx.fillRect(0, 0, sw, sh); }
-    ctx.drawImage(adjustSourceImg, sx, sy, sw, sh, 0, 0, sw, sh);
-    applyPhotoAdjustments(out);
-
-    const isTransparent = chosenBg === 'transparent';
-    const dataUrl = isTransparent ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', 0.98);
-
-    hideAdjustCard();
-    $('resultImg').src = dataUrl;
-    $('resultCard').classList.add('show');
-
-    // After creating, move directly to the result/download/print section.
-    setTimeout(() => {
-      $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 120);
-
-    window._passportCanvas = out;
-    window._passportDataUrl = dataUrl;
-
-    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    triggerAutoDownload(dataUrl, `Passport_35x45_${ts}.${isTransparent ? 'png' : 'jpg'}`);
-
-    adjustState = null;
-    adjustSourceImg = null;
-  }
-
-  $('downloadSingleBtn').addEventListener('click', () => {
-    if (!window._passportDataUrl) return;
-    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    triggerAutoDownload(window._passportDataUrl, `Passport_35x45_${ts}.jpg`);
-  });
-
-  /* ===== PRINT SHEET PRESETS — 4×6, 4×4 and A4 cyber-cafe layouts ===== */
-  const sheetPresets = {
-    '4x6_6':  { w:1200, h:1800, cols:2, rows:3, photoW:413, photoH:531, size:'35×45 mm', label:'4x6_6' },
-    '4x6_12': { w:1200, h:1800, cols:3, rows:4, photoW:295, photoH:413, size:'25×35 mm', label:'4x6_12' },
-    '4x4_4':  { w:1200, h:1200, cols:2, rows:2, photoW:413, photoH:531, size:'35×45 mm', label:'4x4_4' },
-    'A4_8':   { w:2480, h:3508, cols:2, rows:4, photoW:413, photoH:531, size:'35×45 mm', label:'A4_8' },
-    'A4_12':  { w:2480, h:3508, cols:3, rows:4, photoW:413, photoH:531, size:'35×45 mm', label:'A4_12' },
-    'A4_16':  { w:2480, h:3508, cols:4, rows:4, photoW:354, photoH:472, size:'30×40 mm', label:'A4_16' },
-    'A4_24':  { w:2480, h:3508, cols:4, rows:6, photoW:295, photoH:413, size:'25×35 mm', label:'A4_24' }
-  };
-  const presetHelp = {
-    '4x6_6':'4×6 inch photo paper · 6 standard 35×45 mm passport photos · 300 DPI.',
-    '4x6_12':'4×6 inch photo paper · 12 compact 25×35 mm photos · 300 DPI.',
-    '4x4_4':'4×4 inch square paper · 4 standard-size portrait slots · 300 DPI.',
-    'A4_8':'A4 paper · 8 standard 35×45 mm passport photos · 300 DPI.',
-    'A4_12':'A4 paper · 12 standard 35×45 mm passport photos · 300 DPI.',
-    'A4_16':'A4 paper · 16 compact 30×40 mm photos · 300 DPI.',
-    'A4_24':'A4 paper · 24 small 25×35 mm photos · 300 DPI.'
-  };
-  $('sheetPreset').addEventListener('change', () => {
-    $('sheetPresetHelp').textContent = presetHelp[$('sheetPreset').value] || '';
-  });
-  $('downloadSheetBtn').addEventListener('click', () => {
-    if (!window._passportCanvas) return;
-    const key = $('sheetPreset').value;
-    const preset = sheetPresets[key] || sheetPresets['4x6_6'];
-    const sheet = document.createElement('canvas');
-    sheet.width = preset.w; sheet.height = preset.h;
-    const ctx = sheet.getContext('2d');
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, sheet.width, sheet.height);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    const margin = Math.round(Math.min(sheet.width, sheet.height) * 0.025);
-    const gap = Math.round(Math.min(sheet.width, sheet.height) * 0.012);
-    const totalW = preset.cols*preset.photoW + (preset.cols-1)*gap;
-    const totalH = preset.rows*preset.photoH + (preset.rows-1)*gap;
-    const startX = Math.round((sheet.width-totalW)/2);
-    const startY = Math.round((sheet.height-totalH)/2);
-    if (startX < 0 || startY < 0) { alert('Selected layout does not fit this paper size.'); return; }
-    for (let r=0; r<preset.rows; r++) {
-      for (let c=0; c<preset.cols; c++) {
-        const x = startX + c*(preset.photoW+gap);
-        const y = startY + r*(preset.photoH+gap);
-        ctx.drawImage(window._passportCanvas, x, y, preset.photoW, preset.photoH);
-        ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(2, Math.round(sheet.width/1200*2));
-        ctx.strokeRect(x, y, preset.photoW, preset.photoH);
-      }
-    }
-    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    triggerAutoDownload(sheet.toDataURL('image/jpeg', 0.98), `Passport_Print_${key}_${ts}.jpg`);
-  });
-
-  $('scanAgainBtn').addEventListener('click', () => {
-    backgroundRemoved = false;
-    $('removeBgBtn').disabled = false; $('removeBgBtn').textContent = '✨ Remove Background';
-    $('bgRemoveStatus').textContent = 'AI processing runs in your browser. First use downloads the AI model and may take some time.';
-    $('bgColorSelect').value = '#ffffff';
-    updateBackgroundPreview();
-    $('resultCard').classList.remove('show');
-    $('startCard').style.display = 'block';
-    $('phoneModal').classList.remove('show');
-    clearTimeout(pollTimer); pollTimer = null;
-    currentSession = null;
-    buildTriggered = false;
-    pollInFlight = false;
-    lastPollCount = 0;
-    adjustState = null;
-    adjustSourceImg = null;
-    window._passportDataUrl = null;
-    window._passportCanvas = null;
-  });
+function openPhoneModal(){
+  if(/iPhone|iPod|Android.*Mobile|webOS/i.test(navigator.userAgent)){ showToast('Use device camera on mobile'); return; }
+  if(stream) stopScanner();
+  clearShareBar();
+  pendingPhoneBuild=false; creatingPdf=false; buildTriggered=false; lastPollCount=0; lastChangeTime=0;
+  capturedPages=[];
+  phonePagesCount.style.display='none';
+  phoneUrlRow.style.display='none';
+  phoneModal.classList.add('show');
+  createSession();
 }
+
+function closePhoneModal(){
+  phoneModal.classList.remove('show');
+  clearInterval(pollTimer); pollTimer=null;
+  if(currentSession){
+    fetch('/api/end?session=' + encodeURIComponent(currentSession), {method:'POST'}).catch(()=>{});
+    currentSession=null;
+  }
+  creatingPdf=false; pendingPhoneBuild=false; buildTriggered=false; lastPollCount=0;
+  phonePagesCount.style.display='none';
+}
+
+function renderQR(url){
+  qrCanvas.width=240; qrCanvas.height=240;
+  qrStatus.textContent='Generating QR code...';
+  const img=new Image();
+  img.onload=()=>{
+    const ctx=qrCanvas.getContext('2d');
+    ctx.clearRect(0,0,240,240);
+    ctx.drawImage(img,0,0,240,240);
+    qrStatus.textContent='Scan with your phone';
+  };
+  img.onerror=()=>{ qrStatus.textContent='QR failed — copy link below'; };
+  img.src='/api/qr?text=' + encodeURIComponent(url) + '&t=' + Date.now();
+}
+
+async function createSession(){
+  qrStatus.textContent='Creating session…';
+  phoneUrlRow.style.display='none';
+  phonePagesCount.style.display='none';
+  lastPollCount=0; lastChangeTime=0; buildTriggered=false; creatingPdf=false; pendingPhoneBuild=false;
+  try{
+    const res=await fetch('/api/session', {method:'POST', cache:'no-store'});
+    if(!res.ok) throw new Error('Server not running (HTTP '+res.status+')');
+    const data=await res.json();
+    currentSession=data.token;
+
+    let phoneUrl = location.origin + '/phone.html?session=' + encodeURIComponent(currentSession);
+    try{
+      const u = new URL(data.phoneUrl);
+      if (u.search) phoneUrl = location.origin + '/phone.html' + u.search;
+    }catch(_){}
+
+    phoneUrlRow.style.display='block';
+    phoneUrlText.textContent=phoneUrl;
+    renderQR(phoneUrl);
+    startPolling();
+  }catch(err){
+    if(location.protocol==='file:'){
+      qrStatus.textContent='Run via Node server';
+      phoneUrlText.textContent='Open via server — QR will appear here.';
+      phoneUrlRow.style.display='block';
+    } else {
+      qrStatus.textContent='Server error: '+err.message;
+    }
+  }
+}
+
+async function pollPagesOnce(){
+  if(!currentSession || creatingPdf || buildTriggered) return;
+  try{
+    const res=await fetch('/api/pages?session='+encodeURIComponent(currentSession)+'&t='+Date.now(), {cache:'no-store'});
+    if(res.status===404){
+      showToast('Session expired — new QR bana raha hai…');
+      clearInterval(pollTimer); pollTimer=null;
+      currentSession=null;
+      createSession();
+      return;
+    }
+    if(!res.ok) return;
+    const data=await res.json();
+
+    if(data.pages && data.pages.length > lastPollCount){
+      lastPollCount=data.pages.length;
+      lastChangeTime=Date.now();
+      phonePagesCount.style.display='block';
+      phonePagesCount.textContent='📥 '+lastPollCount+' photo(s) received — preparing PDF…';
+      capturedPages=data.pages.map(p=>({base64:p.image, width:p.width||1, height:p.height||1, isBase64:true}));
+    }
+
+    const phoneDone = data.done === true;
+    const silence = lastPollCount>0 && (Date.now()-lastChangeTime > SILENCE_TIMEOUT);
+
+    if(lastPollCount>0 && (phoneDone || silence)){
+      if(document.hidden){ pendingPhoneBuild=true; return; }
+      buildTriggered=true;
+      triggerPhoneBuild();
+    }
+  }catch(_){}
+}
+
+function startPolling(){
+  clearInterval(pollTimer);
+  pollTimer=setInterval(pollPagesOnce, 600);
+}
+
+function triggerPhoneBuild(){
+  if(creatingPdf || !capturedPages.length) return;
+  creatingPdf=true; pendingPhoneBuild=false;
+  clearInterval(pollTimer); pollTimer=null;
+  phoneModal.classList.remove('show');
+  showScreen('processing');
+  processingText.textContent=`Building ${capturedPages.length}-page PDF…`;
+  startCaptions();
+  setTimeout(()=>buildAndSavePDF(), 150);
+}
+
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && phoneModal.classList.contains('show')){
+    if(pendingPhoneBuild && capturedPages.length && !creatingPdf){
+      triggerPhoneBuild();
+    } else {
+      pollPagesOnce();
+    }
+  }
+});
+window.addEventListener('focus', ()=>{
+  if(phoneModal.classList.contains('show')) pollPagesOnce();
+});
+
+phoneScanBtn.addEventListener('click', openPhoneModal);
+phoneModalClose.addEventListener('click', closePhoneModal);
+phoneCancelBtn.addEventListener('click', closePhoneModal);
+
+$('year').textContent=new Date().getFullYear();
+window.addEventListener('beforeunload', ()=>{ stopScanner(); clearInterval(pollTimer); });
 </script>
 </body>
 </html>
