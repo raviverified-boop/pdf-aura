@@ -109,6 +109,16 @@
   .zoom-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
   .zoom-row label{font-size:12px;font-weight:700;color:#64748b;white-space:nowrap}
   .zoom-slider{flex:1;accent-color:#db2777}
+  .photo-adjust-panel{margin:18px auto 14px;padding:16px;background:#fff7fb;border:1px solid var(--border);border-radius:16px;text-align:left}
+  .photo-adjust-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .photo-adjust-heading strong{font-size:14px;color:#9d174d}
+  .photo-adjust-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+  .photo-adjust-control{min-width:0}
+  .photo-adjust-control label{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:5px}
+  .photo-adjust-control output{color:#db2777;font-variant-numeric:tabular-nums}
+  .photo-adjust-control input{width:100%;accent-color:#db2777;cursor:pointer}
+  .photo-adjust-note{font-size:10.5px;color:#64748b;line-height:1.4;margin-top:11px}
+  @media(max-width:420px){.photo-adjust-grid{grid-template-columns:1fr;gap:9px}.photo-adjust-panel{padding:13px}}
   .adjust-actions{display:flex;gap:10px}
   .adjust-actions .big-btn{height:50px;margin-bottom:0;font-size:15px;flex:1}
   .adjust-actions .big-btn.secondary{flex:0 0 auto;padding:0 16px;min-width:96px}
@@ -210,9 +220,9 @@
   </header>
 
   <div class="wrap">
-    <div class="hero-badge">📐 35×45mm · Lossless PNG · 100% Quality</div>
+    <div class="hero-badge">📐 35×45mm · High-Quality JPG</div>
     <h1>Passport Size <span>Photo Maker</span></h1>
-    <p class="desc">Scan with your phone in a 35×45mm frame, adjust the crop on phone, and the exact passport-size PNG downloads on your laptop — zero compression, 100% quality.</p>
+    <p class="desc">Scan with your phone in a 35×45mm frame, adjust the crop on phone, and the high-quality passport-size JPG downloads on your laptop.</p>
 
     <div class="card" id="startCard">
       <button class="big-btn" id="startPhoneBtn">📱 Scan Passport Photo from Phone</button>
@@ -222,7 +232,7 @@
       <div class="steps-info">
         <div class="step-box"><strong>1. Scan QR</strong><span>Phone opens 35×45 frame</span></div>
         <div class="step-box"><strong>2. Adjust on Phone</strong><span>Drag &amp; zoom to center face</span></div>
-        <div class="step-box"><strong>3. Lossless PNG</strong><span>1:1 pixels, zero compression</span></div>
+        <div class="step-box"><strong>3. High-Quality JPG</strong><span>Original crop quality retained</span></div>
       </div>
     </div>
 
@@ -241,6 +251,19 @@
           <label>Zoom</label>
           <input type="range" class="zoom-slider" id="zoomSlider" min="1" max="4" step="0.01" value="1">
         </div>
+        <div class="photo-adjust-panel" id="photoAdjustPanel">
+          <div class="photo-adjust-heading"><strong>✨ Photo Adjustments</strong><span style="font-size:11px;color:#64748b">Live preview</span></div>
+          <div class="photo-adjust-grid">
+            <div class="photo-adjust-control"><label for="adjBrightness">Brightness <output id="valBrightness">0</output></label><input id="adjBrightness" data-adjust="brightness" type="range" min="-100" max="100" value="0"></div>
+            <div class="photo-adjust-control"><label for="adjContrast">Contrast <output id="valContrast">0</output></label><input id="adjContrast" data-adjust="contrast" type="range" min="-100" max="100" value="0"></div>
+            <div class="photo-adjust-control"><label for="adjSaturation">Saturation <output id="valSaturation">0</output></label><input id="adjSaturation" data-adjust="saturation" type="range" min="-100" max="100" value="0"></div>
+            <div class="photo-adjust-control"><label for="adjShadows">Shadows <output id="valShadows">0</output></label><input id="adjShadows" data-adjust="shadows" type="range" min="-100" max="100" value="0"></div>
+            <div class="photo-adjust-control"><label for="adjBlacks">Blacks <output id="valBlacks">0</output></label><input id="adjBlacks" data-adjust="blacks" type="range" min="-100" max="100" value="0"></div>
+            <div class="photo-adjust-control"><label for="adjWhites">Whites <output id="valWhites">0</output></label><input id="adjWhites" data-adjust="whites" type="range" min="-100" max="100" value="0"></div>
+            <div class="photo-adjust-control"><label for="adjSmooth">Face Smooth <output id="valSmooth">0</output></label><input id="adjSmooth" data-adjust="smooth" type="range" min="0" max="100" value="0"></div>
+          </div>
+          <div class="photo-adjust-note">Face Smooth uses subtle skin-tone smoothing. Keep it low for a natural result.</div>
+        </div>
         <div class="adjust-actions">
           <button class="big-btn secondary" id="resetAdjustBtn">↺ Reset</button>
           <button class="big-btn green" id="doneAdjustBtn">✓ Done — Create Photo</button>
@@ -255,8 +278,8 @@
         <img id="resultImg" alt="Passport Photo">
       </div>
       <div class="result-actions">
-        <button class="big-btn green" id="downloadSingleBtn">⬇️ Download Passport Photo (PNG · Lossless)</button>
-        <button class="big-btn secondary" id="downloadSheetBtn">🖨️ Download 4×6 Print Sheet (6 Copies)</button>
+        <button class="big-btn green" id="downloadSingleBtn">⬇️ Download Passport Photo (JPG · High Quality)</button>
+        <button class="big-btn secondary" id="downloadSheetBtn">🖨️ Download 4×6 JPG Print Sheet (6 Copies)</button>
         <button class="big-btn secondary" id="scanAgainBtn" style="height:46px;font-size:14px">🔄 Scan Another Photo</button>
       </div>
     </div>
@@ -331,7 +354,7 @@
 <div id="phoneDone">
   <div class="pd-icon">✓</div>
   <div class="pd-title">Sent!</div>
-  <div class="pd-desc">Your adjusted photo was sent to the laptop. Passport-size PNG is downloading there now.</div>
+  <div class="pd-desc">Your adjusted photo was sent to the laptop. Your passport-size JPG is ready on the laptop.</div>
 </div>
 
 <script>
@@ -734,33 +757,9 @@ else {
     }
   }
 
-  /* Receive phone's lossless PNG and download it 1:1 as-is */
+  /* Receive the phone crop and open the same adjustment editor on laptop */
   function receivePhonePhoto(dataUrl) {
-    const img = new Image();
-    img.onload = () => {
-      // Use the exact pixels received — no resize, no re-encode
-      const out = document.createElement('canvas');
-      out.width = img.naturalWidth;
-      out.height = img.naturalHeight;
-      const ctx = out.getContext('2d', { alpha: false });
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, 0, 0);
-
-      const finalUrl = out.toDataURL('image/png');
-
-      $('startCard').style.display = 'none';
-      $('adjustCard').classList.remove('show');
-      $('resultImg').src = finalUrl;
-      $('resultCard').classList.add('show');
-
-      window._passportCanvas = out;
-      window._passportDataUrl = finalUrl;
-
-      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      triggerAutoDownload(finalUrl, `Passport_35x45_${ts}.png`);
-    };
-    img.onerror = () => alert('Failed to load photo from phone');
-    img.src = dataUrl;
+    openLaptopAdjust(dataUrl);
   }
 
   $('startPhoneBtn').addEventListener('click', () => {
@@ -805,6 +804,86 @@ else {
   let adjustSourceImg = null;
   const pointers = new Map();
   let lastPinchDist = 0;
+  const photoAdjustments = { brightness:0, contrast:0, saturation:0, shadows:0, blacks:0, whites:0, smooth:0 };
+
+  function resetPhotoAdjustments() {
+    Object.keys(photoAdjustments).forEach(key => photoAdjustments[key] = 0);
+    document.querySelectorAll('[data-adjust]').forEach(input => {
+      input.value = 0;
+      const output = $('val' + input.dataset.adjust.charAt(0).toUpperCase() + input.dataset.adjust.slice(1));
+      if (output) output.value = '0';
+    });
+    updateAdjustPreview();
+  }
+
+  function updateAdjustPreview() {
+    if (!adjustImg) return;
+    const a = photoAdjustments;
+    const brightness = 1 + (a.brightness + a.shadows * 0.35 + a.whites * 0.18) / 160;
+    const contrast = 1 + (a.contrast + a.blacks * 0.25 + a.whites * 0.2) / 160;
+    const saturation = Math.max(0, 1 + a.saturation / 100);
+    adjustImg.style.filter = `brightness(${Math.max(.25, brightness)}) contrast(${Math.max(.25, contrast)}) saturate(${saturation}) blur(${Math.min(.6, a.smooth/160)}px)`;
+    adjustImg.style.opacity = '1';
+  }
+
+  document.querySelectorAll('[data-adjust]').forEach(input => {
+    input.addEventListener('input', () => {
+      const key = input.dataset.adjust;
+      photoAdjustments[key] = Number(input.value);
+      const output = $('val' + key.charAt(0).toUpperCase() + key.slice(1));
+      if (output) output.value = input.value;
+      updateAdjustPreview();
+    });
+  });
+
+  function applyPhotoAdjustments(canvas) {
+    const a = photoAdjustments;
+    if (!Object.values(a).some(v => v !== 0)) return canvas;
+    const ctx = canvas.getContext('2d', { willReadFrequently:true });
+    const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = image.data;
+    const brightness = a.brightness * 1.15;
+    const contrast = (259 * (a.contrast * 2.0 + 255)) / (255 * (259 - a.contrast * 2.0));
+    const sat = 1 + a.saturation / 100;
+    const shadow = a.shadows / 100;
+    const black = a.blacks / 100;
+    const white = a.whites / 100;
+    for (let i = 0; i < data.length; i += 4) {
+      let r=data[i], g=data[i+1], b=data[i+2];
+      const lum = 0.2126*r + 0.7152*g + 0.0722*b;
+      const shadowWeight = Math.pow(1 - lum/255, 2);
+      const highlightWeight = Math.pow(lum/255, 2);
+      const blackWeight = Math.max(0, 1 - lum/100);
+      r += brightness + shadow * 55 * shadowWeight + white * 48 * highlightWeight + black * 35 * blackWeight;
+      g += brightness + shadow * 55 * shadowWeight + white * 48 * highlightWeight + black * 35 * blackWeight;
+      b += brightness + shadow * 55 * shadowWeight + white * 48 * highlightWeight + black * 35 * blackWeight;
+      r = contrast * (r - 128) + 128; g = contrast * (g - 128) + 128; b = contrast * (b - 128) + 128;
+      const gray = 0.299*r + 0.587*g + 0.114*b;
+      r = gray + (r-gray)*sat; g = gray + (g-gray)*sat; b = gray + (b-gray)*sat;
+      data[i]=Math.max(0,Math.min(255,r)); data[i+1]=Math.max(0,Math.min(255,g)); data[i+2]=Math.max(0,Math.min(255,b));
+    }
+    ctx.putImageData(image,0,0);
+
+    // Gentle skin-tone-only smoothing; preserves edges and non-skin details.
+    if (a.smooth > 0) {
+      const blur = document.createElement('canvas'); blur.width=canvas.width; blur.height=canvas.height;
+      const bctx=blur.getContext('2d');
+      bctx.filter=`blur(${Math.max(.35, a.smooth/28)}px)`;
+      bctx.drawImage(canvas,0,0);
+      bctx.filter='none';
+      const soft=bctx.getImageData(0,0,canvas.width,canvas.height);
+      const original=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const strength=(a.smooth/100)*0.48;
+      for(let i=0;i<original.data.length;i+=4){
+        const r=original.data[i],g=original.data[i+1],b=original.data[i+2];
+        const max=Math.max(r,g,b), min=Math.min(r,g,b);
+        const skin=(r>70 && g>35 && b>20 && r>g*1.04 && r>b*1.08 && max-min>12 && r-g>8 && (r-b)>10);
+        if(skin){ original.data[i]=r*(1-strength)+soft.data[i]*strength; original.data[i+1]=g*(1-strength)+soft.data[i+1]*strength; original.data[i+2]=b*(1-strength)+soft.data[i+2]*strength; }
+      }
+      ctx.putImageData(original,0,0);
+    }
+    return canvas;
+  }
 
   function showAdjustCard() {
     $('startCard').style.display = 'none';
@@ -841,6 +920,7 @@ else {
     adjustStage.style.width = rw + 'px';
     adjustStage.style.height = rh + 'px';
     zoomSlider.value = 1;
+    resetPhotoAdjustments();
     renderLaptopAdjust();
   }
 
@@ -928,6 +1008,7 @@ else {
     if (!adjustState) return;
     adjustState.Tx = 0; adjustState.Ty = 0; adjustState.S = 1;
     zoomSlider.value = 1;
+    resetPhotoAdjustments();
     renderLaptopAdjust();
   });
 
@@ -963,8 +1044,9 @@ else {
     const ctx = out.getContext('2d', { alpha: false });
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(adjustSourceImg, sx, sy, sw, sh, 0, 0, sw, sh);
+    applyPhotoAdjustments(out);
 
-    const dataUrl = out.toDataURL('image/png');
+    const dataUrl = out.toDataURL('image/jpeg', 0.98);
 
     hideAdjustCard();
     $('resultImg').src = dataUrl;
@@ -974,7 +1056,7 @@ else {
     window._passportDataUrl = dataUrl;
 
     const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    triggerAutoDownload(dataUrl, `Passport_35x45_${ts}.png`);
+    triggerAutoDownload(dataUrl, `Passport_35x45_${ts}.jpg`);
 
     adjustState = null;
     adjustSourceImg = null;
@@ -983,10 +1065,10 @@ else {
   $('downloadSingleBtn').addEventListener('click', () => {
     if (!window._passportDataUrl) return;
     const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    triggerAutoDownload(window._passportDataUrl, `Passport_35x45_${ts}.png`);
+    triggerAutoDownload(window._passportDataUrl, `Passport_35x45_${ts}.jpg`);
   });
 
-  /* ===== 4×6 PRINT SHEET — PNG lossless with black borders ===== */
+  /* ===== 4×6 PRINT SHEET — high-quality JPG with black borders ===== */
   $('downloadSheetBtn').addEventListener('click', () => {
     if (!window._passportCanvas) return;
     const sheet = document.createElement('canvas');
@@ -1018,7 +1100,7 @@ else {
       }
     }
     const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    triggerAutoDownload(sheet.toDataURL('image/png'), `Passport_Sheet_4x6_${ts}.png`);
+    triggerAutoDownload(sheet.toDataURL('image/jpeg', 0.98), `Passport_Sheet_4x6_${ts}.jpg`);
   });
 
   $('scanAgainBtn').addEventListener('click', () => {
