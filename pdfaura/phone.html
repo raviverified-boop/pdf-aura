@@ -250,22 +250,34 @@ if(!session){
   $('error').textContent='Missing session code. Please scan the QR code from your laptop again.';
 }
 
-// ✅ Retry helper (Render restart/network blip ke liye)
+// Render cold-start / temporary gateway retry helper.
+// Keep API calls on the same origin as this phone.html page.
 async function apiFetch(url, options, retries){
-  retries = retries || 3;
-  for (let i = 0; i < retries; i++){
+  const maxAttempts = Math.max(1, Number(retries) || 4);
+  const requestOptions = Object.assign({ cache: 'no-store' }, options || {});
+  let lastError;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++){
     try{
-      const res = await fetch(url, Object.assign({ cache: 'no-store' }, options || {}));
-      if (res.status === 404 && i < retries - 1){
-        await new Promise(r => setTimeout(r, 500));
+      const res = await fetch(url, requestOptions);
+
+      // Temporary Render/proxy responses can happen during a cold start.
+      const temporary = [408, 425, 429, 500, 502, 503, 504].includes(res.status);
+      if (temporary && attempt < maxAttempts - 1){
+        const wait = Math.min(1000 * (attempt + 1), 3000);
+        await new Promise(resolve => setTimeout(resolve, wait));
         continue;
       }
       return res;
-    }catch(e){
-      if (i === retries - 1) throw e;
-      await new Promise(r => setTimeout(r, 500));
+    }catch(error){
+      lastError = error;
+      if (attempt >= maxAttempts - 1) break;
+      const wait = Math.min(1000 * (attempt + 1), 3000);
+      await new Promise(resolve => setTimeout(resolve, wait));
     }
   }
+
+  throw lastError || new Error('Server is not responding. Please try again.');
 }
 
 let selectedFiles=[];
@@ -305,10 +317,10 @@ $('sendBtn').addEventListener('click', async ()=>{
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ image: dataUrl, width: canvas.width, height: canvas.height })
       });
-      if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
+      if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+'). Please refresh the QR page and try again.');
     }
     const doneRes = await apiFetch('/api/done?session='+encodeURIComponent(session), { method:'POST' });
-    if(!doneRes.ok) throw new Error('Done signal failed');
+    if(!doneRes.ok) throw new Error('Server could not finish the upload (HTTP '+doneRes.status+'). Please try again.');
     $('cardUploading').classList.add('hidden');
     $('cardDone').classList.remove('hidden');
   }catch(err){
@@ -508,10 +520,10 @@ async function uploadIdCardPDF(){
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ image: dataUrl, width: composed.width, height: composed.height })
     });
-    if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
+    if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+'). Please refresh the QR page and try again.');
 
     const doneRes = await apiFetch('/api/done?session='+encodeURIComponent(session), { method:'POST' });
-    if(!doneRes.ok) throw new Error('Done signal failed');
+    if(!doneRes.ok) throw new Error('Server could not finish the upload (HTTP '+doneRes.status+'). Please try again.');
 
     $('cardUploading').classList.add('hidden');
     $('cardDone').classList.remove('hidden');
@@ -619,7 +631,7 @@ async function capturePassportPhoto(){
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({image:dataUrl,width:canvas.width,height:canvas.height,kind:'passport'})
     });
-    if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
+    if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+'). Please refresh the QR page and try again.');
 
     // Do NOT call /api/done: that flag is used by the auto-PDF flow.
     stopPassportCamera();
