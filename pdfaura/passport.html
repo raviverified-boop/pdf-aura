@@ -91,16 +91,23 @@
   .adjust-stage{position:absolute;left:0;top:0;transform-origin:center center;will-change:transform,left,top}
   .adjust-stage img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
   .adjust-grid{
-    position:absolute;inset:0;pointer-events:none;
+    position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .12s ease;
     background:
-      linear-gradient(to right, transparent 33.33%, rgba(255,255,255,0.35) 33.33%, rgba(255,255,255,0.35) 33.66%, transparent 33.66%, transparent 66.66%, rgba(255,255,255,0.35) 66.66%, rgba(255,255,255,0.35) 67%, transparent 67%),
-      linear-gradient(to bottom, transparent 33.33%, rgba(255,255,255,0.35) 33.33%, rgba(255,255,255,0.35) 33.66%, transparent 33.66%, transparent 66.66%, rgba(255,255,255,0.35) 66.66%, rgba(255,255,255,0.35) 67%, transparent 67%);
+      linear-gradient(to right, transparent 33.15%, rgba(255,255,255,0.62) 33.15%, rgba(255,255,255,0.62) 33.55%, transparent 33.55%, transparent 66.45%, rgba(255,255,255,0.62) 66.45%, rgba(255,255,255,0.62) 66.85%, transparent 66.85%),
+      linear-gradient(to bottom, transparent 33.15%, rgba(255,255,255,0.62) 33.15%, rgba(255,255,255,0.62) 33.55%, transparent 33.55%, transparent 66.45%, rgba(255,255,255,0.62) 66.45%, rgba(255,255,255,0.62) 66.85%, transparent 66.85%);
+  }
+  .adjust-viewport.is-dragging .adjust-grid{opacity:1}
+  .adjust-viewport.is-dragging .adjust-face-guide{opacity:.9}
+  .adjust-viewport.is-dragging::after{
+    content:"＋";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    color:#fff;font-size:28px;font-weight:300;text-shadow:0 1px 5px #000;
+    pointer-events:none;opacity:.95
   }
   .adjust-face-guide{
     position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);
     width:56%;height:52%;border:2px dashed rgba(244,114,182,0.95);
     border-radius:50% 50% 46% 46% / 55% 55% 45% 45%;
-    pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,0.12);
+    pointer-events:none;opacity:0;transition:opacity .12s ease;
   }
   .adjust-hint{
     position:absolute;bottom:10px;left:10px;right:10px;
@@ -125,6 +132,19 @@
   .adjust-actions{display:flex;gap:10px}
   .adjust-actions .big-btn{height:50px;margin-bottom:0;font-size:15px;flex:1}
   .adjust-actions .big-btn.secondary{flex:0 0 auto;padding:0 16px;min-width:96px}
+  @media(max-width:640px){
+    #adjustCard{padding-bottom:94px}
+    #adjustCard .adjust-viewport{width:min(78vw,280px);height:auto;aspect-ratio:35/45}
+    #adjustCard .adjust-actions{
+      position:fixed;left:0;right:0;bottom:0;z-index:120;
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.97);backdrop-filter:blur(12px);
+      border-top:1px solid #fbcfe8;box-shadow:0 -8px 24px rgba(219,39,119,.12);
+    }
+    #adjustCard .adjust-actions .big-btn{height:54px;font-size:14px}
+    #adjustCard .adjust-actions .big-btn.secondary{min-width:84px;padding:0 12px}
+    #adjustCard .adjust-controls{padding-bottom:8px}
+  }
 
   #phoneScanner{position:fixed;inset:0;background:#000;z-index:9999;display:none;flex-direction:column}
   #phoneScanner.show{display:flex}
@@ -183,7 +203,14 @@
     position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);
     width:56%;height:52%;border:2px dashed rgba(244,114,182,0.95);
     border-radius:50% 50% 46% 46% / 55% 55% 45% 45%;
-    pointer-events:none;
+    pointer-events:none;opacity:0;transition:opacity .12s ease;
+  }
+  .pa-viewport.is-dragging .pa-grid{opacity:1}
+  .pa-grid{opacity:0;transition:opacity .12s ease}
+  .pa-viewport.is-dragging .pa-face-guide{opacity:.9}
+  .pa-viewport.is-dragging::after{
+    content:"＋";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    color:#fff;font-size:28px;font-weight:300;text-shadow:0 1px 5px #000;pointer-events:none
   }
   .pa-zoom-row{display:flex;align-items:center;gap:10px;width:min(92vw,360px);margin-bottom:12px}
   .pa-zoom-row label{font-size:12px;font-weight:700;color:#cbd5e1}
@@ -582,6 +609,7 @@ if (sessionToken) {
 
   paViewport.addEventListener('pointerdown', (e) => {
     if (!paState) return;
+    paViewport.classList.add('is-dragging');
     paViewport.setPointerCapture(e.pointerId);
     paPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (paPointers.size === 2) {
@@ -618,7 +646,10 @@ if (sessionToken) {
 
   function paEndPointer(e) {
     paPointers.delete(e.pointerId);
-    if (paPointers.size < 2) paLastPinchDist = 0;
+    if (paPointers.size < 2) {
+      paLastPinchDist = 0;
+      paViewport.classList.remove('is-dragging');
+    }
   }
   paViewport.addEventListener('pointerup', paEndPointer);
   paViewport.addEventListener('pointercancel', paEndPointer);
@@ -847,9 +878,68 @@ else {
     }
   });
 
-  $('mobileCameraBtn').addEventListener('click', () => {
-    $('cameraFileInput').value = '';
-    $('cameraFileInput').click();
+  let directMobileStream = null;
+  let directMobileBusy = false;
+  const directVideo = $('pVideo');
+
+  async function openDirectMobileCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $('cameraFileInput').value = '';
+      $('cameraFileInput').click();
+      return;
+    }
+    try {
+      $('phoneScanner').classList.add('show');
+      $('pStatus').textContent = 'Align your face inside the 35×45 frame';
+      directMobileStream = await navigator.mediaDevices.getUserMedia({
+        audio:false,
+        video:{
+          facingMode:{ideal:'environment'},
+          width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:24,max:30}
+        }
+      });
+      directVideo.srcObject = directMobileStream;
+      await directVideo.play();
+    } catch (err) {
+      stopDirectMobileCamera();
+      $('phoneScanner').classList.remove('show');
+      alert('Camera could not open. Please allow camera permission and try again.\n\n' + err.message);
+    }
+  }
+
+  function stopDirectMobileCamera() {
+    if (directMobileStream) {
+      directMobileStream.getTracks().forEach(track => track.stop());
+      directMobileStream = null;
+    }
+    if (directVideo) directVideo.srcObject = null;
+  }
+
+  $('mobileCameraBtn').addEventListener('click', openDirectMobileCamera);
+
+  $('pShutterBtn').addEventListener('click', () => {
+    if (directMobileBusy) return;
+    if (!directMobileStream || directVideo.readyState < 2 || !directVideo.videoWidth) {
+      $('pStatus').textContent = 'Camera loading… please wait';
+      return;
+    }
+    directMobileBusy = true;
+    const canvas = document.createElement('canvas');
+    canvas.width = directVideo.videoWidth;
+    canvas.height = directVideo.videoHeight;
+    const ctx = canvas.getContext('2d', {alpha:false});
+    ctx.drawImage(directVideo, 0, 0, canvas.width, canvas.height);
+    const photoUrl = canvas.toDataURL('image/jpeg', 0.98);
+    stopDirectMobileCamera();
+    $('phoneScanner').classList.remove('show');
+    directMobileBusy = false;
+    openLaptopAdjust(photoUrl);
+  });
+
+  $('pCancelBtn').addEventListener('click', () => {
+    stopDirectMobileCamera();
+    $('phoneScanner').classList.remove('show');
+    directMobileBusy = false;
   });
 
   $('cameraFileInput').addEventListener('change', (e) => {
@@ -1029,6 +1119,7 @@ else {
 
   adjustViewport.addEventListener('pointerdown', (e) => {
     if (!adjustState) return;
+    adjustViewport.classList.add('is-dragging');
     adjustViewport.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 2) {
@@ -1065,7 +1156,10 @@ else {
 
   function endPointer(e) {
     pointers.delete(e.pointerId);
-    if (pointers.size < 2) lastPinchDist = 0;
+    if (pointers.size < 2) {
+      lastPinchDist = 0;
+      adjustViewport.classList.remove('is-dragging');
+    }
   }
   adjustViewport.addEventListener('pointerup', endPointer);
   adjustViewport.addEventListener('pointercancel', endPointer);
