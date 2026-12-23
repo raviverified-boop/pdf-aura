@@ -45,6 +45,9 @@
   .big-btn:active{transform:scale(.98)}
   .big-btn.secondary{background:#fff;color:var(--primary);border:2px solid var(--primary);box-shadow:none}
   .big-btn.green{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 10px 24px rgba(16,185,129,0.3)}
+  .mobile-camera-btn{display:none}
+  .mobile-camera-hint{display:none;font-size:11.5px;color:#64748b;margin:-3px 0 12px;line-height:1.4}
+  @media(max-width:640px){.mobile-camera-btn{display:flex}.mobile-camera-hint{display:block}}
 
   .steps-info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;text-align:center}
   .step-box{background:#fdf2f8;border:1px solid var(--border);border-radius:14px;padding:12px 8px}
@@ -232,6 +235,9 @@
     <p class="desc">Scan with your phone in a 35×45mm frame, adjust the crop on phone, and the high-quality passport-size JPG downloads on your laptop.</p>
 
     <div class="card" id="startCard">
+      <button class="big-btn mobile-camera-btn" id="mobileCameraBtn" type="button">📷 Use Camera</button>
+      <div class="mobile-camera-hint">Take a photo with your phone camera, then crop and adjust it here.</div>
+      <input type="file" id="cameraFileInput" accept="image/*" capture="environment" style="display:none">
       <button class="big-btn" id="startPhoneBtn">📱 Scan Passport Photo from Phone</button>
       <button class="big-btn secondary" id="pickLocalBtn">🖼️ Or Upload Photo from Device</button>
       <input type="file" id="localFileInput" accept="image/*" style="display:none">
@@ -839,6 +845,24 @@ else {
       fetch('/api/end?session=' + encodeURIComponent(currentSession), { method: 'POST' }).catch(() => {});
       currentSession = null;
     }
+  });
+
+  $('mobileCameraBtn').addEventListener('click', () => {
+    $('cameraFileInput').value = '';
+    $('cameraFileInput').click();
+  });
+
+  $('cameraFileInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) {
+      alert('Please capture a valid photo.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ev => openLaptopAdjust(ev.target.result);
+    reader.onerror = () => alert('Could not load the captured photo. Please try again.');
+    reader.readAsDataURL(file);
   });
 
   $('pickLocalBtn').addEventListener('click', () => {
