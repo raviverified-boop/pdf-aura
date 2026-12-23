@@ -574,109 +574,65 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
 }
 
 
-/* ===== PDFAURA COLORFUL TOOL ICONS + CLEAN CARDS ===== */
-.tool-action-btn{
-  position:relative; isolation:isolate; overflow:hidden;
-  min-height:132px!important; padding:17px 12px!important;
-  gap:11px!important; border:1px solid #f0c2d7!important;
-  border-radius:20px!important;
-  background:linear-gradient(145deg,#fff 0%,#fff8fc 58%,#ffedf5 100%)!important;
-  box-shadow:0 8px 22px rgba(137,35,83,.075),inset 0 1px 0 rgba(255,255,255,.95)!important;
-  color:#742044!important;
-  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
-}
-.tool-action-btn::before{
-  content:"";position:absolute;inset:0 0 auto;height:3px;
-  background:linear-gradient(90deg,#f9a8d4,#db2777,#f9a8d4);
-  opacity:.8;z-index:-1;
-}
-.tool-action-btn::after{
-  content:"";position:absolute;width:105px;height:105px;border-radius:50%;
-  right:-48px;bottom:-58px;background:rgba(244,114,182,.075);z-index:-1;
-}
-.tool-action-btn:active{transform:scale(.975);box-shadow:0 3px 10px rgba(137,35,83,.09)!important}
-.tool-action-btn:hover{transform:translateY(-2px);border-color:#e879ad!important;box-shadow:0 13px 26px rgba(137,35,83,.13)!important}
-.tool-action-icon{
-  width:49px!important;height:49px!important;border-radius:16px!important;
-  display:grid!important;place-items:center;
-  background:linear-gradient(145deg,#fff,#fdf2f8)!important;
-  border:1px solid rgba(148,163,184,.16);
-  box-shadow:0 5px 13px rgba(30,41,59,.09),inset 0 1px 0 #fff;
-}
-.tool-action-icon svg{
-  width:27px;height:27px;fill:none;stroke:currentColor;
-  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
-}
-#scanBtn .tool-action-icon{background:linear-gradient(145deg,#dbeafe,#eff6ff)!important;border-color:#bfdbfe;color:#2563eb}
-#galleryBtn .tool-action-icon{background:linear-gradient(145deg,#f3e8ff,#faf5ff)!important;border-color:#ddd6fe;color:#7c3aed}
-#idCardBtn .tool-action-icon{background:linear-gradient(145deg,#ccfbf1,#f0fdfa)!important;border-color:#99f6e4;color:#0f9f8f}
-.passport-action-btn .tool-action-icon{background:linear-gradient(145deg,#ffedd5,#fff7ed)!important;border-color:#fed7aa;color:#ea580c}
-.tool-action-label{font-size:13px!important;font-weight:800!important;letter-spacing:-.015em;color:#63203e!important}
-.tool-action-label small{font-size:10.5px!important;font-weight:600!important;color:#a16a83!important;letter-spacing:0}
-@media(max-width:640px){
-  .home-inner{gap:11px!important}
-  .tool-action-btn{min-height:124px!important;padding:14px 8px!important;border-radius:19px!important}
-  .tool-action-icon{width:47px!important;height:47px!important}
-  .tool-action-icon svg{width:24px;height:24px}
-  .tool-action-label{font-size:12.5px!important}
-}
-@media(prefers-reduced-motion:reduce){
-  .tool-action-btn{transition:none!important}
-}
+/* ===== CATEGORY HUB ===== */
+.category-hub{max-width:1180px;margin:28px auto 34px;padding:0 18px}
+.category-heading{text-align:center;margin:0 0 8px;font-size:clamp(24px,3vw,34px);font-weight:850;color:#171827}
+.category-subtitle{text-align:center;color:#697086;margin:0 auto 22px;max-width:650px;line-height:1.6}
+.category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.category-card{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#202235;background:#fff;border:1px solid #ececf3;border-radius:18px;padding:20px;box-shadow:0 8px 24px rgba(31,25,60,.06);transition:transform .18s,box-shadow .18s,border-color .18s;min-height:165px}
+.category-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(31,25,60,.11);border-color:#e9a6ce}
+.category-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:25px;background:#fce7f3}
+.category-card:nth-child(2) .category-icon{background:#e0f2fe}.category-card:nth-child(3) .category-icon{background:#ede9fe}.category-card:nth-child(4) .category-icon{background:#fef3c7}
+.category-card strong{font-size:18px}.category-card small{font-size:13px;line-height:1.45;color:#72778a}.category-card .category-link{font-size:13px;font-weight:750;color:#db2777;margin-top:auto}
+.category-details{max-width:1180px;margin:0 auto 30px;padding:0 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.category-detail{scroll-margin-top:90px;background:#fff;border:1px solid #ececf3;border-radius:16px;padding:20px}
+.category-detail h3{margin:0 0 8px;font-size:19px}.category-detail p{color:#707589;font-size:13px;margin:0 0 13px;line-height:1.5}
+.category-tags{display:flex;flex-wrap:wrap;gap:8px}.category-tag{font-size:12px;border-radius:999px;background:#f5f5f9;padding:7px 10px;color:#45495d}.category-tag.live{background:#fce7f3;color:#a21caf;text-decoration:none;font-weight:700}
+.category-note{font-size:11px!important;color:#9699a7!important;margin:12px 0 0!important}
+@media(max-width:760px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category-card{padding:15px;min-height:158px}.category-details{grid-template-columns:1fr}.category-hub{padding:0 12px}}
 
 
+<style>
+.most-used{max-width:1180px;margin:0 auto 28px;padding:0 18px}
+.most-used h2{text-align:center;margin:0 0 6px;font-size:26px;color:#171827}
+.most-used>p{text-align:center;color:#697086;margin:0 0 16px;font-size:13px}
+.most-used-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.most-used-grid a{display:flex;flex-direction:column;gap:7px;padding:15px;background:#fff;border:1px solid #ececf3;border-radius:14px;color:#25263a;text-decoration:none;box-shadow:0 6px 18px rgba(31,25,60,.05)}
+.most-used-grid a:hover{border-color:#e9a6ce;transform:translateY(-2px)}
+.most-used-grid b{font-size:13px}.most-used-grid small{font-size:11px;line-height:1.45;color:#74788b}
+@media(max-width:900px){.most-used-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.most-used{padding:0 12px}.most-used-grid{grid-template-columns:repeat(2,1fr)}}
 
-/* ===== PDFAURA REFINED PREMIUM TOOL CARDS ===== */
-.home-inner .tool-action-btn{
-  min-height:148px!important;height:148px!important;padding:17px 12px 15px!important;
-  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
-  gap:10px!important;border:1px solid #eadce5!important;border-radius:21px!important;
-  background:#fff!important;box-shadow:0 5px 16px rgba(49,18,37,.055),0 1px 2px rgba(49,18,37,.035)!important;
-  color:#30202a!important;text-align:center!important;position:relative;overflow:hidden;
-}
-.home-inner .tool-action-btn::before{height:4px;opacity:1;background:var(--tool-accent)!important}
-.home-inner .tool-action-btn::after{width:100px;height:100px;right:-55px;bottom:-60px;background:var(--tool-glow)!important}
-#scanBtn{--tool-accent:linear-gradient(90deg,#3b82f6,#2563eb);--tool-glow:rgba(59,130,246,.08);--tool-color:#2563eb;--tool-bg:#eff6ff;--tool-border:#bfdbfe}
-#galleryBtn{--tool-accent:linear-gradient(90deg,#a78bfa,#7c3aed);--tool-glow:rgba(124,58,237,.08);--tool-color:#7c3aed;--tool-bg:#f5f3ff;--tool-border:#ddd6fe}
-#idCardBtn{--tool-accent:linear-gradient(90deg,#2dd4bf,#0f9f8f);--tool-glow:rgba(15,159,143,.08);--tool-color:#0f9f8f;--tool-bg:#f0fdfa;--tool-border:#99f6e4}
-.passport-action-btn{--tool-accent:linear-gradient(90deg,#fb923c,#ea580c);--tool-glow:rgba(234,88,12,.08);--tool-color:#ea580c;--tool-bg:#fff7ed;--tool-border:#fed7aa}
-.home-inner .tool-action-icon{
-  width:54px!important;height:54px!important;border-radius:17px!important;
-  background:var(--tool-bg)!important;border:1px solid var(--tool-border)!important;
-  color:var(--tool-color)!important;box-shadow:0 4px 10px rgba(15,23,42,.045)!important;
-}
-.home-inner .tool-action-icon svg{width:29px!important;height:29px!important;stroke:currentColor!important;stroke-width:1.8!important}
-.home-inner .tool-action-label{font-size:13.5px!important;font-weight:800!important;color:#30202a!important;line-height:1.25!important}
-.home-inner .tool-action-label small{display:block;margin-top:5px;font-size:11px!important;font-weight:600!important;color:#8b7783!important;line-height:1.25}
-.home-inner .tool-action-btn:hover{transform:translateY(-3px)!important;border-color:var(--tool-border)!important;box-shadow:0 12px 25px rgba(49,18,37,.10)!important}
-.home-inner .tool-action-btn:active{transform:scale(.975)!important}
-@media(max-width:640px){
- .home-inner{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
- .home-inner .tool-action-btn{height:138px!important;min-height:138px!important;padding:14px 7px 12px!important;border-radius:18px!important;gap:9px!important}
- .home-inner .tool-action-icon{width:49px!important;height:49px!important;border-radius:15px!important}
- .home-inner .tool-action-icon svg{width:26px!important;height:26px!important}
- .home-inner .tool-action-label{font-size:12.5px!important}
- .home-inner .tool-action-label small{font-size:10.5px!important}
-}
-@media(prefers-reduced-motion:reduce){.home-inner .tool-action-btn{transition:none!important}}
-
-
-/* JPG to PDF tool card */
-.jpg-pdf-action{--tool-accent:linear-gradient(90deg,#f59e0b,#ea580c);--tool-glow:rgba(234,88,12,.08);--tool-color:#ea580c;--tool-bg:#fff7ed;--tool-border:#fed7aa;display:flex;align-items:center;justify-content:center;}
-.jpg-pdf-action .tool-action-icon{background:var(--tool-bg)!important;border-color:var(--tool-border)!important;color:var(--tool-color)!important}
+/* Compact category navigation */
+.header-inner{display:flex;align-items:center;justify-content:space-between}
+.category-menu-button{width:44px;height:44px;border:1px solid #eee1eb;border-radius:12px;background:#fff;color:#242235;display:grid;place-items:center;cursor:pointer;font-size:25px;line-height:1;text-decoration:none}
+.category-menu-button:hover{background:#fff1f7;border-color:#e9a6ce}
+.most-used-title-only{max-width:1180px;margin:24px auto 12px;padding:0 18px}
+.most-used-title-only h2{text-align:center;margin:0;font-size:26px;font-weight:850;color:#171827}
+@media(max-width:650px){.most-used-title-only{margin:18px auto 10px;padding:0 12px}.most-used-title-only h2{font-size:22px}}
 
 </style>
+</style>
+
+<style>
+.pda-reviews{max-width:1120px;margin:35px auto;padding:24px;background:#fff;border:1px solid #ececf3;border-radius:20px;box-shadow:0 8px 25px #1f193c0a;color:#202235}
+.pda-review-head{display:flex;justify-content:space-between;gap:18px;align-items:center}.pda-reviews h2{margin:0 0 6px;font-size:25px}.pda-reviews p{color:#707589;font-size:13px}.pda-rating-summary{display:grid;text-align:center;gap:3px}.pda-rating-summary strong{font-size:30px}.pda-rating-summary span{color:#e5a000;letter-spacing:2px}.pda-rating-summary small{color:#777}
+#pda-review-form{display:grid;gap:12px;margin:20px 0;padding:17px;background:#fff9fc;border-radius:14px}
+#pda-review-form label{display:grid;gap:6px;font-size:13px;font-weight:650}
+#pda-review-form select,#pda-review-form input,#pda-review-form textarea{width:100%;padding:10px;border:1px solid #e5dce8;border-radius:9px;background:white;font:inherit}
+.pda-ratings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#pda-review-form button{border:0;border-radius:10px;background:#d63384;color:white;padding:12px 18px;font-weight:750;cursor:pointer}
+.pda-review-item{padding:14px 0;border-bottom:1px solid #eee;display:grid;gap:6px}.pda-review-stars{color:#e5a000}.pda-review-meta{font-size:11px;color:#858091}.pda-review-text{font-size:13px;line-height:1.5}.pda-privacy-note{display:block;color:#858091;line-height:1.5;margin-top:12px}
+@media(max-width:650px){.pda-reviews{margin:25px 12px;padding:17px}.pda-review-head{align-items:flex-start}.pda-ratings{grid-template-columns:repeat(2,1fr)}}
+</style>
+
 </head>
 <body>
 
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="./" aria-label="PDFAura home"><img class="brand-logo" src="./favicon.png" alt="PDFAura pink logo" width="40" height="40"> <span>PDFAura</span></a>
-    <nav class="header-nav">
-      <a href="#features">Features</a>
-      <a href="#how-it-works">How it works</a>
-      <a href="#faq">FAQ</a>
-    </nav>
+    <a class="category-menu-button" href="./categories.html" aria-label="Open categories" title="Categories">☰</a>
   </div>
 </header>
 
@@ -692,7 +648,9 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
     </div>
   </section>
 
-  <div class="desktop-layout">
+  <section class="most-used-title-only" aria-label="Most used tools"><h2>🔥 Most Used Tools</h2></section>
+
+<div class="desktop-layout">
 
     <div class="desktop-left">
       <section class="app-section">
@@ -726,40 +684,20 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
 
                 <div class="or-divider" id="phoneScanDivider">OR</div>
 
-                <button id="scanBtn" class="scan-btn tool-action-btn">
-  <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
-  <span class="tool-action-label">Use this device camera<small>Scan with camera</small></span>
-</button>
+                <button id="scanBtn" class="scan-btn tool-action-btn"><span class="tool-action-icon" aria-hidden="true">📷</span><span class="tool-action-label">Use this device camera</span></button>
                 <div class="privacy-note">Files never leave your device</div>
 
                 <div class="or-divider">OR</div>
 
-                <button id="galleryBtn" class="gallery-btn tool-action-btn">
-  <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="m4 17 5-5 3.5 3 2.5-2 5 4"/></svg></span>
-  <span class="tool-action-label">Choose from Gallery<small>Select photos</small></span>
-</button>
+                <button id="galleryBtn" class="gallery-btn tool-action-btn"><span class="tool-action-icon" aria-hidden="true">🖼️</span><span class="tool-action-label">Choose from Gallery</span></button>
 
                 <div class="or-divider">OR</div>
 
-                <button id="idCardBtn" class="id-btn tool-action-btn">
-  <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><circle cx="8" cy="10" r="2"/><path d="M5 16c.7-1.6 1.7-2.4 3-2.4s2.3.8 3 2.4M13.5 9h4M13.5 12h4M13.5 15h2.5"/></svg></span>
-  <span class="tool-action-label">Scan ID Card<small>Front &amp; back</small></span>
-</button>
+                <button id="idCardBtn" class="id-btn tool-action-btn"><span class="tool-action-icon" aria-hidden="true">🪪</span><span class="tool-action-label">Scan ID Card <small>Front &amp; Back</small></span></button>
 <div class="or-divider">OR</div>
 <button onclick="location.href='./passport.html'" class="id-btn tool-action-btn passport-action-btn">
-  <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.5c.7-3.2 3-5 6.5-5s5.8 1.8 6.5 5"/><path d="M4 4h3M17 4h3M4 20h3M17 20h3"/></svg></span>
-  <span class="tool-action-label">Passport Size Photo<small>Make ID-size photos</small></span>
+  <span class="tool-action-icon" aria-hidden="true">🧑‍💼</span><span class="tool-action-label">Passport Size Photo</span>
 </button>
-<div class="or-divider">OR</div>
-<a href="./jpg-to-pdf.html" class="tool-action-btn jpg-pdf-action" style="text-decoration:none">
-  <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2.8h8l4 4v14.4H6z"/><path d="M14 2.8v4.4h4M8.5 12h7M8.5 15.5h7M8.5 19h4"/><path d="M3 6v15h12"/></svg></span>
-  <span class="tool-action-label">JPG to PDF<small>Instant • Original quality</small></span>
-</a>
-<div class="or-divider">OR</div>
-<a href="./scan-to-edit.html" class="tool-action-btn" style="text-decoration:none;--tool-accent:linear-gradient(90deg,#14b8a6,#0f766e);--tool-color:#0f766e;--tool-bg:#f0fdfa;--tool-border:#99f6e4">
-  <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM19 14v6M14 20h3"/></svg></span>
-  <span class="tool-action-label">Scan to Editable Document<small>Phone scan • OCR • Edit • Print</small></span>
-</a>
                 <input type="file" id="galleryInput" accept="image/*" multiple style="display:none">
               </div>
             </div>
@@ -1371,6 +1309,37 @@ phoneCancelBtn.addEventListener('click', closePhoneModal);
 
 $('year').textContent=new Date().getFullYear();
 window.addEventListener('beforeunload', ()=>{ stopScanner(); clearInterval(pollTimer); });
+</script>
+
+<section class="pda-reviews" id="pd-aura-reviews">
+ <div class="pda-review-head"><div><h2>PDFAura User Reviews</h2><p>Share your real experience and help us improve.</p></div><div class="pda-rating-summary"><strong id="pda-average">—</strong><span>★★★★★</span><small id="pda-total">No reviews yet</small></div></div>
+ <form id="pda-review-form">
+  <label>Which tool did you use? <select name="tool" required><option value="pdf-scanner">PDF Scanner</option><option value="jpg-to-pdf">JPG to PDF</option><option value="passport-photo">Passport Photo Maker</option><option value="phone-scanner">Phone Scanner</option><option value="ocr-notes-editor">OCR Notes Editor</option></select></label>
+  <div class="pda-ratings">
+   <label>Overall experience <select name="overall" required><option value="">Rate 1–5</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+   <label>Tool experience <select name="experience" required><option value="">Rate 1–5</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+   <label>Processing speed <select name="speed" required><option value="">Rate 1–5</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+   <label>Output quality <select name="output_quality" required><option value="">Rate 1–5</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+   <label>Privacy experience <select name="privacy_experience" required><option value="">Rate 1–5</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+   <label>Ease of use <select name="ease_of_use" required><option value="">Rate 1–5</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+  </div>
+  <label>Display name (optional) <input name="display_name" maxlength="60" placeholder="Your name"></label>
+  <label>Your review (optional) <textarea name="review_text" maxlength="1000" rows="3" placeholder="Tell others about your experience"></textarea></label>
+  <button type="submit">Submit review</button><p id="pda-review-status" role="status"></p>
+ </form>
+ <h3>Recent Reviews</h3><div id="pda-recent-reviews"><p>Loading reviews…</p></div>
+ <small class="pda-privacy-note">Privacy ratings reflect a reviewer's experience and are not a security certification. Do not include personal or sensitive information in reviews.</small>
+</section>
+
+<script>
+(() => {
+ const form=document.getElementById('pda-review-form'); if(!form)return;
+ const status=document.getElementById('pda-review-status'), list=document.getElementById('pda-recent-reviews');
+ const stars=n=>'★'.repeat(Number(n)||0)+'☆'.repeat(5-(Number(n)||0));
+ const load=async()=>{try{const r=await fetch('/api/reviews?tool=all&limit=8');if(!r.ok)throw 0;const d=await r.json();document.getElementById('pda-average').textContent=d.summary.average??'—';document.getElementById('pda-total').textContent=(d.summary.count||0)+' reviews';list.replaceChildren();if(!d.reviews.length){list.textContent='No reviews yet. Be the first to share your experience.';return;}d.reviews.forEach(v=>{const box=document.createElement('article');box.className='pda-review-item';const top=document.createElement('b');top.textContent=v.display_name||'PDFAura user';const rating=document.createElement('span');rating.className='pda-review-stars';rating.textContent=stars(v.overall);const meta=document.createElement('span');meta.className='pda-review-meta';meta.textContent=v.tool_slug.replaceAll('-',' ')+' · '+new Date(v.created_at).toLocaleDateString();const body=document.createElement('p');body.className='pda-review-text';body.textContent=v.review_text||'Rating submitted';box.append(top,rating,meta,body);list.append(box);});}catch(e){list.textContent='Reviews are temporarily unavailable.';}};
+ form.addEventListener('submit',async e=>{e.preventDefault();status.textContent='Submitting…';const f=new FormData(form),data=Object.fromEntries(f.entries());['overall','experience','speed','output_quality','privacy_experience','ease_of_use'].forEach(k=>data[k]=Number(data[k]));try{const r=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Submission failed');status.textContent='Thank you! Your review is now published.';form.reset();await load();}catch(err){status.textContent=err.message;}});
+ load();
+})();
 </script>
 </body>
 </html>
