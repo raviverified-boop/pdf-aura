@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDFAura Review Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5f8;color:#202033;font:15px Arial,sans-serif}
+main{max-width:850px;margin:36px auto;padding:22px}h1{margin:0 0 8px}p{color:#626273}
+.panel,.review{background:white;border:1px solid #e8e3eb;border-radius:14px;padding:18px;margin:14px 0}
+input{width:100%;padding:12px;border:1px solid #cfc9d4;border-radius:8px;margin:8px 0 12px}
+button{border:0;border-radius:8px;padding:10px 15px;background:#c52c78;color:white;font-weight:700;cursor:pointer}
+button.delete{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}
+.meta{font-size:13px;color:#777}.message{font-weight:700;margin-top:12px}
+.review p{white-space:pre-wrap}.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+<h1>PDFAura Review Admin</h1>
+<p>Private admin page. Enter your admin key to load and manage reviews.</p>
+<section class="panel">
+<label for="key"><b>Admin key</b></label>
+<input id="key" type="password" autocomplete="off" placeholder="Enter PDFAURA_ADMIN_KEY">
+<button id="load">Load reviews</button>
+<div id="message" class="message" role="status"></div>
+</section>
+<section id="reviews" aria-live="polite"></section>
+</main>
+<script>
+const keyInput=document.getElementById('key');
+const message=document.getElementById('message');
+const list=document.getElementById('reviews');
+function say(t){message.textContent=t}
+async function loadReviews(){
+  const key=keyInput.value.trim();
+  if(!key){say('Enter the admin key first.');return}
+  say('Loading reviews…');list.replaceChildren();
+  try{
+    const r=await fetch('/api/reviews?tool=all&limit=30',{cache:'no-store'});
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error||'Could not load reviews');
+    if(!data.reviews||!data.reviews.length){say('No reviews found.');return}
+    say(`${data.reviews.length} recent review(s) loaded.`);
+    data.reviews.forEach(review=>{
+      const card=document.createElement('article');card.className='review';
+      const top=document.createElement('div');top.className='top';
+      const info=document.createElement('div');
+      const heading=document.createElement('b');
+      heading.textContent=`#${review.id} · ${review.display_name||'Anonymous'} · ${review.overall}/5`;
+      const meta=document.createElement('div');meta.className='meta';
+      meta.textContent=`Tool: ${review.tool_slug} · ${new Date(review.created_at).toLocaleString()}`;
+      info.append(heading,meta);top.append(info);
+      const del=document.createElement('button');del.className='delete';del.textContent='Delete review';
+      del.addEventListener('click',async()=>{
+        if(!confirm(`Delete review #${review.id}? This cannot be undone.`))return;
+        del.disabled=true;
+        try{
+          const response=await fetch('/api/admin/reviews/delete',{
+            method:'POST',
+            headers:{'Content-Type':'application/json','x-admin-key':key},
+            body:JSON.stringify({id:review.id})
+          });
+          const result=await response.json();
+          if(!response.ok)throw new Error(result.error||'Delete failed');
+          card.remove();say(`Review #${review.id} deleted.`);
+        }catch(e){say(e.message);del.disabled=false}
+      });
+      top.append(del);
+      const text=document.createElement('p');text.textContent=review.review_text||'(No written comment)';
+      card.append(top,text);list.append(card);
+    });
+  }catch(e){say(e.message)}
+}
+document.getElementById('load').addEventListener('click',loadReviews);
+</script>
+</body>
+</html>
