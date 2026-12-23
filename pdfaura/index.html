@@ -573,6 +573,93 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
   .header-nav{gap:12px;font-size:12px}
 }
 
+
+/* ===== PDFAURA COLORFUL TOOL ICONS + CLEAN CARDS ===== */
+.tool-action-btn{
+  position:relative; isolation:isolate; overflow:hidden;
+  min-height:132px!important; padding:17px 12px!important;
+  gap:11px!important; border:1px solid #f0c2d7!important;
+  border-radius:20px!important;
+  background:linear-gradient(145deg,#fff 0%,#fff8fc 58%,#ffedf5 100%)!important;
+  box-shadow:0 8px 22px rgba(137,35,83,.075),inset 0 1px 0 rgba(255,255,255,.95)!important;
+  color:#742044!important;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.tool-action-btn::before{
+  content:"";position:absolute;inset:0 0 auto;height:3px;
+  background:linear-gradient(90deg,#f9a8d4,#db2777,#f9a8d4);
+  opacity:.8;z-index:-1;
+}
+.tool-action-btn::after{
+  content:"";position:absolute;width:105px;height:105px;border-radius:50%;
+  right:-48px;bottom:-58px;background:rgba(244,114,182,.075);z-index:-1;
+}
+.tool-action-btn:active{transform:scale(.975);box-shadow:0 3px 10px rgba(137,35,83,.09)!important}
+.tool-action-btn:hover{transform:translateY(-2px);border-color:#e879ad!important;box-shadow:0 13px 26px rgba(137,35,83,.13)!important}
+.tool-action-icon{
+  width:49px!important;height:49px!important;border-radius:16px!important;
+  display:grid!important;place-items:center;
+  background:linear-gradient(145deg,#fff,#fdf2f8)!important;
+  border:1px solid rgba(148,163,184,.16);
+  box-shadow:0 5px 13px rgba(30,41,59,.09),inset 0 1px 0 #fff;
+}
+.tool-action-icon svg{
+  width:27px;height:27px;fill:none;stroke:currentColor;
+  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+}
+#scanBtn .tool-action-icon{background:linear-gradient(145deg,#dbeafe,#eff6ff)!important;border-color:#bfdbfe;color:#2563eb}
+#galleryBtn .tool-action-icon{background:linear-gradient(145deg,#f3e8ff,#faf5ff)!important;border-color:#ddd6fe;color:#7c3aed}
+#idCardBtn .tool-action-icon{background:linear-gradient(145deg,#ccfbf1,#f0fdfa)!important;border-color:#99f6e4;color:#0f9f8f}
+.passport-action-btn .tool-action-icon{background:linear-gradient(145deg,#ffedd5,#fff7ed)!important;border-color:#fed7aa;color:#ea580c}
+.tool-action-label{font-size:13px!important;font-weight:800!important;letter-spacing:-.015em;color:#63203e!important}
+.tool-action-label small{font-size:10.5px!important;font-weight:600!important;color:#a16a83!important;letter-spacing:0}
+@media(max-width:640px){
+  .home-inner{gap:11px!important}
+  .tool-action-btn{min-height:124px!important;padding:14px 8px!important;border-radius:19px!important}
+  .tool-action-icon{width:47px!important;height:47px!important}
+  .tool-action-icon svg{width:24px;height:24px}
+  .tool-action-label{font-size:12.5px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .tool-action-btn{transition:none!important}
+}
+
+
+
+/* ===== PDFAURA REFINED PREMIUM TOOL CARDS ===== */
+.home-inner .tool-action-btn{
+  min-height:148px!important;height:148px!important;padding:17px 12px 15px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:10px!important;border:1px solid #eadce5!important;border-radius:21px!important;
+  background:#fff!important;box-shadow:0 5px 16px rgba(49,18,37,.055),0 1px 2px rgba(49,18,37,.035)!important;
+  color:#30202a!important;text-align:center!important;position:relative;overflow:hidden;
+}
+.home-inner .tool-action-btn::before{height:4px;opacity:1;background:var(--tool-accent)!important}
+.home-inner .tool-action-btn::after{width:100px;height:100px;right:-55px;bottom:-60px;background:var(--tool-glow)!important}
+#scanBtn{--tool-accent:linear-gradient(90deg,#3b82f6,#2563eb);--tool-glow:rgba(59,130,246,.08);--tool-color:#2563eb;--tool-bg:#eff6ff;--tool-border:#bfdbfe}
+#galleryBtn{--tool-accent:linear-gradient(90deg,#a78bfa,#7c3aed);--tool-glow:rgba(124,58,237,.08);--tool-color:#7c3aed;--tool-bg:#f5f3ff;--tool-border:#ddd6fe}
+#idCardBtn{--tool-accent:linear-gradient(90deg,#2dd4bf,#0f9f8f);--tool-glow:rgba(15,159,143,.08);--tool-color:#0f9f8f;--tool-bg:#f0fdfa;--tool-border:#99f6e4}
+.passport-action-btn{--tool-accent:linear-gradient(90deg,#fb923c,#ea580c);--tool-glow:rgba(234,88,12,.08);--tool-color:#ea580c;--tool-bg:#fff7ed;--tool-border:#fed7aa}
+.home-inner .tool-action-icon{
+  width:54px!important;height:54px!important;border-radius:17px!important;
+  background:var(--tool-bg)!important;border:1px solid var(--tool-border)!important;
+  color:var(--tool-color)!important;box-shadow:0 4px 10px rgba(15,23,42,.045)!important;
+}
+.home-inner .tool-action-icon svg{width:29px!important;height:29px!important;stroke:currentColor!important;stroke-width:1.8!important}
+.home-inner .tool-action-label{font-size:13.5px!important;font-weight:800!important;color:#30202a!important;line-height:1.25!important}
+.home-inner .tool-action-label small{display:block;margin-top:5px;font-size:11px!important;font-weight:600!important;color:#8b7783!important;line-height:1.25}
+.home-inner .tool-action-btn:hover{transform:translateY(-3px)!important;border-color:var(--tool-border)!important;box-shadow:0 12px 25px rgba(49,18,37,.10)!important}
+.home-inner .tool-action-btn:active{transform:scale(.975)!important}
+@media(max-width:640px){
+ .home-inner{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ .home-inner .tool-action-btn{height:138px!important;min-height:138px!important;padding:14px 7px 12px!important;border-radius:18px!important;gap:9px!important}
+ .home-inner .tool-action-icon{width:49px!important;height:49px!important;border-radius:15px!important}
+ .home-inner .tool-action-icon svg{width:26px!important;height:26px!important}
+ .home-inner .tool-action-label{font-size:12.5px!important}
+ .home-inner .tool-action-label small{font-size:10.5px!important}
+}
+@media(prefers-reduced-motion:reduce){.home-inner .tool-action-btn{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -634,19 +721,29 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
 
                 <div class="or-divider" id="phoneScanDivider">OR</div>
 
-                <button id="scanBtn" class="scan-btn tool-action-btn"><span class="tool-action-icon" aria-hidden="true">📷</span><span class="tool-action-label">Use this device camera</span></button>
+                <button id="scanBtn" class="scan-btn tool-action-btn">
+  <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+  <span class="tool-action-label">Use this device camera<small>Scan with camera</small></span>
+</button>
                 <div class="privacy-note">Files never leave your device</div>
 
                 <div class="or-divider">OR</div>
 
-                <button id="galleryBtn" class="gallery-btn tool-action-btn"><span class="tool-action-icon" aria-hidden="true">🖼️</span><span class="tool-action-label">Choose from Gallery</span></button>
+                <button id="galleryBtn" class="gallery-btn tool-action-btn">
+  <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="m4 17 5-5 3.5 3 2.5-2 5 4"/></svg></span>
+  <span class="tool-action-label">Choose from Gallery<small>Select photos</small></span>
+</button>
 
                 <div class="or-divider">OR</div>
 
-                <button id="idCardBtn" class="id-btn tool-action-btn"><span class="tool-action-icon" aria-hidden="true">🪪</span><span class="tool-action-label">Scan ID Card <small>Front &amp; Back</small></span></button>
+                <button id="idCardBtn" class="id-btn tool-action-btn">
+  <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><circle cx="8" cy="10" r="2"/><path d="M5 16c.7-1.6 1.7-2.4 3-2.4s2.3.8 3 2.4M13.5 9h4M13.5 12h4M13.5 15h2.5"/></svg></span>
+  <span class="tool-action-label">Scan ID Card<small>Front &amp; back</small></span>
+</button>
 <div class="or-divider">OR</div>
 <button onclick="location.href='./passport.html'" class="id-btn tool-action-btn passport-action-btn">
-  <span class="tool-action-icon" aria-hidden="true">🧑‍💼</span><span class="tool-action-label">Passport Size Photo</span>
+  <span class="tool-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.5c.7-3.2 3-5 6.5-5s5.8 1.8 6.5 5"/><path d="M4 4h3M17 4h3M4 20h3M17 20h3"/></svg></span>
+  <span class="tool-action-label">Passport Size Photo<small>Make ID-size photos</small></span>
 </button>
                 <input type="file" id="galleryInput" accept="image/*" multiple style="display:none">
               </div>
