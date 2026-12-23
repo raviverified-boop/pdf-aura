@@ -142,7 +142,7 @@
   }
   .passport-guide-frame {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: min(82vw, 360px, calc(58vh * 35 / 45));
+    width: min(90vw, 420px, calc(78vh * 35 / 45));
     aspect-ratio: 35 / 45;
     border: 3px solid #ec4899; border-radius: 8px;
     box-shadow: 0 0 0 9999px rgba(0,0,0,.62);
@@ -191,7 +191,7 @@
     <button class="big-btn tertiary" id="idCardBtn">🪪 Scan ID Card (Front &amp; Back)</button>
     <button class="big-btn" id="passportCameraBtn" style="background:linear-gradient(135deg,#db2777,#ec4899);box-shadow:0 8px 20px rgba(219,39,119,.25);">🪪 Passport Size Camera (35×45 mm)</button>
     <div class="preview" id="preview"></div>
-    <button class="send-btn" id="sendBtn" disabled>Send to Laptop → Auto PDF</button>
+    <button class="send-btn" id="sendBtn" disabled>Send Document Photos to Laptop</button>
     <div class="status" id="status"></div>
     <div class="error hidden" id="error"></div>
   </div>
@@ -567,10 +567,17 @@ async function openPassportCamera(){
   }
 }
 
+let passportSwitching = false;
 async function switchPassportCamera(){
-  if(!passportScanner.classList.contains('show')) return;
+  if(!passportScanner.classList.contains('show') || passportSwitching) return;
+  passportSwitching = true;
+  $('passportSwitch').disabled = true;
+  $('passportSwitch').textContent = 'Switching…';
   passportFacing = passportFacing === 'user' ? 'environment' : 'user';
   await openPassportCamera();
+  $('passportSwitch').disabled = false;
+  $('passportSwitch').textContent = '↔ Switch Camera';
+  passportSwitching = false;
 }
 
 function stopPassportCamera(){
