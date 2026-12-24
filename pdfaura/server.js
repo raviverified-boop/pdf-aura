@@ -1,3 +1,4 @@
+
 // server.js — PDFAura (passport uploads are tagged separately)
 const http = require('http');
 const fs = require('fs');
@@ -229,6 +230,15 @@ const server = http.createServer((req,res) => {
       return printJSON(res,404,{status:'unknown'});
 
     return printJSON(res,200,{status:j.status,message:j.message||''});
+  }
+
+  // Agent heartbeat: confirms the Windows agent is online even when no printer is installed.
+  if (req.method === 'POST' && pathname === '/api/print/heartbeat') {
+    if(!agentOK(req))
+      return printJSON(res,401,{error:'Print agent authentication failed.'});
+
+    printState.agentSeenAt=Date.now();
+    return printJSON(res,200,{ok:true,agentOnline:true});
   }
 
   if (
