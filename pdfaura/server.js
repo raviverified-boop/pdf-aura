@@ -140,7 +140,12 @@ const server = http.createServer((req,res) => {
   if (req.method === 'GET' && pathname === '/api/pages') {
     const s = getSession(url.searchParams.get('session'));
     if (!s) return sendJSON(res,410,{error:'Session expired or invalid. Please scan a new QR code.'});
-    return sendJSON(res,200,{pages:s.pages,count:s.pages.length,done:s.done});
+    return sendJSON(res,200,{
+      pages:s.pages,
+      count:s.pages.length,
+      done:s.done,
+      expiresAt:s.expiresAt
+    });
   }
 
   if (req.method === 'POST' && pathname === '/api/end') {
