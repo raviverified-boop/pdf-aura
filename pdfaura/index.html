@@ -607,10 +607,22 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
 .header-inner{display:flex;align-items:center;justify-content:space-between}
 .category-menu-button{width:44px;height:44px;border:1px solid #eee1eb;border-radius:12px;background:#fff;color:#242235;display:grid;place-items:center;cursor:pointer;font-size:25px;line-height:1;text-decoration:none}
 .category-menu-button:hover{background:#fff1f7;border-color:#e9a6ce}
-.most-used-title-only{max-width:1180px;margin:24px auto 12px;padding:0 18px}
-.most-used-title-only h2{text-align:center;margin:0;font-size:26px;font-weight:850;color:#171827}
-@media(max-width:650px){.most-used-title-only{margin:18px auto 10px;padding:0 12px}.most-used-title-only h2{font-size:22px}}
-
+.most-used-section{max-width:1180px;margin:24px auto 16px;padding:0 18px}
+.most-used-panel{background:linear-gradient(145deg,#fff 0%,#fff8fc 100%);border:1px solid #f1cddd;border-radius:22px;padding:20px;box-shadow:0 8px 26px rgba(190,24,93,.07)}
+.most-used-panel h2{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 16px;text-align:center;font-size:25px;font-weight:850;color:#171827}
+.heading-flame{font-size:20px}
+.most-used-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.most-used-card{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:78px;padding:12px;background:#fff;border:1px solid #f0dce7;border-radius:15px;box-shadow:0 3px 12px rgba(30,20,40,.04);color:#241b2b;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.most-used-card:hover{transform:translateY(-2px);border-color:#e879b0;box-shadow:0 8px 18px rgba(190,24,93,.11)}
+.most-used-icon-wrap{position:relative;display:block;flex:none}
+.most-used-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#fce7f3;font-size:22px}
+.mini-fire{position:absolute;right:-6px;top:-8px;font-size:12px;line-height:1;filter:drop-shadow(0 1px 1px #fff)}
+.most-used-copy{display:grid;gap:4px;min-width:0}
+.most-used-copy strong{font-size:13px;font-weight:800;line-height:1.2}
+.most-used-copy small{font-size:10px;line-height:1.35;color:#747080}
+.most-used-arrow{margin-left:auto;flex:none;color:#c02670;font-size:19px;font-weight:800}
+@media(max-width:900px){.most-used-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.most-used-section{margin:18px auto 10px;padding:0 10px}.most-used-panel{padding:15px 11px;border-radius:18px}.most-used-panel h2{font-size:21px;margin-bottom:13px}.most-used-grid{grid-template-columns:1fr;gap:9px}.most-used-card{min-height:68px;padding:10px 12px}.most-used-copy strong{font-size:14px}.most-used-copy small{font-size:11px}}
 </style>
 </style>
 
@@ -626,6 +638,121 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
 @media(max-width:650px){.pda-reviews{margin:25px 12px;padding:17px}.pda-review-head{align-items:flex-start}.pda-ratings{grid-template-columns:repeat(2,1fr)}}
 </style>
 
+
+<style id="pdfaura-premium-visual-refresh">
+:root{--aura-pink:#e83e91;--aura-violet:#7756e8;--aura-ink:#211a2d}
+body{font-family:Inter,"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.012em}
+.hero{padding-top:22px}
+.hero-badge,.intro-kicker{box-shadow:0 5px 18px rgba(216,55,137,.12);letter-spacing:.045em}
+.category-intro{max-width:850px;margin:12px auto 20px;padding:4px 20px;text-align:center;animation:auraRise .65s ease both}
+.category-intro .intro-kicker{display:inline-block;padding:6px 12px;border:1px solid #f4c8df;border-radius:99px;background:linear-gradient(120deg,#fff,#fff0f7);color:#b52b75;font-size:10px;font-weight:850}
+.category-intro h2{margin:10px 0 5px;color:var(--aura-ink);font-size:clamp(23px,3vw,31px);font-weight:900;letter-spacing:-.045em}
+.category-intro p{max-width:680px;margin:0 auto;color:#777184;font-size:13px;line-height:1.65}
+.brand-logo{filter:drop-shadow(0 4px 5px rgba(213,44,128,.25));animation:auraLogoFloat 3.2s ease-in-out infinite;transform-origin:center}
+.brand:hover .brand-logo{filter:drop-shadow(0 0 9px rgba(232,62,145,.7))}
+.most-used-panel{position:relative;overflow:hidden;background:radial-gradient(ellipse at 10% 0%,rgba(255,221,239,.55),transparent 42%),linear-gradient(145deg,#fff 0%,#fff8fc 100%);box-shadow:0 15px 38px rgba(111,55,100,.09),inset 0 1px 0 #fff}
+.most-used-panel:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#ff8bc4,#8668f1,#ff8bc4);opacity:.85}
+.most-used-card{isolation:isolate;min-height:88px;border-color:#f0d9e7;box-shadow:0 7px 16px rgba(40,20,50,.055),inset 0 1px 0 #fff;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+.most-used-card:hover{transform:translateY(-5px) scale(1.015);box-shadow:0 15px 25px rgba(190,24,93,.14),0 4px 0 rgba(191,48,126,.08);border-color:#e879b0}
+.most-used-icon-wrap{perspective:500px}
+.most-used-icon{position:relative;width:48px;height:48px;border:1px solid rgba(255,255,255,.95);border-radius:15px;background:linear-gradient(145deg,#fff 0%,#ffe4f1 58%,#f7c6e0 100%);box-shadow:0 7px 0 #e7b6d0,0 10px 16px rgba(167,65,121,.17),inset 0 2px 3px #fff;font-size:25px;transform:rotateX(8deg) rotateY(-9deg);transition:transform .3s,box-shadow .3s;animation:auraIconBob 3.4s ease-in-out infinite}
+.most-used-card:nth-child(2) .most-used-icon{background:linear-gradient(145deg,#fff,#e2f4ff 60%,#b9ddf5);box-shadow:0 7px 0 #a9cce4,0 10px 16px rgba(63,128,170,.15),inset 0 2px 3px #fff;animation-delay:.25s}
+.most-used-card:nth-child(3) .most-used-icon{background:linear-gradient(145deg,#fff,#eee7ff 60%,#d1c2fa);box-shadow:0 7px 0 #c4b3ed,0 10px 16px rgba(111,82,170,.15),inset 0 2px 3px #fff;animation-delay:.5s}
+.most-used-card:nth-child(4) .most-used-icon{background:linear-gradient(145deg,#fff,#e4f8f1 60%,#b9ead8);box-shadow:0 7px 0 #a8d9c8,0 10px 16px rgba(65,143,119,.15),inset 0 2px 3px #fff;animation-delay:.75s}
+.most-used-card:nth-child(5) .most-used-icon{background:linear-gradient(145deg,#fff,#fff0d8 60%,#f6d5a2);box-shadow:0 7px 0 #e8c58e,0 10px 16px rgba(170,119,52,.15),inset 0 2px 3px #fff;animation-delay:1s}
+.most-used-card:hover .most-used-icon{transform:translateY(-3px) rotateX(0) rotateY(0) scale(1.07);box-shadow:0 9px 0 #e7b6d0,0 15px 20px rgba(167,65,121,.2)}
+.mini-fire{filter:drop-shadow(0 2px 3px rgba(236,90,35,.3));animation:auraFire 1.8s ease-in-out infinite;transform-origin:bottom center}
+.category-icon{position:relative;border:1px solid #fff;box-shadow:0 6px 0 rgba(209,154,190,.45),0 9px 16px rgba(48,35,70,.10),inset 0 2px 3px #fff;transform:translateY(-1px);transition:transform .25s,box-shadow .25s}
+.category-card:hover .category-icon{transform:translateY(-5px) rotate(-4deg) scale(1.06);box-shadow:0 10px 0 rgba(209,154,190,.35),0 15px 22px rgba(48,35,70,.14)}
+@keyframes auraIconBob{0%,100%{transform:translateY(0) rotateX(8deg) rotateY(-9deg)}50%{transform:translateY(-3px) rotateX(4deg) rotateY(5deg)}}
+@keyframes auraFire{0%,100%{transform:scale(1) rotate(-5deg)}50%{transform:scale(1.18) rotate(7deg)}}
+@keyframes auraLogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes auraRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:900px){.most-used-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.most-used-card:last-child{grid-column:1/-1}}
+@media(max-width:520px){.category-intro{margin:8px auto 15px;padding:0 14px}.category-intro p{font-size:12px}.most-used-grid{grid-template-columns:1fr}.most-used-card:last-child{grid-column:auto}.most-used-icon{width:46px;height:46px}}
+
+/* PDFAura accessibility + contrast refinement */
+:root{
+  --aura-ink:#171321;
+  --aura-muted:#51485e;
+  --aura-pink:#c21868;
+  --aura-violet:#6241c7;
+}
+body{color:#211a2d;background:#fffafd}
+h1,h2,h3,h4,h5,h6,.section-title,.hero h1,.most-used-title{
+  color:#171321!important;
+}
+p,small,.subtitle,.hero p,.category-intro p,.most-used-card p,
+.most-used-card small,.category-card p,.category-card small,
+.tool-card p,.tool-card small{
+  color:#51485e!important;
+  opacity:1!important;
+}
+.most-used-panel{
+  background:linear-gradient(145deg,#fff 0%,#fff7fb 100%)!important;
+  border-color:#e8c6d9!important;
+}
+.most-used-card{
+  background:#fff!important;
+  border:1px solid #e5d3df!important;
+}
+.most-used-card strong,.most-used-card h3,.most-used-card .tool-name,
+.category-card strong,.category-card h3{
+  color:#21172d!important;
+  font-weight:850!important;
+}
+.most-used-card p,.most-used-card .tool-description{
+  color:#51485e!important;
+}
+.category-intro .intro-kicker{
+  color:#8d1450!important;
+  background:#fff!important;
+  border-color:#e7b8d0!important;
+}
+a{color:#9d1458}
+a:hover{color:#690c3a}
+button,.btn,.primary-btn{font-weight:750}
+::placeholder{color:#655b70!important;opacity:1!important}
+input,select,textarea{color:#211a2d}
+@media(forced-colors:active){
+  .most-used-card,.most-used-panel{border:1px solid CanvasText!important}
+}
+
+</style>
+
+
+<style id="phone-scan-and-20-pages-polish">
+  .home-inner .page-row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;width:100%;}
+  .home-inner .page-num{width:100%;min-width:0;max-width:none;height:38px;border-radius:10px;font-size:14px;}
+  .home-inner .phone-scan-btn{display:flex!important;align-items:center;justify-content:center;gap:13px;position:relative;min-height:66px;height:auto;padding:9px 16px;border:1px solid rgba(255,255,255,.35);border-radius:16px;background:linear-gradient(115deg,#7c3aed 0%,#6d28d9 48%,#4f46e5 100%)!important;color:#fff!important;box-shadow:0 9px 22px rgba(91,33,182,.25),inset 0 1px 0 rgba(255,255,255,.28);}
+  .phone-scan-logo{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:13px;color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.1));box-shadow:inset 0 1px 2px rgba(255,255,255,.35),0 4px 10px rgba(34,16,90,.22);}
+  .phone-scan-logo svg{width:29px;height:29px;filter:drop-shadow(0 2px 2px rgba(25,10,60,.25));}
+  .phone-scan-label{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;line-height:1.2;}
+  .phone-scan-label strong{font-size:15px;font-weight:800;letter-spacing:.1px;}
+  .phone-scan-label small{font-size:10px;font-weight:600;opacity:.88;}
+  .phone-scan-arrow{margin-left:auto;font-size:23px;font-weight:700;transition:transform .2s ease;}
+  .home-inner .phone-scan-btn:hover .phone-scan-arrow{transform:translateX(4px);}
+  .home-inner .phone-scan-btn:hover .phone-scan-logo{animation:phoneLogoPulse .8s ease-in-out infinite alternate;}
+  @keyframes phoneLogoPulse{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-3px) rotate(3deg)}}
+  @media(max-width:640px){.home-inner .page-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.home-inner .page-num{height:36px;min-width:0}.home-inner .phone-scan-btn{display:flex!important;min-height:62px}.home-inner .phone-scan-hint{display:none!important}}
+  @media(prefers-reduced-motion:reduce){.home-inner .phone-scan-btn:hover .phone-scan-logo{animation:none}.phone-scan-arrow{transition:none}}
+</style>
+
+<style>
+.page-row-compact{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;overflow:visible!important}
+.page-row-compact .page-num{min-width:62px;height:44px}
+.custom-pages-wrap{position:relative}
+.custom-pages-btn{min-width:132px!important;display:flex;align-items:center;justify-content:center;gap:10px}
+.custom-pages-menu{position:absolute;z-index:1000;top:calc(100% + 9px);left:50%;transform:translateX(-50%);width:min(310px, calc(100vw - 48px));padding:13px;background:#fff;border:1px solid #e8b6cd;border-radius:15px;box-shadow:0 14px 38px rgba(66,24,48,.18)}
+.custom-pages-menu[hidden]{display:none!important}
+.custom-pages-title{font-size:12px;font-weight:800;color:#402235;margin:0 0 10px;text-align:center}
+.custom-pages-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.custom-page-option{height:35px;border:1px solid #e7c6d5;border-radius:9px;background:#fff;color:#402235;font-weight:750;cursor:pointer}
+.custom-page-option:hover,.custom-page-option.selected{background:#be185d;color:#fff;border-color:#be185d}
+@media(max-width:640px){.page-row-compact .page-num{min-width:58px;height:40px}.custom-pages-btn{min-width:125px!important}}
+</style>
+
 </head>
 <body>
 
@@ -639,8 +766,8 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
 <main class="page">
   <section class="hero">
     <div class="hero-badge">✨ Free • No Signup • 100% Private</div>
-    <h1>Scan &amp; Convert Documents to <span>PDF</span></h1>
-    <p>Point your camera, capture pages, or send photos from your phone — PDFAura builds a clean high-quality PDF and saves it directly to your device.</p>
+    <h1>Everything You Need for <span>Documents</span></h1>
+    <p>Scan, convert, edit PDFs, create passport photos, and manage documents easily — all in one place. Free to use, private, and no signup required.</p>
     <div class="trust-pills">
       <span>🔒 Files stay on your device</span>
       <span>⚡ Instant multi-page PDF</span>
@@ -648,7 +775,38 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
     </div>
   </section>
 
-  <section class="most-used-title-only" aria-label="Most used tools"><h2>🔥 Most Used Tools</h2></section>
+  <section class="most-used-section" aria-label="Most used tools">
+  <div class="most-used-panel">
+    <h2><span class="heading-flame" aria-hidden="true">🔥</span> Most Used Tools</h2>
+    <div class="most-used-grid">
+      <a class="most-used-card" href="./index.html#home">
+        <span class="most-used-icon-wrap"><span class="most-used-icon" aria-hidden="true">📄</span><span class="mini-fire" aria-hidden="true">🔥</span></span>
+        <span class="most-used-copy"><strong>PDF Scanner</strong><small>Scan documents to PDF</small></span>
+        <span class="most-used-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="most-used-card" href="./jpg-to-pdf.html">
+        <span class="most-used-icon-wrap"><span class="most-used-icon" aria-hidden="true">🖼️</span><span class="mini-fire" aria-hidden="true">🔥</span></span>
+        <span class="most-used-copy"><strong>JPG to PDF</strong><small>Convert images into PDF</small></span>
+        <span class="most-used-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="most-used-card" href="./passport.html">
+        <span class="most-used-icon-wrap"><span class="most-used-icon" aria-hidden="true">🪪</span><span class="mini-fire" aria-hidden="true">🔥</span></span>
+        <span class="most-used-copy"><strong>Passport Photo</strong><small>Make passport-size photos</small></span>
+        <span class="most-used-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="most-used-card" href="./phone.html">
+        <span class="most-used-icon-wrap"><span class="most-used-icon" aria-hidden="true">📱</span><span class="mini-fire" aria-hidden="true">🔥</span></span>
+        <span class="most-used-copy"><strong>Phone Scanner</strong><small>Scan using your phone</small></span>
+        <span class="most-used-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="most-used-card" href="./scan-to-edit-word-level.html">
+        <span class="most-used-icon-wrap"><span class="most-used-icon" aria-hidden="true">📝</span><span class="mini-fire" aria-hidden="true">🔥</span></span>
+        <span class="most-used-copy"><strong>Scan to Edit</strong><small>Recognize and edit text</small></span>
+        <span class="most-used-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
 
 <div class="desktop-layout">
 
@@ -670,16 +828,49 @@ body{background:linear-gradient(180deg,#fff8fc 0%,#fff0f7 54%,#fff8fc 100%)}
 
                 <div class="page-card">
                   <div class="page-label">How many pages to scan?</div>
-                  <div class="page-row">
-                    <button class="page-num selected" data-n="1">1</button>
-                    <button class="page-num" data-n="2">2</button>
-                    <button class="page-num" data-n="3">3</button>
-                    <button class="page-num" data-n="4">4</button>
-                    <button class="page-num" data-n="5">5</button>
+                  <div class="page-row page-row-compact" aria-label="Select number of pages">
+                    <button class="page-num selected" id="singlePageBtn" data-n="1" type="button" aria-pressed="true">1</button>
+                    <div class="custom-pages-wrap">
+                      <button class="page-num custom-pages-btn" id="customPagesBtn" type="button" aria-expanded="false" aria-controls="customPagesMenu">Custom <span aria-hidden="true">▾</span></button>
+                      <div class="custom-pages-menu" id="customPagesMenu" hidden>
+                        <div class="custom-pages-title">Choose up to 20 pages</div>
+                        <div class="custom-pages-grid">
+                          <button class="custom-page-option" type="button" data-n="2">2</button>
+<button class="custom-page-option" type="button" data-n="3">3</button>
+<button class="custom-page-option" type="button" data-n="4">4</button>
+<button class="custom-page-option" type="button" data-n="5">5</button>
+<button class="custom-page-option" type="button" data-n="6">6</button>
+<button class="custom-page-option" type="button" data-n="7">7</button>
+<button class="custom-page-option" type="button" data-n="8">8</button>
+<button class="custom-page-option" type="button" data-n="9">9</button>
+<button class="custom-page-option" type="button" data-n="10">10</button>
+<button class="custom-page-option" type="button" data-n="11">11</button>
+<button class="custom-page-option" type="button" data-n="12">12</button>
+<button class="custom-page-option" type="button" data-n="13">13</button>
+<button class="custom-page-option" type="button" data-n="14">14</button>
+<button class="custom-page-option" type="button" data-n="15">15</button>
+<button class="custom-page-option" type="button" data-n="16">16</button>
+<button class="custom-page-option" type="button" data-n="17">17</button>
+<button class="custom-page-option" type="button" data-n="18">18</button>
+<button class="custom-page-option" type="button" data-n="19">19</button>
+<button class="custom-page-option" type="button" data-n="20">20</button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <button id="phoneScanBtn" class="phone-scan-btn">📱 Scan from your phone</button>
+                <button id="phoneScanBtn" class="phone-scan-btn" type="button">
+                  <span class="phone-scan-logo" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" role="img" focusable="false">
+                      <rect x="13" y="3.5" width="22" height="41" rx="5" fill="none" stroke="currentColor" stroke-width="2.8"/>
+                      <path d="M20 8h8M21 39h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                      <path d="M18 16h5v5h-5zM26 16h5v5h-5zM18 24h5v5h-5zM27 25h2v2h-2zM30 29h2v2h-2zM25 30h3v3h-3z" fill="currentColor"/>
+                    </svg>
+                  </span>
+                  <span class="phone-scan-label"><strong>Scan from your phone</strong><small>Open camera • Scan QR • Send pages</small></span>
+                  <span class="phone-scan-arrow" aria-hidden="true">→</span>
+                </button>
                 <div class="phone-scan-hint">Use your phone's gallery, camera or ID card — PDF auto-downloads here</div>
 
                 <div class="or-divider" id="phoneScanDivider">OR</div>
@@ -945,12 +1136,39 @@ torchBtn.addEventListener('click', toggleTorch);
 async function acquireWakeLock(){ try{ if('wakeLock' in navigator && !wakeLock) wakeLock=await navigator.wakeLock.request('screen'); }catch(_){} }
 function releaseWakeLock(){ try{ if(wakeLock){ wakeLock.release(); wakeLock=null; } }catch(_){} }
 
-document.querySelectorAll('.page-num').forEach(btn=>{
+const singlePageBtn = $('singlePageBtn');
+const customPagesBtn = $('customPagesBtn');
+const customPagesMenu = $('customPagesMenu');
+singlePageBtn.addEventListener('click', ()=>{
+  selectedPages=1;
+  singlePageBtn.classList.add('selected');
+  customPagesBtn.classList.remove('selected');
+  customPagesBtn.innerHTML='Custom <span aria-hidden="true">▾</span>';
+  customPagesMenu.hidden=true;
+  customPagesBtn.setAttribute('aria-expanded','false');
+  document.querySelectorAll('.custom-page-option').forEach(b=>b.classList.remove('selected'));
+});
+customPagesBtn.addEventListener('click', ()=>{
+  const opening=customPagesMenu.hidden;
+  customPagesMenu.hidden=!opening;
+  customPagesBtn.setAttribute('aria-expanded',String(opening));
+});
+document.querySelectorAll('.custom-page-option').forEach(btn=>{
   btn.addEventListener('click', ()=>{
-    document.querySelectorAll('.page-num').forEach(b=>b.classList.remove('selected'));
-    btn.classList.add('selected');
     selectedPages=parseInt(btn.dataset.n,10);
+    singlePageBtn.classList.remove('selected');
+    customPagesBtn.classList.add('selected');
+    customPagesBtn.innerHTML=`Custom: ${selectedPages} pages <span aria-hidden="true">▾</span>`;
+    document.querySelectorAll('.custom-page-option').forEach(b=>b.classList.toggle('selected',b===btn));
+    customPagesMenu.hidden=true;
+    customPagesBtn.setAttribute('aria-expanded','false');
   });
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.custom-pages-wrap')){
+    customPagesMenu.hidden=true;
+    customPagesBtn.setAttribute('aria-expanded','false');
+  }
 });
 
 function resetScannerUI(){
