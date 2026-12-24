@@ -402,6 +402,8 @@
   .qr-wrap { position: relative; width: 250px; height: 250px; margin: 0 auto 16px; background: #fff; border: 2px solid var(--border); border-radius: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   #qrCanvas { max-width: 100%; max-height: 100%; display: block; }
   .qr-status { position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(15,23,42,0.86); color: #fff; font-size: 11.5px; padding: 6px 10px; border-radius: 8px; font-weight: 600; }
+  .qr-countdown { display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin: 0 auto 12px; padding: 7px 14px; border-radius: 999px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .qr-countdown.expired { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
   .phone-url-row { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; text-align: left; font-size: 12px; }
   .phone-url-row code { display: block; background: #fff; border: 1px solid var(--border); padding: 8px 10px; margin-top: 6px; border-radius: 6px; font-size: 11px; word-break: break-all; user-select: all; }
   .phone-pages-count { font-size: 13px; font-weight: 700; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 10px; margin-bottom: 14px; }
@@ -1057,6 +1059,7 @@ input,select,textarea{color:#211a2d}
     <button class="phone-modal-close" id="phoneModalClose">✕</button>
     <h2 class="phone-modal-title">📱 Scan from your phone</h2>
     <p class="phone-modal-desc">Scan the QR with your phone camera. Pick photos from gallery or scan an ID card — PDF will automatically create and download here.</p>
+    <div class="qr-countdown" id="qrCountdown" style="display:none;" aria-live="polite">⏱ <span id="qrCountdownText">02:00</span></div>
     <div class="qr-wrap">
       <canvas id="qrCanvas" width="240" height="240"></canvas>
       <div class="qr-status" id="qrStatus">Creating session…</div>
@@ -1420,7 +1423,30 @@ function triggerDownload(blob, filename, msg){
    ============================================================ */
 let currentSession=null, pollTimer=null, creatingPdf=false, pendingPhoneBuild=false;
 let lastPollCount=0, lastChangeTime=0, buildTriggered=false;
+let qrExpiryAt=null, qrCountdownTimer=null;
+const qrCountdown=$("qrCountdown"), qrCountdownText=$("qrCountdownText");
 const SILENCE_TIMEOUT = 12000;
+
+function stopQrCountdown(){
+  clearInterval(qrCountdownTimer); qrCountdownTimer=null; qrExpiryAt=null;
+  qrCountdown.style.display="none"; qrCountdown.classList.remove("expired");
+}
+function startQrCountdown(expiresAt){
+  if(!expiresAt || !Number.isFinite(Number(expiresAt))) return;
+  if(qrExpiryAt===Number(expiresAt)) return;
+  clearInterval(qrCountdownTimer); qrExpiryAt=Number(expiresAt);
+  qrCountdown.style.display="inline-flex"; qrCountdown.classList.remove("expired");
+  const tick=()=>{
+    const left=Math.max(0,Math.ceil((qrExpiryAt-Date.now())/1000));
+    qrCountdownText.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+    if(left<=0){
+      clearInterval(qrCountdownTimer); qrCountdownTimer=null;
+      qrCountdown.classList.add("expired"); qrCountdownText.textContent="Expired";
+      qrStatus.textContent="Session expired — close and scan a new QR";
+    }
+  };
+  tick(); qrCountdownTimer=setInterval(tick,250);
+}
 
 function openPhoneModal(){
   if(/iPhone|iPod|Android.*Mobile|webOS/i.test(navigator.userAgent)){ showToast('Use device camera on mobile'); return; }
@@ -1430,12 +1456,14 @@ function openPhoneModal(){
   capturedPages=[];
   phonePagesCount.style.display='none';
   phoneUrlRow.style.display='none';
+  stopQrCountdown();
   phoneModal.classList.add('show');
   createSession();
 }
 
 function closePhoneModal(){
   phoneModal.classList.remove('show');
+  stopQrCountdown();
   clearInterval(pollTimer); pollTimer=null;
   if(currentSession){
     fetch('/api/end?session=' + encodeURIComponent(currentSession), {method:'POST'}).catch(()=>{});
@@ -1460,6 +1488,7 @@ function renderQR(url){
 }
 
 async function createSession(){
+  stopQrCountdown();
   qrStatus.textContent='Creating session…';
   phoneUrlRow.style.display='none';
   phonePagesCount.style.display='none';
@@ -1495,15 +1524,17 @@ async function pollPagesOnce(){
   if(!currentSession || creatingPdf || buildTriggered) return;
   try{
     const res=await fetch('/api/pages?session='+encodeURIComponent(currentSession)+'&t='+Date.now(), {cache:'no-store'});
-    if(res.status===404){
-      showToast('Session expired — new QR bana raha hai…');
+    if(res.status===404 || res.status===410){
+      stopQrCountdown();
+      qrCountdown.style.display='inline-flex'; qrCountdown.classList.add('expired');
+      qrCountdownText.textContent='Expired';
+      qrStatus.textContent='Session expired — close and scan a new QR';
       clearInterval(pollTimer); pollTimer=null;
-      currentSession=null;
-      createSession();
       return;
     }
     if(!res.ok) return;
     const data=await res.json();
+    if(data.expiresAt) startQrCountdown(data.expiresAt);
 
     if(data.pages && data.pages.length > lastPollCount){
       lastPollCount=data.pages.length;
