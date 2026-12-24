@@ -37,6 +37,10 @@ function sendJSON(res, code, obj) {
 }
 
 const SESSION_TTL_MS = 2 * 60 * 1000;
+const ALLOWED_STATUS = new Set([
+  'phone_connected','photos_selected','photo_captured','id_front_captured',
+  'id_back_captured','uploading','complete'
+]);
 
 function getSession(token) {
   if (!token || typeof token !== 'string' || !/^[a-f0-9]{16}$/.test(token)) return null;
@@ -61,7 +65,7 @@ const server = http.createServer((req,res) => {
   if (req.method === 'GET' && pathname === '/api/qr') {
     const text = url.searchParams.get('text');
     if (!text) return sendJSON(res,400,{error:'Missing text'});
-    QRCode.toBuffer(text,{type:'png',width:240,margin:1},(err,buffer) => {
+    QRCode.toBuffer(text,{type:'png',width:240,margin:2,errorCorrectionLevel:'H'},(err,buffer) => {
       if (err) return sendJSON(res,500,{error:'QR generation failed'});
       res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-store'});
       res.end(buffer);
@@ -71,7 +75,7 @@ const server = http.createServer((req,res) => {
 
   if (req.method === 'POST' && pathname === '/api/session') {
     const token = crypto.randomBytes(8).toString('hex');
-    sessions.set(token,{pages:[],createdAt:Date.now(),activatedAt:null,expiresAt:null,done:false});
+    sessions.set(token,{pages:[],createdAt:Date.now(),activatedAt:null,expiresAt:null,done:false,statusEvents:[]});
     const proto = (req.headers['x-forwarded-proto'] || (req.socket.encrypted?'https':'http')).split(',')[0].trim();
     const host = req.headers.host || ('localhost:'+PORT);
     const local = host.startsWith('localhost') || host.startsWith('127.');
@@ -92,6 +96,36 @@ const server = http.createServer((req,res) => {
     }
     const remainingMs = Math.max(0, s.expiresAt - Date.now());
     return sendJSON(res,200,{ok:true,expiresAt:s.expiresAt,remainingMs});
+  }
+
+  // Phone-side live activity events displayed in the laptop QR modal.
+  if (req.method === 'POST' && pathname === '/api/status') {
+    const s = getSession(url.searchParams.get('session'));
+    if (!s) return sendJSON(res,410,{error:'Session expired or invalid.'});
+    let body = '';
+    req.on('data', chunk => {
+      body += chunk;
+      if (body.length > 4096) {
+        sendJSON(res,413,{error:'Status payload too large'});
+        req.destroy();
+      }
+    });
+    req.on('end', () => {
+      try {
+        const data = JSON.parse(body || '{}');
+        if (!data || !ALLOWED_STATUS.has(data.type)) return sendJSON(res,400,{error:'Invalid status event'});
+        const event = {type:data.type, detail:typeof data.detail === 'string' ? data.detail.slice(0,80) : '', ts:Date.now()};
+        const previous = s.statusEvents[s.statusEvents.length-1];
+        if (!previous || previous.type !== event.type || previous.detail !== event.detail) {
+          s.statusEvents.push(event);
+          if (s.statusEvents.length > 30) s.statusEvents.shift();
+        }
+        return sendJSON(res,200,{ok:true});
+      } catch (_) {
+        return sendJSON(res,400,{error:'Bad JSON'});
+      }
+    });
+    return;
   }
 
   if (req.method === 'POST' && pathname === '/api/upload') {
@@ -144,7 +178,8 @@ const server = http.createServer((req,res) => {
       pages:s.pages,
       count:s.pages.length,
       done:s.done,
-      expiresAt:s.expiresAt
+      expiresAt:s.expiresAt,
+      statusEvents:s.statusEvents
     });
   }
 
