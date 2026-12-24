@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Send Photos to Laptop — PDFAura</title>
-<meta name="theme-color" content="#2563eb">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ec4899">
+<link rel="icon" type="image/png" sizes="512x512" href="./favicon.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body {
@@ -15,13 +16,13 @@
   }
   .wrap { max-width: 480px; margin: 0 auto; padding: 28px 18px 60px; text-align: center; }
   .brand-mini {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-weight: 800; font-size: 16px; color: #0f172a; margin-bottom: 16px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    font-weight: 850; font-size: 18px; letter-spacing: -.45px;
+    color: #21172d; margin: 0 auto 18px;
   }
-  .brand-mini span.ic {
-    width: 30px; height: 30px; border-radius: 8px;
-    background: linear-gradient(135deg, #2563eb, #0ea5e9);
-    display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 15px;
+  .brand-mini img {
+    display: block; width: 40px; height: 40px; object-fit: contain;
+    border-radius: 10px;
   }
   h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
   p.desc { font-size: 14px; color: #64748b; line-height: 1.55; margin-bottom: 20px; }
@@ -190,7 +191,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="brand-mini"><span class="ic">📄</span> PDFAura</div>
+  <a class="brand-mini" href="./" aria-label="PDFAura home" style="text-decoration:none"><img src="./favicon.png" alt="PDFAura logo" width="40" height="40"><span>PDFAura</span></a>
   <h1>📱 Send to Laptop</h1>
   <p class="desc">Select photos, scan an ID card, or capture a 35×45 mm passport photo. Passport photos open in the laptop editor for adjustments.</p>
   <div id="sessionTimer" class="session-timer" role="timer" aria-live="polite">⏳ Session time: 02:00</div>
