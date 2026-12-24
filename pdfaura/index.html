@@ -396,6 +396,23 @@
   .phone-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: none; align-items: center; justify-content: center; z-index: 950; padding: 16px; backdrop-filter: blur(4px); }
   .phone-modal.show { display: flex; }
   .phone-modal-card { background: #fff; border-radius: 24px; padding: 26px 24px 22px; max-width: 420px; width: 100%; max-height: 92vh; overflow-y: auto; position: relative; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+  .phone-modal.show .phone-modal-card { animation: phoneModalEnter .62s cubic-bezier(.18,.85,.25,1.15) both; transform-style:preserve-3d; }
+  @keyframes phoneModalEnter { 0%{opacity:0;transform:perspective(900px) translateY(42px) rotateX(13deg) scale(.88)} 65%{opacity:1;transform:perspective(900px) translateY(-4px) rotateX(-2deg) scale(1.015)} 100%{opacity:1;transform:perspective(900px) translateY(0) rotateX(0) scale(1)} }
+  .qr-wrap { isolation:isolate; }
+  .qr-wrap::after { content:"";position:absolute;inset:-35% -70%;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.08) 47%,rgba(255,255,255,.72) 50%,rgba(255,255,255,.10) 53%,transparent 58%);transform:translateX(-70%) skewX(-15deg);animation:qrShine 3.6s ease-in-out infinite; }
+  @keyframes qrShine { 0%,18%{transform:translateX(-70%) skewX(-15deg);opacity:0} 30%{opacity:.85} 72%,100%{transform:translateX(70%) skewX(-15deg);opacity:0} }
+  .qr-logo { position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;padding:5px;border-radius:13px;background:#fff;border:2px solid #fff;box-shadow:0 2px 10px rgba(15,23,42,.22);object-fit:contain;pointer-events:none; }
+  .phone-instructions { display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 13px;text-align:center; }
+  .phone-instructions div { background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px;padding:8px 4px;font-size:10.5px;line-height:1.35;color:#475569;font-weight:650; }
+  .phone-instructions b { display:block;font-size:18px;margin-bottom:3px; }
+  .phone-activity { text-align:left;background:#fbf7ff;border:1px solid #eadcff;border-radius:13px;padding:10px 12px;margin:0 0 14px; }
+  .phone-activity h3 {font-size:12px;color:#6b21a8;margin-bottom:7px}
+  .phone-activity-list {display:grid;gap:6px}
+  .phone-activity-item {display:flex;align-items:center;gap:8px;font-size:11.5px;color:#94a3b8}
+  .phone-activity-item.done {color:#166534;font-weight:700}
+  .phone-activity-item .activity-dot {width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e2e8f0;color:#64748b;font-size:10px;flex:none}
+  .phone-activity-item.done .activity-dot {background:#dcfce7;color:#15803d}
+  @media(prefers-reduced-motion:reduce){.phone-modal.show .phone-modal-card,.qr-wrap::after{animation:none}}
   .phone-modal-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: none; border-radius: 50%; background: #f1f5f9; cursor: pointer; font-size: 15px; }
   .phone-modal-title { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
   .phone-modal-desc { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; line-height: 1.55; }
@@ -1059,10 +1076,28 @@ input,select,textarea{color:#211a2d}
     <button class="phone-modal-close" id="phoneModalClose">✕</button>
     <h2 class="phone-modal-title">📱 Scan from your phone</h2>
     <p class="phone-modal-desc">Scan the QR with your phone camera. Pick photos from gallery or scan an ID card — PDF will automatically create and download here.</p>
-    <div class="qr-countdown" id="qrCountdown" style="display:none;" aria-live="polite">⏱ <span id="qrCountdownText">02:00</span></div>
+    <div class="qr-countdown" id="qrCountdown" style="display:none;" aria-live="polite">⏱ <span id="qrCountdownText">02:00</span> <small>left</small></div>
     <div class="qr-wrap">
       <canvas id="qrCanvas" width="240" height="240"></canvas>
+      <img class="qr-logo" src="/favicon.png" alt="PDFAura">
       <div class="qr-status" id="qrStatus">Creating session…</div>
+    </div>
+    <div class="phone-instructions" aria-label="How to use phone scanner">
+      <div><b>📱</b>Open camera</div>
+      <div><b>🔗</b>Scan this QR</div>
+      <div><b>📤</b>Send photos</div>
+    </div>
+    <div class="phone-activity" aria-live="polite">
+      <h3>LIVE PHONE ACTIVITY</h3>
+      <div class="phone-activity-list" id="phoneActivityList">
+        <div class="phone-activity-item" data-event="phone_connected"><span class="activity-dot">1</span>Waiting for QR scan…</div>
+        <div class="phone-activity-item" data-event="photos_selected"><span class="activity-dot">2</span>Photos selected</div>
+        <div class="phone-activity-item" data-event="photo_captured"><span class="activity-dot">3</span>Photo captured</div>
+        <div class="phone-activity-item" data-event="id_front_captured"><span class="activity-dot">4</span>ID front captured</div>
+        <div class="phone-activity-item" data-event="id_back_captured"><span class="activity-dot">5</span>ID back captured</div>
+        <div class="phone-activity-item" data-event="uploading"><span class="activity-dot">6</span>Uploading photos…</div>
+        <div class="phone-activity-item" data-event="complete"><span class="activity-dot">7</span>Upload complete</div>
+      </div>
     </div>
     <div class="phone-url-row" id="phoneUrlRow" style="display:none;">
       <span>Or open this link on your phone:</span>
@@ -1425,6 +1460,24 @@ let currentSession=null, pollTimer=null, creatingPdf=false, pendingPhoneBuild=fa
 let lastPollCount=0, lastChangeTime=0, buildTriggered=false;
 let qrExpiryAt=null, qrCountdownTimer=null;
 const qrCountdown=$("qrCountdown"), qrCountdownText=$("qrCountdownText");
+const phoneActivityList=$("phoneActivityList");
+const activityOrder=["phone_connected","photos_selected","photo_captured","id_front_captured","id_back_captured","uploading","complete"];
+const activityLabels={phone_connected:"Phone connected — QR scanned",photos_selected:"Gallery photos selected",photo_captured:"Camera photo captured",id_front_captured:"ID front side captured",id_back_captured:"ID back side captured",uploading:"Uploading photos to laptop…",complete:"Upload complete — received by laptop"};
+let seenPhoneEvents=new Set();
+function resetPhoneActivity(){
+  seenPhoneEvents=new Set();
+  if(phoneActivityList) phoneActivityList.querySelectorAll(".phone-activity-item").forEach((el,i)=>{el.classList.remove("done");const dot=el.querySelector(".activity-dot");if(dot)dot.textContent=String(i+1);});
+}
+function renderPhoneActivity(events){
+  if(!phoneActivityList || !Array.isArray(events))return;
+  events.forEach(ev=>{if(ev&&activityOrder.includes(ev.type))seenPhoneEvents.add(ev.type);});
+  phoneActivityList.querySelectorAll(".phone-activity-item").forEach((el,i)=>{
+    const type=el.dataset.event, done=seenPhoneEvents.has(type);
+    el.classList.toggle("done",done);
+    const dot=el.querySelector(".activity-dot");if(dot)dot.textContent=done?"✓":String(i+1);
+    if(done)el.lastChild.textContent=activityLabels[type]||el.lastChild.textContent;
+  });
+}
 const SILENCE_TIMEOUT = 12000;
 
 function stopQrCountdown(){
@@ -1456,6 +1509,7 @@ function openPhoneModal(){
   capturedPages=[];
   phonePagesCount.style.display='none';
   phoneUrlRow.style.display='none';
+  resetPhoneActivity();
   stopQrCountdown();
   phoneModal.classList.add('show');
   createSession();
@@ -1535,6 +1589,7 @@ async function pollPagesOnce(){
     if(!res.ok) return;
     const data=await res.json();
     if(data.expiresAt) startQrCountdown(data.expiresAt);
+    renderPhoneActivity(data.statusEvents);
 
     if(data.pages && data.pages.length > lastPollCount){
       lastPollCount=data.pages.length;
@@ -1545,6 +1600,7 @@ async function pollPagesOnce(){
     }
 
     const phoneDone = data.done === true;
+    if(phoneDone) renderPhoneActivity([{type:"complete"}]);
     const silence = lastPollCount>0 && (Date.now()-lastChangeTime > SILENCE_TIMEOUT);
 
     if(lastPollCount>0 && (phoneDone || silence)){
