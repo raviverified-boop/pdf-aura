@@ -1,0 +1,8 @@
+{
+  "serverUrl": "https://pdfaura.in",
+  "agentKey": "SET_THE_SAME_PRINT_AGENT_KEY_IN_RENDER_ENV",
+  "pollSeconds": 2,
+  "printerName": "",
+  "sumatraPath": "C:\\Program Files\\PDFAura\\components\\SumatraPDF.exe",
+  "libreOfficePath": "C:\\Program Files\\PDFAura\\components\\LibreOffice\\program\\soffice.exe"
+}

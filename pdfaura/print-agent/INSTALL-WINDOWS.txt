@@ -1,0 +1,36 @@
+PDFAura Wireless Print Agent — Windows 11 (development installer package)
+
+WHAT THIS PACKAGE DOES
+- Installs the PDFAura background agent under Program Files.
+- Creates a Windows Task Scheduler task so the agent starts at user sign-in.
+- Runs the agent hidden in the background.
+- Detects Windows-installed printers by their Windows queue/driver names; it is not brand-locked.
+- If no printer is installed/available, it waits and does not claim a queued job.
+
+IMPORTANT LIMITATION
+This ZIP contains installer source and scripts, NOT a compiled .EXE installer and NOT the third-party printing engine binaries. A real silent-print installer still needs properly licensed/redistributable engine files placed in the components folder before compiling. PDF/image printing currently expects SumatraPDF; DOC/DOCX conversion expects LibreOffice. Those engines are not included in this source ZIP. Do not tell users the agent is fully self-contained yet.
+
+TEST INSTALL (Windows 11)
+1. Extract this folder.
+2. Open PowerShell as Administrator in this folder.
+3. Run: powershell -ExecutionPolicy Bypass -File .\install.ps1
+4. Enter the PRINT_AGENT_KEY configured in Render when prompted. Never publish this key in website HTML or GitHub.
+5. Sign out/in or start the task from Task Scheduler (PDFAura Print Agent).
+6. The agent needs the engine binaries at the paths in agent-config.json before it can print.
+
+BUILD AN EXE INSTALLER
+- Install Inno Setup 6 on a Windows build machine.
+- Put redistributable engine binaries under .\components with this structure:
+  components\SumatraPDF.exe
+  components\LibreOffice\program\soffice.exe (plus the complete LibreOffice program/runtime files)
+- Compile PDFAura-Print-Agent.iss using Inno Setup Compiler.
+- Review each bundled component's license and redistribution requirements before shipping.
+
+UNINSTALL
+Run PowerShell as Administrator: .\uninstall.ps1
+
+PRINTER SUPPORT
+Any printer that Windows has installed with a working driver and reports as available can be selected automatically. No physical printer is needed to develop/test the website and queue, but actual paper output cannot be validated without one.
+
+STATUS
+Development package only. The Render queue/API, phone upload, retry/recovery, real printer output, color/B&W, and automatic startup still require end-to-end tests before production deployment.
