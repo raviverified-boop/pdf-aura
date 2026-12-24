@@ -60,6 +60,15 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .hidden { display: none !important; }
+  .session-timer{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0 auto 16px;padding:9px 16px;border:1px solid #bfdbfe;border-radius:999px;background:linear-gradient(135deg,#eff6ff,#f5f3ff);color:#1d4ed8;font-size:14px;font-weight:850;letter-spacing:.02em;box-shadow:0 5px 18px rgba(37,99,235,.10);font-variant-numeric:tabular-nums}
+  .session-timer.urgent{color:#b91c1c;border-color:#fecaca;background:linear-gradient(135deg,#fff1f2,#fff7ed)}
+  .session-expired{background:#fff1f2!important;border:1px solid #fecaca!important;color:#b91c1c!important}
+  .id-guide-frame,.passport-guide-frame{overflow:hidden;isolation:isolate}
+  .id-guide-frame::after,.passport-guide-frame::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-65%;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.10) 25%,rgba(255,255,255,.88) 50%,rgba(255,255,255,.12) 75%,transparent);filter:blur(1px);transform:skewX(-18deg);animation:scannerShine 3.8s ease-in-out infinite;pointer-events:none}
+  @keyframes scannerShine{0%,18%{left:-65%;opacity:0}28%{opacity:1}68%{left:130%;opacity:.9}78%,100%{left:130%;opacity:0}}
+  .id-guide-frame{border-color:#a78bfa;box-shadow:0 0 0 9999px rgba(0,0,0,.62),0 0 18px rgba(167,139,250,.75),inset 0 0 12px rgba(255,255,255,.18)}
+  .passport-guide-frame{border-color:#fb7185;box-shadow:0 0 0 9999px rgba(0,0,0,.62),0 0 18px rgba(251,113,133,.7),inset 0 0 12px rgba(255,255,255,.18)}
+  @media(prefers-reduced-motion:reduce){.id-guide-frame::after,.passport-guide-frame::after{animation:none;display:none}}
 
   /* ===== CUSTOM ID CARD SCANNER OVERLAY ===== */
   #idScanner {
@@ -184,6 +193,7 @@
   <div class="brand-mini"><span class="ic">📄</span> PDFAura</div>
   <h1>📱 Send to Laptop</h1>
   <p class="desc">Select photos, scan an ID card, or capture a 35×45 mm passport photo. Passport photos open in the laptop editor for adjustments.</p>
+  <div id="sessionTimer" class="session-timer" role="timer" aria-live="polite">⏳ Session time: 02:00</div>
 
   <div class="card" id="cardPick">
     <button class="big-btn" id="pickBtn">🖼️ Choose Photos from Gallery</button>
@@ -250,35 +260,61 @@ if(!session){
   $('error').textContent='Missing session code. Please scan the QR code from your laptop again.';
 }
 
-// Render cold-start / temporary gateway retry helper.
-// Keep API calls on the same origin as this phone.html page.
+// ✅ Retry helper (Render restart/network blip ke liye)
 async function apiFetch(url, options, retries){
-  const maxAttempts = Math.max(1, Number(retries) || 4);
-  const requestOptions = Object.assign({ cache: 'no-store' }, options || {});
-  let lastError;
-
-  for (let attempt = 0; attempt < maxAttempts; attempt++){
+  retries = retries || 3;
+  for (let i = 0; i < retries; i++){
     try{
-      const res = await fetch(url, requestOptions);
-
-      // Temporary Render/proxy responses can happen during a cold start.
-      const temporary = [408, 425, 429, 500, 502, 503, 504].includes(res.status);
-      if (temporary && attempt < maxAttempts - 1){
-        const wait = Math.min(1000 * (attempt + 1), 3000);
-        await new Promise(resolve => setTimeout(resolve, wait));
+      const res = await fetch(url, Object.assign({ cache: 'no-store' }, options || {}));
+      if (res.status === 404 && i < retries - 1){
+        await new Promise(r => setTimeout(r, 500));
         continue;
       }
       return res;
-    }catch(error){
-      lastError = error;
-      if (attempt >= maxAttempts - 1) break;
-      const wait = Math.min(1000 * (attempt + 1), 3000);
-      await new Promise(resolve => setTimeout(resolve, wait));
+    }catch(e){
+      if (i === retries - 1) throw e;
+      await new Promise(r => setTimeout(r, 500));
     }
   }
-
-  throw lastError || new Error('Server is not responding. Please try again.');
 }
+
+
+let sessionExpired=false, sessionDeadline=0, timerInterval=null;
+function stopAllCameras(){
+  try{ if(typeof stopIdScanner==='function') stopIdScanner(); }catch(_){}
+  try{ if(typeof stopPassportCamera==='function') stopPassportCamera(); }catch(_){}
+}
+function expirePhoneSession(message){
+  if(sessionExpired)return;
+  sessionExpired=true;
+  if(timerInterval)clearInterval(timerInterval);
+  stopAllCameras();
+  ['pickBtn','cameraBtn','idCardBtn','passportCameraBtn','sendBtn','idShutterBtn','passportShutter','passportSwitch'].forEach(id=>{const el=$(id);if(el)el.disabled=true;});
+  $('sessionTimer').textContent='⌛ Session expired';
+  $('sessionTimer').classList.add('urgent');
+  $('cardPick').classList.add('session-expired');
+  $('error').classList.remove('hidden');
+  $('error').textContent=message||'2-minute session expired. Please scan a new QR code from your laptop.';
+}
+function updateSessionTimer(){
+  const left=Math.max(0,sessionDeadline-Date.now());
+  const total=Math.ceil(left/1000),mm=String(Math.floor(total/60)).padStart(2,'0'),ss=String(total%60).padStart(2,'0');
+  $('sessionTimer').textContent='⏳ Session expires in '+mm+':'+ss;
+  if(left<=30000)$('sessionTimer').classList.add('urgent');
+  if(left<=0)expirePhoneSession();
+}
+async function activatePhoneSession(){
+  if(!session){expirePhoneSession('Missing session code. Please scan a fresh QR code from your laptop.');return;}
+  try{
+    const res=await apiFetch('/api/activate?session='+encodeURIComponent(session),{method:'POST'});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||!data.ok)throw new Error(data.error||'Session could not be activated.');
+    sessionDeadline=Number(data.expiresAt)||Date.now()+120000;
+    updateSessionTimer();
+    timerInterval=setInterval(updateSessionTimer,250);
+  }catch(err){expirePhoneSession(err.message+' Please create a new QR code on your laptop.');}
+}
+activatePhoneSession();
 
 let selectedFiles=[];
 
@@ -305,7 +341,7 @@ function renderPreview(){
 }
 
 $('sendBtn').addEventListener('click', async ()=>{
-  if(!session || !selectedFiles.length) return;
+  if(!session || sessionExpired || !selectedFiles.length) return;
   $('cardPick').classList.add('hidden');
   $('cardUploading').classList.remove('hidden');
   try{
@@ -317,10 +353,10 @@ $('sendBtn').addEventListener('click', async ()=>{
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ image: dataUrl, width: canvas.width, height: canvas.height })
       });
-      if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+'). Please refresh the QR page and try again.');
+      if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
     }
     const doneRes = await apiFetch('/api/done?session='+encodeURIComponent(session), { method:'POST' });
-    if(!doneRes.ok) throw new Error('Server could not finish the upload (HTTP '+doneRes.status+'). Please try again.');
+    if(!doneRes.ok) throw new Error('Done signal failed');
     $('cardUploading').classList.add('hidden');
     $('cardDone').classList.remove('hidden');
   }catch(err){
@@ -344,7 +380,7 @@ let idFrontCanvas = null, idBackCanvas = null;
 let idCapturing = false;
 
 $('idCardBtn').addEventListener('click', ()=>{
-  if(!session){ alert('Session missing — QR scan karo dobara'); return; }
+  if(!session || sessionExpired){ alert('Session expired — laptop se naya QR code scan karein.'); return; }
   startIdScanner();
 });
 
@@ -363,7 +399,7 @@ async function startIdScanner(){
   idScanner.classList.add('show');
 
   try{
-    const baseVideo = { width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:30,max:30} };
+    const baseVideo = { width:{ideal:2560}, height:{ideal:1440}, frameRate:{ideal:30,max:30} };
     let constraints = { video: Object.assign({ facingMode:{exact:'environment'} }, baseVideo), audio:false };
     try{
       idStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -520,10 +556,10 @@ async function uploadIdCardPDF(){
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ image: dataUrl, width: composed.width, height: composed.height })
     });
-    if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+'). Please refresh the QR page and try again.');
+    if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
 
     const doneRes = await apiFetch('/api/done?session='+encodeURIComponent(session), { method:'POST' });
-    if(!doneRes.ok) throw new Error('Server could not finish the upload (HTTP '+doneRes.status+'). Please try again.');
+    if(!doneRes.ok) throw new Error('Done signal failed');
 
     $('cardUploading').classList.add('hidden');
     $('cardDone').classList.remove('hidden');
@@ -550,7 +586,7 @@ $('passportShutter').addEventListener('click', capturePassportPhoto);
 $('passportSwitch').addEventListener('click', switchPassportCamera);
 
 async function startPassportCamera(){
-  if(!session){ alert('Session missing — please scan the laptop QR code again.'); return; }
+  if(!session || sessionExpired){ alert('Session expired — please scan a new laptop QR code.'); return; }
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     alert('Camera is not supported. Please use HTTPS and allow camera access.');
     return;
@@ -565,7 +601,7 @@ async function openPassportCamera(){
   passportStream = null;
   try{
     passportStream = await navigator.mediaDevices.getUserMedia({
-      video:{ facingMode:{ideal:passportFacing}, width:{ideal:1920}, height:{ideal:1080} },
+      video:{ facingMode:{ideal:passportFacing}, width:{ideal:2560}, height:{ideal:1440}, frameRate:{ideal:30,max:30} },
       audio:false
     });
     passportVideo.srcObject = passportStream;
@@ -620,7 +656,7 @@ function capturePassportCanvas(){
 }
 
 async function capturePassportPhoto(){
-  if(!session) return;
+  if(!session || sessionExpired) return;
   try{
     const canvas=capturePassportCanvas();
     const dataUrl=canvas.toDataURL('image/jpeg',0.98);
@@ -631,7 +667,7 @@ async function capturePassportPhoto(){
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({image:dataUrl,width:canvas.width,height:canvas.height,kind:'passport'})
     });
-    if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+'). Please refresh the QR page and try again.');
+    if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
 
     // Do NOT call /api/done: that flag is used by the auto-PDF flow.
     stopPassportCamera();
@@ -667,6 +703,7 @@ function fileToCanvas(file){
     reader.readAsDataURL(file);
   });
 }
+window.addEventListener('pagehide',()=>{if(timerInterval)clearInterval(timerInterval);stopAllCameras();});
 </script>
 </body>
 </html>
