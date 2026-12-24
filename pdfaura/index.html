@@ -753,6 +753,38 @@ input,select,textarea{color:#211a2d}
 @media(max-width:640px){.page-row-compact .page-num{min-width:58px;height:40px}.custom-pages-btn{min-width:125px!important}}
 </style>
 
+
+
+<style id="pdfaura-final-contrast-and-spacing">
+/* Clearer text on the purple phone-scan action */
+.home-inner .phone-scan-btn .phone-scan-label strong,
+.home-inner .phone-scan-btn .phone-scan-label small{
+  color:#fff!important;
+  opacity:1!important;
+  text-shadow:0 1px 2px rgba(35,12,75,.28);
+}
+.home-inner .phone-scan-btn .phone-scan-label small{
+  color:#fff!important;
+  font-weight:700;
+}
+.home-inner .phone-scan-hint{
+  color:#71345f!important;
+  font-weight:700;
+}
+.most-used-section{margin-top:27px;margin-bottom:22px}
+.most-used-panel{padding:22px}
+.most-used-grid{gap:14px}
+.most-used-card{min-height:90px}
+.most-used-copy strong{color:#21172d!important}
+.most-used-copy small{color:#51485e!important}
+@media(max-width:640px){
+  .most-used-section{margin-top:18px;margin-bottom:16px}
+  .most-used-panel{padding:15px 12px}
+  .most-used-grid{gap:10px}
+  .most-used-card{min-height:72px}
+}
+</style>
+
 </head>
 <body>
 
@@ -794,7 +826,7 @@ input,select,textarea{color:#211a2d}
         <span class="most-used-copy"><strong>Passport Photo</strong><small>Make passport-size photos</small></span>
         <span class="most-used-arrow" aria-hidden="true">→</span>
       </a>
-      <a class="most-used-card" href="./phone.html">
+      <a class="most-used-card" id="phoneScannerCard" href="#home" aria-label="Open Scan from your phone">
         <span class="most-used-icon-wrap"><span class="most-used-icon" aria-hidden="true">📱</span><span class="mini-fire" aria-hidden="true">🔥</span></span>
         <span class="most-used-copy"><strong>Phone Scanner</strong><small>Scan using your phone</small></span>
         <span class="most-used-arrow" aria-hidden="true">→</span>
@@ -1522,6 +1554,16 @@ window.addEventListener('focus', ()=>{
 });
 
 phoneScanBtn.addEventListener('click', openPhoneModal);
+
+// The Most Used Tools card must open the same working QR/session flow
+// as the homepage's pink button. phone.html is only the phone-side receiver.
+const phoneScannerCard = $('phoneScannerCard');
+if(phoneScannerCard){
+  phoneScannerCard.addEventListener('click', event=>{
+    event.preventDefault();
+    openPhoneModal();
+  });
+}
 phoneModalClose.addEventListener('click', closePhoneModal);
 phoneCancelBtn.addEventListener('click', closePhoneModal);
 
