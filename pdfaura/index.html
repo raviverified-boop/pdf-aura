@@ -396,6 +396,30 @@
   .phone-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: none; align-items: center; justify-content: center; z-index: 950; padding: 16px; backdrop-filter: blur(4px); }
   .phone-modal.show { display: flex; }
   .phone-modal-card { background: #fff; border-radius: 24px; padding: 26px 24px 22px; max-width: 420px; width: 100%; max-height: 92vh; overflow-y: auto; position: relative; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+  /* Wide two-column phone scanner modal */
+  .phone-modal-card { max-width: 790px; padding: 28px; overflow: hidden; }
+  .phone-modal-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:stretch; text-align:center; }
+  .phone-modal-left { min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .phone-modal-right { min-width:0; display:flex; flex-direction:column; justify-content:center; gap:12px; padding:8px 2px 2px 0; }
+  .phone-modal-left .phone-modal-title { margin-top:2px; }
+  .phone-modal-left .phone-modal-desc { max-width:350px; margin-bottom:14px; }
+  .phone-modal-right .phone-activity { width:100%; margin:0; padding:16px; }
+  .phone-modal-right .phone-activity h3 { font-size:13px; margin-bottom:12px; }
+  .phone-modal-right .phone-activity-list { gap:11px; }
+  .phone-modal-right .phone-activity-item { font-size:13px; gap:10px; }
+  .phone-modal-right .phone-activity-item .activity-dot { width:22px; height:22px; font-size:11px; }
+  .phone-modal-right .phone-url-row { margin:0; }
+  .phone-modal-right .phone-pages-count { margin:0; }
+  .phone-modal-right .phone-modal-actions { margin-top:2px; }
+  @media(max-width:700px) {
+    .phone-modal { padding:10px; }
+    .phone-modal-card { max-width:480px; max-height:94vh; overflow-y:auto; padding:24px 18px 18px; }
+    .phone-modal-layout { grid-template-columns:1fr; gap:14px; }
+    .phone-modal-left .phone-modal-desc { margin-bottom:10px; }
+    .phone-modal-right { padding:0; }
+    .phone-modal-right .phone-activity { padding:12px; }
+    .phone-modal-right .phone-activity-list { gap:7px; }
+  }
   .phone-modal.show .phone-modal-card { animation: phoneModalEnter .62s cubic-bezier(.18,.85,.25,1.15) both; transform-style:preserve-3d; }
   @keyframes phoneModalEnter { 0%{opacity:0;transform:perspective(900px) translateY(42px) rotateX(13deg) scale(.88)} 65%{opacity:1;transform:perspective(900px) translateY(-4px) rotateX(-2deg) scale(1.015)} 100%{opacity:1;transform:perspective(900px) translateY(0) rotateX(0) scale(1)} }
   .qr-wrap { isolation:isolate; }
@@ -1074,38 +1098,44 @@ input,select,textarea{color:#211a2d}
 <div class="phone-modal" id="phoneModal">
   <div class="phone-modal-card">
     <button class="phone-modal-close" id="phoneModalClose">✕</button>
-    <h2 class="phone-modal-title">📱 Scan from your phone</h2>
-    <p class="phone-modal-desc">Scan the QR with your phone camera. Pick photos from gallery or scan an ID card — PDF will automatically create and download here.</p>
-    <div class="qr-countdown" id="qrCountdown" style="display:none;" aria-live="polite">⏱ <span id="qrCountdownText">02:00</span> <small>left</small></div>
-    <div class="qr-wrap">
-      <canvas id="qrCanvas" width="240" height="240"></canvas>
-      <img class="qr-logo" src="/favicon.png" alt="PDFAura">
-      <div class="qr-status" id="qrStatus">Creating session…</div>
-    </div>
-    <div class="phone-instructions" aria-label="How to use phone scanner">
-      <div><b>📱</b>Open camera</div>
-      <div><b>🔗</b>Scan this QR</div>
-      <div><b>📤</b>Send photos</div>
-    </div>
-    <div class="phone-activity" aria-live="polite">
-      <h3>LIVE PHONE ACTIVITY</h3>
-      <div class="phone-activity-list" id="phoneActivityList">
-        <div class="phone-activity-item" data-event="phone_connected"><span class="activity-dot">1</span>Waiting for QR scan…</div>
-        <div class="phone-activity-item" data-event="photos_selected"><span class="activity-dot">2</span>Photos selected</div>
-        <div class="phone-activity-item" data-event="photo_captured"><span class="activity-dot">3</span>Photo captured</div>
-        <div class="phone-activity-item" data-event="id_front_captured"><span class="activity-dot">4</span>ID front captured</div>
-        <div class="phone-activity-item" data-event="id_back_captured"><span class="activity-dot">5</span>ID back captured</div>
-        <div class="phone-activity-item" data-event="uploading"><span class="activity-dot">6</span>Uploading photos…</div>
-        <div class="phone-activity-item" data-event="complete"><span class="activity-dot">7</span>Upload complete</div>
-      </div>
-    </div>
-    <div class="phone-url-row" id="phoneUrlRow" style="display:none;">
-      <span>Or open this link on your phone:</span>
-      <code id="phoneUrlText"></code>
-    </div>
-    <div class="phone-pages-count" id="phonePagesCount" style="display:none;"></div>
-    <div class="phone-modal-actions">
-      <button class="phone-cancel-btn" id="phoneCancelBtn">Cancel</button>
+    <div class="phone-modal-layout">
+      <section class="phone-modal-left">
+        <h2 class="phone-modal-title">📱 Scan from your phone</h2>
+        <p class="phone-modal-desc">Scan the QR with your phone camera. Pick photos from gallery or scan an ID card — PDF will automatically create and download here.</p>
+        <div class="qr-countdown" id="qrCountdown" style="display:none;" aria-live="polite">⏱ <span id="qrCountdownText">02:00</span> <small>left</small></div>
+        <div class="qr-wrap">
+          <canvas id="qrCanvas" width="240" height="240"></canvas>
+          <img class="qr-logo" src="/favicon.png" alt="PDFAura">
+          <div class="qr-status" id="qrStatus">Creating session…</div>
+        </div>
+        <div class="phone-instructions" aria-label="How to use phone scanner">
+          <div><b>📱</b>Open camera</div>
+          <div><b>🔗</b>Scan this QR</div>
+          <div><b>📤</b>Send photos</div>
+        </div>
+      </section>
+      <section class="phone-modal-right">
+        <div class="phone-activity" aria-live="polite">
+          <h3>LIVE PHONE ACTIVITY</h3>
+          <div class="phone-activity-list" id="phoneActivityList">
+            <div class="phone-activity-item" data-event="phone_connected"><span class="activity-dot">1</span>Waiting for QR scan…</div>
+            <div class="phone-activity-item" data-event="photos_selected"><span class="activity-dot">2</span>Photos selected</div>
+            <div class="phone-activity-item" data-event="photo_captured"><span class="activity-dot">3</span>Photo captured</div>
+            <div class="phone-activity-item" data-event="id_front_captured"><span class="activity-dot">4</span>ID front captured</div>
+            <div class="phone-activity-item" data-event="id_back_captured"><span class="activity-dot">5</span>ID back captured</div>
+            <div class="phone-activity-item" data-event="uploading"><span class="activity-dot">6</span>Uploading photos…</div>
+            <div class="phone-activity-item" data-event="complete"><span class="activity-dot">7</span>Upload complete</div>
+          </div>
+        </div>
+        <div class="phone-url-row" id="phoneUrlRow" style="display:none;">
+          <span>Or open this link on your phone:</span>
+          <code id="phoneUrlText"></code>
+        </div>
+        <div class="phone-pages-count" id="phonePagesCount" style="display:none;"></div>
+        <div class="phone-modal-actions">
+          <button class="phone-cancel-btn" id="phoneCancelBtn">Cancel</button>
+        </div>
+      </section>
     </div>
   </div>
 </div>
