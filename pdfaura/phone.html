@@ -304,6 +304,16 @@ function updateSessionTimer(){
   if(left<=30000)$('sessionTimer').classList.add('urgent');
   if(left<=0)expirePhoneSession();
 }
+async function sendPhoneStatus(type, detail){
+  if(!session || sessionExpired) return;
+  try{
+    await fetch('/api/status?session='+encodeURIComponent(session),{
+      method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({type,detail:detail||''})
+    });
+  }catch(_){}
+}
+
 async function activatePhoneSession(){
   if(!session){expirePhoneSession('Missing session code. Please scan a fresh QR code from your laptop.');return;}
   try{
@@ -311,6 +321,7 @@ async function activatePhoneSession(){
     const data=await res.json().catch(()=>({}));
     if(!res.ok||!data.ok)throw new Error(data.error||'Session could not be activated.');
     sessionDeadline=Number(data.expiresAt)||Date.now()+120000;
+    sendPhoneStatus('phone_connected');
     updateSessionTimer();
     timerInterval=setInterval(updateSessionTimer,250);
   }catch(err){expirePhoneSession(err.message+' Please create a new QR code on your laptop.');}
@@ -327,9 +338,13 @@ function addFiles(files){
   if(!arr.length) return;
   selectedFiles = selectedFiles.concat(arr).slice(0, 10);
   renderPreview();
+  sendPhoneStatus('photos_selected', selectedFiles.length+' photo(s)');
 }
 $('galleryInput').addEventListener('change', e=>addFiles(e.target.files));
-$('cameraInput').addEventListener('change', e=>addFiles(e.target.files));
+$('cameraInput').addEventListener('change', e=>{
+  const before=selectedFiles.length; addFiles(e.target.files);
+  if(selectedFiles.length>before) sendPhoneStatus('photo_captured');
+});
 
 function renderPreview(){
   const pv=$('preview'); pv.innerHTML='';
@@ -345,6 +360,7 @@ $('sendBtn').addEventListener('click', async ()=>{
   if(!session || sessionExpired || !selectedFiles.length) return;
   $('cardPick').classList.add('hidden');
   $('cardUploading').classList.remove('hidden');
+  sendPhoneStatus('uploading',selectedFiles.length+' photo(s)');
   try{
     for(const file of selectedFiles){
       const canvas=await fileToCanvas(file);
@@ -358,6 +374,7 @@ $('sendBtn').addEventListener('click', async ()=>{
     }
     const doneRes = await apiFetch('/api/done?session='+encodeURIComponent(session), { method:'POST' });
     if(!doneRes.ok) throw new Error('Done signal failed');
+    await sendPhoneStatus('complete');
     $('cardUploading').classList.add('hidden');
     $('cardDone').classList.remove('hidden');
   }catch(err){
@@ -479,6 +496,7 @@ function captureIdSide(){
 
   if(idStep==='front'){
     idFrontCanvas = c;
+    sendPhoneStatus('id_front_captured');
     idStep = 'back';
     idBadge.textContent = 'BACK SIDE';
     idStatus.textContent = 'FRONT captured ✓ — now align BACK of ID card and tap capture';
@@ -487,6 +505,7 @@ function captureIdSide(){
 
   if(idStep==='back'){
     idBackCanvas = c;
+    sendPhoneStatus('id_back_captured');
     idStatus.textContent = 'Both sides captured ✓ — creating PDF…';
     stopIdScanner();
     uploadIdCardPDF();
@@ -547,6 +566,7 @@ async function uploadIdCardPDF(){
   }
   $('cardPick').classList.add('hidden');
   $('cardUploading').classList.remove('hidden');
+  sendPhoneStatus('uploading','ID card front and back');
 
   try{
     const composed = composeIdCardCanvas(idFrontCanvas, idBackCanvas);
@@ -561,6 +581,7 @@ async function uploadIdCardPDF(){
 
     const doneRes = await apiFetch('/api/done?session='+encodeURIComponent(session), { method:'POST' });
     if(!doneRes.ok) throw new Error('Done signal failed');
+    await sendPhoneStatus('complete');
 
     $('cardUploading').classList.add('hidden');
     $('cardDone').classList.remove('hidden');
@@ -663,12 +684,15 @@ async function capturePassportPhoto(){
     const dataUrl=canvas.toDataURL('image/jpeg',0.98);
     $('passportHint').textContent='Sending photo to laptop editor…';
     $('passportShutter').disabled=true;
+    sendPhoneStatus('photo_captured','Passport photo');
+    sendPhoneStatus('uploading','Passport photo');
     const res=await apiFetch('/api/upload?session='+encodeURIComponent(session),{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({image:dataUrl,width:canvas.width,height:canvas.height,kind:'passport'})
     });
     if(!res.ok) throw new Error('Upload failed (HTTP '+res.status+')');
+    await sendPhoneStatus('complete');
 
     // Do NOT call /api/done: that flag is used by the auto-PDF flow.
     stopPassportCamera();
