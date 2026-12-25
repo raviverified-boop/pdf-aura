@@ -1,3 +1,4 @@
+
 // server.js — PDFAura
 const http = require('http');
 const fs = require('fs');
@@ -97,9 +98,6 @@ const WIFI_PRINT_TOKEN =
 
 const WIFI_PRINT_MAX_BYTES = 50 * 1024 * 1024;
 const WIFI_PRINT_IDLE_MS = 60 * 60 * 1000;
-
-// Dashboard heartbeat: 5 seconds.
-// Dashboard close: station OFF after 15 seconds.
 const WIFI_HEARTBEAT_TIMEOUT_MS = 15 * 1000;
 
 const WIFI_PRINT_TYPES = new Set([
@@ -191,8 +189,16 @@ const server = http.createServer((req, res) => {
 
   const pathname = url.pathname;
 
-  // Check dashboard heartbeat before WiFi Print operations.
-  if (pathname.startsWith('/api/wifi-print/')) {
+  // IMPORTANT:
+  // Do not check stale heartbeat before processing a new heartbeat.
+  // Preview and dashboard both send heartbeat every 5 seconds.
+
+  if (
+    pathname.startsWith('/api/wifi-print/') &&
+    pathname !== '/api/wifi-print/heartbeat' &&
+    pathname !== '/api/wifi-print/config' &&
+    pathname !== '/api/wifi-print/toggle'
+  ) {
     checkWifiPrintHeartbeat();
   }
 
@@ -298,7 +304,7 @@ const server = http.createServer((req, res) => {
   }
 
   // ======================================
-  // DASHBOARD HEARTBEAT
+  // DASHBOARD + PREVIEW HEARTBEAT
   // ======================================
 
   if (
@@ -311,6 +317,7 @@ const server = http.createServer((req, res) => {
       });
     }
 
+    // Refresh heartbeat immediately.
     wifiPrintState.heartbeatAt = Date.now();
 
     return sendJSON(res, 200, {
@@ -464,7 +471,7 @@ const server = http.createServer((req, res) => {
         });
       }
 
-      // Reject upload if station switched OFF during transfer.
+      // Recheck before accepting completed upload.
       checkWifiPrintHeartbeat();
 
       if (!wifiPrintState.enabled) {
@@ -1017,7 +1024,7 @@ const server = http.createServer((req, res) => {
 setInterval(() => {
   const now = Date.now();
 
-  // Turn OFF if laptop dashboard heartbeat is missing.
+  // Turn OFF if dashboard AND preview stop sending heartbeat.
   checkWifiPrintHeartbeat();
 
   // Existing one-hour idle timeout.
