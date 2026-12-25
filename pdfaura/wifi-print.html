@@ -11,7 +11,8 @@ async function turnOff(){if(busy)return;busy=true;clearInterval(poll);clearInter
 async function init(){try{const d=await api('/api/wifi-print/config');token=new URL(d.phoneUrl).searchParams.get('token');$('qrArea').innerHTML=`<img alt="Permanent WiFi Print QR" src="/api/qr?text=${encodeURIComponent(d.phoneUrl)}">`;if(d.enabled){setOn(true);poll=setInterval(refresh,1200);heartbeat=setInterval(()=>fetch('/api/wifi-print/heartbeat',{method:'POST'}).catch(()=>{}),12000);await refresh()}else setOn(false)}catch(e){$('qrArea').textContent=e.message;setOn(false)}}
 $('toggle').addEventListener('click',()=>document.body.classList.contains('active')?turnOff():turnOn());
 $('cancel').addEventListener('click',async()=>{if(!token)return;try{await api('/api/wifi-print/cancel?token='+encodeURIComponent(token),{method:'POST'});lastFile=null;$('filecard').style.display='none';$('receiveTitle').textContent='Waiting for file';$('receiveSub').textContent='You can send another file'}catch(e){alert(e.message)}});
-$('print').addEventListener('click',()=>{if(token&&lastFile)window.open('./wifi-print-preview.html?token='+encodeURIComponent(token),'_blank','noopener')});
-window.addEventListener('pagehide',()=>{try{navigator.sendBeacon('/api/wifi-print/page-closed')}catch{}});
+$('print').addEventListener('click',()=>{if(token&&lastFile)window.location.href='./wifi-print-preview.html?token='+encodeURIComponent(token)});
+// Do not switch the station OFF on pagehide: navigating to print preview is not closing the station.
+
 init();
 </script></body></html>
