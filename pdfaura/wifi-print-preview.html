@@ -1,4 +1,34 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Print Preview | PDFAura</title><style>body{margin:0;font-family:system-ui,Arial;background:#f7f5f9;color:#24192e}.bar{height:64px;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:12px}.bar b{color:#a3155b}.actions{display:flex;gap:9px}.btn{border:0;border-radius:10px;padding:11px 17px;font-weight:800;cursor:pointer}.back{background:#f1edf4;color:#51465b}.print{background:#16a34a;color:#fff}.wrap{max-width:1000px;margin:24px auto;padding:0 16px}.meta{color:#6d6375;font-size:13px;margin-bottom:15px}.paper{background:#fff;min-height:75vh;border:1px solid #e7e1eb;box-shadow:0 8px 30px #26163812;border-radius:8px;overflow:hidden}iframe{width:100%;height:78vh;border:0}img{display:block;max-width:100%;max-height:78vh;margin:20px auto;object-fit:contain}@media print{.bar,.meta{display:none!important}body{background:#fff}.wrap{margin:0;padding:0;max-width:none}.paper{border:0;box-shadow:none;border-radius:0;min-height:0}iframe{height:100vh}img{max-height:none;max-width:100%;margin:0}}
-</style></head><body><header class="bar"><b>PDFAura · Print Preview</b><div class="actions"><button class="btn back" onclick="history.back()">← Back</button><button class="btn print" id="print">Print</button></div></header><main class="wrap"><div id="meta" class="meta">Loading original file…</div><div id="paper" class="paper"></div></main><script>
-const session=new URLSearchParams(location.search).get('session'),url='/api/wifi-print/file?session='+encodeURIComponent(session||'');async function load(){try{const r=await fetch('/api/wifi-print/status?session='+encodeURIComponent(session||''));if(!r.ok)throw new Error('File session expired');const d=await r.json();if(!d.file)throw new Error('No file received');$('meta').textContent=`${d.file.name} · ${(d.file.size/1024/1024).toFixed(2)} MB · Original file`;const ext=d.file.name.split('.').pop().toLowerCase();if(['jpg','jpeg','png','webp'].includes(ext)){const img=document.createElement('img');img.src=url;$('paper').appendChild(img)}else if(ext==='pdf'){const frame=document.createElement('iframe');frame.src=url;$('paper').appendChild(frame)}else throw new Error('This file type cannot be previewed by the browser. Please send a PDF or photo.')}catch(e){$('meta').textContent=e.message;$('paper').textContent='Unable to load print preview.'}}
-function $(id){return document.getElementById(id)}$('print').onclick=()=>{const frame=$('paper').querySelector('iframe');if(frame){try{frame.contentWindow.focus();frame.contentWindow.print()}catch{window.print()}}else window.print()};load();</script></body></html>
+</style></head><body><header class="bar"><b>PDFAura · Print Preview</b><div class="actions"><button class="btn back" onclick="location.href='./wifi-print.html'">← Back</button><button class="btn print" id="print">Print</button></div></header><main class="wrap"><div id="meta" class="meta">Loading original file…</div><div id="paper" class="paper"></div></main><script>
+const token=new URLSearchParams(location.search).get('token');
+const fileUrl='/api/wifi-print/file?token='+encodeURIComponent(token||'');
+function $(id){return document.getElementById(id)}
+let previewReady=false;
+async function load(){
+  try{
+    if(!token) throw new Error('Missing print token. Return to WiFi Print and try again.');
+    const r=await fetch('/api/wifi-print/status?token='+encodeURIComponent(token),{cache:'no-store'});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.enabled) throw new Error(d.error||'Print station is OFF. Return to WiFi Print and turn it ON.');
+    if(!d.file) throw new Error('No file is waiting. Please send the file again from your phone.');
+    $('meta').textContent=`${d.file.name} · ${(d.file.size/1024/1024).toFixed(2)} MB · Original file`;
+    const ext=d.file.name.split('.').pop().toLowerCase();
+    if(['jpg','jpeg','png','webp'].includes(ext)){
+      const img=document.createElement('img'); img.alt='Print preview'; img.onload=()=>{previewReady=true}; img.onerror=()=>{throw new Error('Image preview could not be loaded. Please send the file again.')}; img.src=fileUrl; $('paper').appendChild(img);
+    }else if(ext==='pdf'){
+      const frame=document.createElement('iframe'); frame.title='PDF print preview'; frame.onload=()=>{previewReady=true}; frame.src=fileUrl; $('paper').appendChild(frame);
+    }else throw new Error('This file type cannot be previewed. Please send a PDF or photo.');
+  }catch(e){$('meta').textContent=e.message;$('paper').textContent='Unable to load print preview.';$('print').disabled=true}
+}
+$('print').onclick=async()=>{
+  if(!previewReady){$('meta').textContent='Preview is still loading. Please wait a moment.';return}
+  try{
+    const frame=$('paper').querySelector('iframe');
+    if(frame){frame.contentWindow.focus();frame.contentWindow.print()}else window.print();
+    const r=await fetch('/api/wifi-print/complete?token='+encodeURIComponent(token),{method:'POST'});
+    if(!r.ok) throw new Error('Could not clear the printed file.');
+    $('meta').textContent='Print dialog opened. File cleared from server memory; WiFi Print remains ON.';
+  }catch(e){$('meta').textContent='Print could not be started: '+e.message}
+};
+load();
+</script></body></html>
