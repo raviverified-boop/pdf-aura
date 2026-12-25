@@ -1,5 +1,5 @@
 
-// server.js — PDFAura (passport uploads are tagged separately)
+// server.js — PDFAura
 const http = require('http');
 const fs = require('fs');
 const QRCode = require('qrcode');
@@ -76,8 +76,7 @@ function getSession(token) {
   return s;
 }
 
-// ── PDFAura WiFi Print ──
-
+// WiFi Print configuration
 const WIFI_PRINT_TOKEN = process.env.WIFI_PRINT_TOKEN ||
   '9d2c8a71f4b603e5a9c0d7b2e6f1834a5c8d1e7b3f9026a4';
 
@@ -122,7 +121,6 @@ function readSmallJSON(req, res, callback) {
 
   req.on('data', chunk => {
     raw += chunk;
-
     if (raw.length > 4096) {
       sendJSON(res, 413, {error:'Request too large'});
       req.destroy();
@@ -139,14 +137,11 @@ function readSmallJSON(req, res, callback) {
 }
 
 const server = http.createServer((req, res) => {
-
   const url = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
   const pathname = url.pathname;
 
-  // Permanent WiFi Print QR configuration
-
+  // Permanent QR configuration
   if (req.method === 'GET' && pathname === '/api/wifi-print/config') {
-
     const proto = (
       req.headers['x-forwarded-proto'] ||
       (req.socket.encrypted ? 'https' : 'http')
@@ -165,9 +160,7 @@ const server = http.createServer((req, res) => {
   }
 
   // WiFi Print status
-
   if (req.method === 'GET' && pathname === '/api/wifi-print/status') {
-
     const token = url.searchParams.get('token');
 
     if (!validWifiPrintToken(token)) {
@@ -178,26 +171,21 @@ const server = http.createServer((req, res) => {
       ok:true,
       enabled:wifiPrintState.enabled,
       connected:wifiPrintState.connected,
-
       file:wifiPrintState.file ? {
         name:wifiPrintState.file.name,
         size:wifiPrintState.file.data.length,
         type:wifiPrintState.file.type,
         uploadedAt:wifiPrintState.file.uploadedAt
       } : null,
-
       idleMsRemaining:wifiPrintState.enabled
         ? Math.max(0, WIFI_PRINT_IDLE_MS - (Date.now() - wifiPrintState.lastUploadAt))
         : 0
     });
   }
 
-  // Laptop ON/OFF toggle
-
+  // Laptop ON/OFF
   if (req.method === 'POST' && pathname === '/api/wifi-print/toggle') {
-
     return readSmallJSON(req, res, d => {
-
       if (typeof d.enabled !== 'boolean') {
         return sendJSON(res, 400, {error:'enabled must be boolean'});
       }
@@ -220,74 +208,68 @@ const server = http.createServer((req, res) => {
   }
 
   // Heartbeat
-
   if (req.method === 'POST' && pathname === '/api/wifi-print/heartbeat') {
-
     if (!wifiPrintState.enabled) {
       return sendJSON(res, 409, {error:'Print station is OFF.'});
     }
 
     wifiPrintState.heartbeatAt = Date.now();
-
     return sendJSON(res, 200, {ok:true, enabled:true});
   }
 
-  // Page closed
-
+  // Laptop page closed
   if (req.method === 'POST' && pathname === '/api/wifi-print/page-closed') {
     wifiPrintOff();
     return sendJSON(res, 200, {ok:true, enabled:false});
   }
 
   // Phone connect
-
   if (req.method === 'POST' && pathname === '/api/wifi-print/connect') {
-
     if (!validWifiPrintToken(url.searchParams.get('token'))) {
       return sendJSON(res, 403, {error:'Invalid permanent QR token.'});
     }
 
     if (!wifiPrintState.enabled) {
-      return sendJSON(res, 403, {
-        error:'Laptop WiFi Print is OFF. Upload is blocked.'
-      });
+      return sendJSON(res, 403, {error:'Laptop WiFi Print is OFF. Upload is blocked.'});
     }
 
     wifiPrintState.connected = true;
+    return sendJSON(res, 200, {ok:true, connected:true});
+  }
+
+  // Phone disconnect
+  if (req.method === 'POST' && pathname === '/api/wifi-print/disconnect') {
+    if (!validWifiPrintToken(url.searchParams.get('token'))) {
+      return sendJSON(res, 403, {error:'Invalid permanent QR token.'});
+    }
+
+    wifiPrintState.connected = false;
 
     return sendJSON(res, 200, {
       ok:true,
-      connected:true
+      connected:false
     });
   }
 
   // Phone upload
-
   if (req.method === 'POST' && pathname === '/api/wifi-print/upload') {
-
     if (!validWifiPrintToken(url.searchParams.get('token'))) {
       return sendJSON(res, 403, {error:'Invalid permanent QR token.'});
     }
 
     if (!wifiPrintState.enabled) {
-      return sendJSON(res, 403, {
-        error:'Laptop WiFi Print is OFF. Upload is blocked.'
-      });
+      return sendJSON(res, 403, {error:'Laptop WiFi Print is OFF. Upload is blocked.'});
     }
 
     if (wifiPrintState.file) {
-      return sendJSON(res, 409, {
-        error:'A file is already waiting on the laptop. Print or cancel it first.'
-      });
+      return sendJSON(res, 409, {error:'A file is already waiting on the laptop. Print or cancel it first.'});
     }
 
     const type = String(req.headers['content-type'] || '')
       .split(';')[0].trim().toLowerCase();
 
     if (!WIFI_PRINT_TYPES.has(type)) {
-      return sendJSON(res, 415, {
-        error:'Only PDF, JPG, PNG and WEBP files are supported.'
-      });
+      return sendJSON(res, 415, {error:'Only PDF, JPG, PNG and WEBP files are supported.'});
     }
 
     const filename = safePrintFilename(
@@ -300,38 +282,25 @@ const server = http.createServer((req, res) => {
 
     req.on('data', chunk => {
       total += chunk.length;
-
-      if (total > WIFI_PRINT_MAX_BYTES) {
-        tooLarge = true;
-      } else {
-        chunks.push(chunk);
-      }
+      if (total > WIFI_PRINT_MAX_BYTES) tooLarge = true;
+      else chunks.push(chunk);
     });
 
     req.on('end', () => {
-
       if (tooLarge) {
-        return sendJSON(res, 413, {
-          error:'Maximum file size is 50 MB.'
-        });
+        return sendJSON(res, 413, {error:'Maximum file size is 50 MB.'});
       }
 
       if (!total) {
-        return sendJSON(res, 400, {
-          error:'The uploaded file is empty.'
-        });
+        return sendJSON(res, 400, {error:'The uploaded file is empty.'});
       }
 
       if (!wifiPrintState.enabled) {
-        return sendJSON(res, 403, {
-          error:'Laptop WiFi Print was turned OFF during upload.'
-        });
+        return sendJSON(res, 403, {error:'Laptop WiFi Print was turned OFF during upload.'});
       }
 
       if (wifiPrintState.file) {
-        return sendJSON(res, 409, {
-          error:'Another file is already waiting. Print or cancel it first.'
-        });
+        return sendJSON(res, 409, {error:'Another file is already waiting. Print or cancel it first.'});
       }
 
       const data = Buffer.concat(chunks, total);
@@ -354,18 +323,14 @@ const server = http.createServer((req, res) => {
     });
 
     req.on('error', () => {
-      if (!res.headersSent) {
-        sendJSON(res, 400, {error:'Upload interrupted.'});
-      }
+      if (!res.headersSent) sendJSON(res, 400, {error:'Upload interrupted.'});
     });
 
     return;
   }
 
   // Retrieve uploaded file
-
   if (req.method === 'GET' && pathname === '/api/wifi-print/file') {
-
     if (!validWifiPrintToken(url.searchParams.get('token'))) {
       return sendJSON(res, 403, {error:'Invalid permanent QR token.'});
     }
@@ -379,8 +344,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, {
       'Content-Type':f.type,
       'Content-Length':f.data.length,
-      'Content-Disposition':'inline; filename="' +
-        f.name.replace(/["\\]/g, '_') + '"',
+      'Content-Disposition':'inline; filename="' + f.name.replace(/["\\]/g, '_') + '"',
       'Cache-Control':'no-store, no-cache, must-revalidate',
       'X-Content-Type-Options':'nosniff'
     });
@@ -389,53 +353,37 @@ const server = http.createServer((req, res) => {
   }
 
   // Cancel pending file
-
   if (req.method === 'POST' && pathname === '/api/wifi-print/cancel') {
-
     if (!validWifiPrintToken(url.searchParams.get('token'))) {
       return sendJSON(res, 403, {error:'Invalid permanent QR token.'});
     }
 
     wifiPrintState.file = null;
-
-    return sendJSON(res, 200, {
-      ok:true,
-      enabled:wifiPrintState.enabled
-    });
+    return sendJSON(res, 200, {ok:true, enabled:wifiPrintState.enabled});
   }
 
   // Print complete
-
   if (req.method === 'POST' && pathname === '/api/wifi-print/complete') {
-
     if (!validWifiPrintToken(url.searchParams.get('token'))) {
       return sendJSON(res, 403, {error:'Invalid permanent QR token.'});
     }
 
     wifiPrintState.file = null;
-
-    return sendJSON(res, 200, {
-      ok:true,
-      enabled:wifiPrintState.enabled
-    });
+    return sendJSON(res, 200, {ok:true, enabled:wifiPrintState.enabled});
   }
 
   // CORS OPTIONS
-
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin':'*',
       'Access-Control-Allow-Headers':'Content-Type',
       'Access-Control-Allow-Methods':'GET, POST, OPTIONS'
     });
-
     return res.end();
   }
 
   // QR generation
-
   if (req.method === 'GET' && pathname === '/api/qr') {
-
     const text = url.searchParams.get('text');
 
     if (!text) {
@@ -448,11 +396,8 @@ const server = http.createServer((req, res) => {
       margin:2,
       errorCorrectionLevel:'H'
     }, (err, buffer) => {
-
       if (err) {
-        return sendJSON(res, 500, {
-          error:'QR generation failed'
-        });
+        return sendJSON(res, 500, {error:'QR generation failed'});
       }
 
       res.writeHead(200, {
@@ -466,10 +411,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Create phone scanner session
-
+  // Create scanner session
   if (req.method === 'POST' && pathname === '/api/session') {
-
     const token = crypto.randomBytes(8).toString('hex');
 
     sessions.set(token, {
@@ -487,9 +430,7 @@ const server = http.createServer((req, res) => {
     ).split(',')[0].trim();
 
     const host = req.headers.host || ('localhost:' + PORT);
-
     const local = host.startsWith('localhost') || host.startsWith('127.');
-
     const baseHost = local ? getLanIP() + ':' + PORT : host;
 
     return sendJSON(res, 200, {
@@ -499,22 +440,13 @@ const server = http.createServer((req, res) => {
   }
 
   // Activate scanner session
-
   if (req.method === 'POST' && pathname === '/api/activate') {
-
     const token = url.searchParams.get('session');
-
-    const s = token && /^[a-f0-9]{16}$/.test(token)
-      ? sessions.get(token)
-      : null;
+    const s = token && /^[a-f0-9]{16}$/.test(token) ? sessions.get(token) : null;
 
     if (!s || (s.expiresAt && Date.now() >= s.expiresAt)) {
-
       if (token) sessions.delete(token);
-
-      return sendJSON(res, 410, {
-        error:'Session expired. Please scan a new QR code.'
-      });
+      return sendJSON(res, 410, {error:'Session expired. Please scan a new QR code.'});
     }
 
     if (!s.activatedAt) {
@@ -523,25 +455,14 @@ const server = http.createServer((req, res) => {
     }
 
     const remainingMs = Math.max(0, s.expiresAt - Date.now());
-
-    return sendJSON(res, 200, {
-      ok:true,
-      expiresAt:s.expiresAt,
-      remainingMs
-    });
+    return sendJSON(res, 200, {ok:true, expiresAt:s.expiresAt, remainingMs});
   }
 
-  // Phone-side activity status
-
+  // Scanner live status
   if (req.method === 'POST' && pathname === '/api/status') {
-
     const s = getSession(url.searchParams.get('session'));
 
-    if (!s) {
-      return sendJSON(res, 410, {
-        error:'Session expired or invalid.'
-      });
-    }
+    if (!s) return sendJSON(res, 410, {error:'Session expired or invalid.'});
 
     let body = '';
 
@@ -555,40 +476,27 @@ const server = http.createServer((req, res) => {
     });
 
     req.on('end', () => {
-
       try {
         const data = JSON.parse(body || '{}');
 
         if (!data || !ALLOWED_STATUS.has(data.type)) {
-          return sendJSON(res, 400, {
-            error:'Invalid status event'
-          });
+          return sendJSON(res, 400, {error:'Invalid status event'});
         }
 
         const event = {
           type:data.type,
-          detail:typeof data.detail === 'string'
-            ? data.detail.slice(0, 80)
-            : '',
+          detail:typeof data.detail === 'string' ? data.detail.slice(0,80) : '',
           ts:Date.now()
         };
 
         const previous = s.statusEvents[s.statusEvents.length - 1];
 
-        if (
-          !previous ||
-          previous.type !== event.type ||
-          previous.detail !== event.detail
-        ) {
+        if (!previous || previous.type !== event.type || previous.detail !== event.detail) {
           s.statusEvents.push(event);
-
-          if (s.statusEvents.length > 30) {
-            s.statusEvents.shift();
-          }
+          if (s.statusEvents.length > 30) s.statusEvents.shift();
         }
 
         return sendJSON(res, 200, {ok:true});
-
       } catch (_) {
         return sendJSON(res, 400, {error:'Bad JSON'});
       }
@@ -597,22 +505,16 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Upload scanner images — original base64 image preserved
-
+  // Scanner image upload
   if (req.method === 'POST' && pathname === '/api/upload') {
-
     const s = getSession(url.searchParams.get('session'));
 
     if (!s) {
-      return sendJSON(res, 410, {
-        error:'Session expired or invalid. Please scan a new QR code.'
-      });
+      return sendJSON(res, 410, {error:'Session expired or invalid. Please scan a new QR code.'});
     }
 
     if (s.pages.length >= 10) {
-      return sendJSON(res, 400, {
-        error:'Max 10 pages allowed'
-      });
+      return sendJSON(res, 400, {error:'Max 10 pages allowed'});
     }
 
     let body = '';
@@ -623,34 +525,21 @@ const server = http.createServer((req, res) => {
 
       if (body.length > 50 * 1024 * 1024) {
         tooBig = true;
-
-        res.writeHead(413, {
-          'Content-Type':'application/json'
-        });
-
-        res.end(JSON.stringify({
-          error:'Payload too large'
-        }));
-
+        res.writeHead(413, {'Content-Type':'application/json'});
+        res.end(JSON.stringify({error:'Payload too large'}));
         req.destroy();
       }
     });
 
     req.on('end', () => {
-
       if (tooBig) return;
 
       try {
         const data = JSON.parse(body);
 
-        if (
-          !data ||
-          typeof data.image !== 'string' ||
-          !/^data:image\/(jpeg|png|webp);base64,/i.test(data.image)
-        ) {
-          return sendJSON(res, 400, {
-            error:'A valid JPEG, PNG, or WebP image is required'
-          });
+        if (!data || typeof data.image !== 'string' ||
+            !/^data:image\/(jpeg|png|webp);base64,/i.test(data.image)) {
+          return sendJSON(res, 400, {error:'A valid JPEG, PNG, or WebP image is required'});
         }
 
         s.pages.push({
@@ -661,48 +550,33 @@ const server = http.createServer((req, res) => {
           ts:Date.now()
         });
 
-        return sendJSON(res, 200, {
-          ok:true,
-          count:s.pages.length
-        });
-
+        return sendJSON(res, 200, {ok:true, count:s.pages.length});
       } catch (_) {
-        return sendJSON(res, 400, {
-          error:'Bad JSON'
-        });
+        return sendJSON(res, 400, {error:'Bad JSON'});
       }
     });
 
     return;
   }
 
-  // Scanner upload completed
-
+  // Scanner upload complete
   if (req.method === 'POST' && pathname === '/api/done') {
-
     const s = getSession(url.searchParams.get('session'));
 
     if (!s) {
-      return sendJSON(res, 410, {
-        error:'Session expired or invalid. Please scan a new QR code.'
-      });
+      return sendJSON(res, 410, {error:'Session expired or invalid. Please scan a new QR code.'});
     }
 
     s.done = true;
-
     return sendJSON(res, 200, {ok:true});
   }
 
   // Get scanner pages
-
   if (req.method === 'GET' && pathname === '/api/pages') {
-
     const s = getSession(url.searchParams.get('session'));
 
     if (!s) {
-      return sendJSON(res, 410, {
-        error:'Session expired or invalid. Please scan a new QR code.'
-      });
+      return sendJSON(res, 410, {error:'Session expired or invalid. Please scan a new QR code.'});
     }
 
     return sendJSON(res, 200, {
@@ -715,43 +589,30 @@ const server = http.createServer((req, res) => {
   }
 
   // End scanner session
-
   if (req.method === 'POST' && pathname === '/api/end') {
-
     const token = url.searchParams.get('session');
-
     if (token) sessions.delete(token);
-
     return sendJSON(res, 200, {ok:true});
   }
 
   // Serve website files
-
   const filePath = pathname === '/'
     ? path.join(ROOT, 'index.html')
     : path.resolve(ROOT, '.' + pathname);
 
-  if (
-    !filePath.startsWith(ROOT + path.sep) &&
-    filePath !== path.join(ROOT, 'index.html')
-  ) {
+  if (!filePath.startsWith(ROOT + path.sep) && filePath !== path.join(ROOT, 'index.html')) {
     res.writeHead(403);
     return res.end('Forbidden');
   }
 
   fs.readFile(filePath, (err, content) => {
-
     if (err) {
-      res.writeHead(404, {
-        'Content-Type':'text/plain'
-      });
-
+      res.writeHead(404, {'Content-Type':'text/plain'});
       return res.end('Not found: ' + pathname);
     }
 
     res.writeHead(200, {
-      'Content-Type':MIME[path.extname(filePath).toLowerCase()] ||
-        'application/octet-stream',
+      'Content-Type':MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
       'Cache-Control':'no-cache'
     });
 
@@ -760,23 +621,14 @@ const server = http.createServer((req, res) => {
 });
 
 // Automatic cleanup
-
 setInterval(() => {
-
   const now = Date.now();
 
-  if (
-    wifiPrintState.enabled &&
-    now - wifiPrintState.lastUploadAt >= WIFI_PRINT_IDLE_MS
-  ) {
+  if (wifiPrintState.enabled && now - wifiPrintState.lastUploadAt >= WIFI_PRINT_IDLE_MS) {
     wifiPrintOff();
   }
 
   for (const [token, s] of sessions) {
-
-    // Unopened QR sessions expire after 10 minutes.
-    // Activated sessions expire after 2 minutes.
-
     if (
       (s.expiresAt && now >= s.expiresAt) ||
       (!s.expiresAt && now - s.createdAt > 10 * 60 * 1000)
@@ -784,10 +636,7 @@ setInterval(() => {
       sessions.delete(token);
     }
   }
-
 }, 10 * 1000);
-
-// Start server
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('\n✅ PDFAura server running on port ' + PORT);
