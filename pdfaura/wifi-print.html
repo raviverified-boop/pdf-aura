@@ -13,7 +13,5 @@ $('toggle').addEventListener('click',()=>document.body.classList.contains('activ
 $('cancel').addEventListener('click',async()=>{if(!token)return;try{await api('/api/wifi-print/cancel?token='+encodeURIComponent(token),{method:'POST'});lastFile=null;$('filecard').style.display='none';$('receiveTitle').textContent='Waiting for file';$('receiveSub').textContent='You can send another file'}catch(e){alert(e.message)}});
 $('print').addEventListener('click',()=>{if(token&&lastFile)window.location.href='./wifi-print-preview.html?token='+encodeURIComponent(token)});
 // Best-effort immediate OFF when the dashboard is closed; server heartbeat timeout is the fallback.
-window.addEventListener('pagehide',()=>{try{navigator.sendBeacon('/api/wifi-print/page-closed')}catch(e){}});
-
 init();
 </script></body></html>
